@@ -129,7 +129,8 @@ Proposed approach (implementation choice, not design-locked):
   invent conflict-resolution UI or timestamp comparison beyond the
   replace-on-same-UUID rule.
 - Android note: local-network permissions and broadcast behaviour differ per
-  Android version — test on a real device early (M4).
+  Android version — a real Android device is in the testing loop from M0,
+  with deeper on-device LAN transfer testing in M4.
 
 ## Fog and state model
 
@@ -170,9 +171,13 @@ criterion.
 
 - **M0 — Skeleton:** Godot project, theme/components, all screens navigable
   with placeholder data, authored data files extracted from the mockup,
-  save/load of factions and worlds. Navigation rules enforced.
+  save/load of factions and worlds. Navigation rules enforced. Windows +
+  Android export presets working, with a real Android device in the
+  testing loop from this milestone on (pulled forward from M5/M4,
+  confirmed 2026-12-23 — see note below).
   *Exit criterion:* executable Windows + Android builds for user testing —
-  the navigable skeleton running on both platforms.
+  the navigable skeleton running on both platforms, the Android build
+  verified on a real device.
 - **M1 — Strategic loop:** hex board rendering (region map + tinted hexes),
   ownership, construction, recruitment with all gates, Materials economy
   (per-turn upkeep at 5% of unit cost, negative balance blocking Materials
@@ -193,27 +198,26 @@ criterion.
   *Exit criterion:* executable Windows + Android builds for user testing —
   tactical battles playable on both platforms.
 - **M4 — Persistence & transfer:** multiple worlds/factions polish, LAN
-  discovery + transfer for factions and worlds, Android device testing.
+  discovery + transfer for factions and worlds, deeper on-device LAN
+  transfer testing (initial Android device testing moved to M0).
   *Exit criterion:* executable Windows + Android builds for user testing —
   LAN transfer exercised between real devices on both platforms.
 - **M5 — Polish & export:** Situation Room motion/imagery pass, performance
-  pass for ultra-light targets, Windows + Android export presets, credits
-  screen, image-credit cleanup for any open-source release.
+  pass for ultra-light targets, final export polish (export presets
+  themselves set up in M0), credits screen, image-credit cleanup for any
+  open-source release.
   *Exit criterion:* executable Windows + Android builds for user testing —
   the polished, release-shaped build on both platforms.
 
 Order note: M2's auto-resolve before M3's tactical battle gives a playable
 full loop earlier and a balance harness to tune numbers against.
 
-> **Flagged tension with the executable-increment principle (not silently
-> re-scoped):** as written, M5 is where "Windows + Android export presets"
-> appear and M4 is where "Android device testing" appears — but executable
-> Android builds from M0 onward require working export presets and a real
-> Android device in the loop from M0, not M4/M5. The milestone scopes above
-> are unchanged; in practice the export-preset setup and basic Android
-> device testing must be pulled forward to M0 (with M4/M5 keeping the
-> deeper transfer testing and final export polish), or the principle
-> cannot be met. Confirm the re-scoping before starting M0.
+> **Re-scope confirmed 2026-12-23:** executable Android builds from M0
+> onward require working export presets and a real Android device in the
+> loop from M0, so Windows/Android export-preset setup (was M5) and
+> Android device testing (was M4) are pulled forward to M0. M4 keeps the
+> deeper LAN transfer testing and M5 the final export polish, as scoped
+> above.
 
 ## Testing and balance simulation
 

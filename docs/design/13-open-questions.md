@@ -37,7 +37,9 @@ and a transferred faction/world whose UUID matches an existing one
 replaces it — no merge, no duplicate
 ([02](02-worlds-regions-persistence.md#cross-device-transfer-lan)); every
 implementation milestone ends with an executable Windows + Android product
-increment for user testing
+increment for user testing, with export presets and Android device
+testing pulled forward to M0 (M4 keeps deeper LAN transfer testing, M5
+final export polish)
 ([implementation plan](../implementation-plan.md#milestones)).
 
 ## Gold formula
