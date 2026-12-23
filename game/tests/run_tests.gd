@@ -92,6 +92,29 @@ static func run(main: Control) -> bool:
 	ok = await _press_back(main, "faction_editor back -> factions", "factions") and ok
 	ok = await _press_back(main, "factions back -> main_menu", "main_menu") and ok
 
+	# Colour picker: compact themed dialog, any colour selectable.
+	main.goto("factions")
+	main.goto("faction_editor", {"faction_id": fid})
+	await main.get_tree().process_frame
+	var cpb: ColorPickerButton = null
+	for n in main.find_children("*", "ColorPickerButton", true, false):
+		cpb = n
+		break
+	ok = _check("faction editor has colour picker", cpb != null) and ok
+	if cpb != null:
+		var cp := cpb.get_picker()
+		ok = _check("picker no alpha/intensity", not cp.edit_alpha and not cp.edit_intensity) and ok
+		ok = _check("picker compact no swatches/sliders/sampler",
+			not cp.presets_visible and not cp.sliders_visible and not cp.sampler_visible) and ok
+		ok = _check("picker hex kept", cp.hex_visible) and ok
+		ok = _check("picker popup themed", cpb.get_popup().theme != null) and ok
+	var created := Store.create_faction("Defaults Check", "")
+	ok = _check("new faction mockup default colours",
+		String(created["flag_colors"][0]).to_lower() == "#55622f" and String(created["flag_colors"][1]).to_lower() == "#9a7b2d") and ok
+	Store.delete_faction(created["id"])
+	main._show("main_menu", {}, true)
+	main.history.clear()
+
 	main.goto("factions")
 	main.goto("faction_editor", {"faction_id": fid})
 	main.goto("squads", {"faction_id": fid})
@@ -466,7 +489,8 @@ static func run(main: Control) -> bool:
 		ok = _check("tap on catalog card opens unit details",
 			main.current == "unit_details") and ok
 
-	# --- M0.4: None card centred/enlarged; subject photos contain-fit.
+	# --- M0.4/M0.5: None card centred/enlarged; subject photos fill
+	# 3:2-shaped boxes (cover, minimal crop — Tyler M0.4 feedback).
 	main._show("loadouts", {"faction_id": fid, "squad_id": squad_id, "unit_index": 0}, true)
 	for i in 5:
 		await main.get_tree().process_frame
@@ -485,9 +509,17 @@ static func run(main: Control) -> bool:
 			absf(none_label.get_global_rect().get_center().x
 				- none_box.get_global_rect().get_center().x) < 2.0) and ok
 	var subject := main.find_child("SubjectPhoto", true, false) as TextureRect
-	ok = _check("subject photos use contain fit (no crop)",
+	ok = _check("subject photos fill their box (cover)",
 		subject != null
-		and subject.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED) and ok
+		and subject.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED) and ok
+	if subject != null:
+		var box_size: Vector2 = subject.get_global_rect().size
+		ok = _check("subject photo box shaped ~3:2 (minimal crop)",
+			box_size.y > 0.0 and absf(box_size.x / box_size.y - 1.5) < 0.06) and ok
+	if none_box != null:
+		var nb: Vector2 = none_box.get_global_rect().size
+		ok = _check("none image box shaped ~3:2 like sibling options",
+			nb.y > 0.0 and absf(nb.x / nb.y - 1.5) < 0.06) and ok
 
 	# --- M0.4: Add to Squad closes selection flow; no silent duplicates.
 	var add_faction := Store.create_faction("Add Flow Faction", "x")

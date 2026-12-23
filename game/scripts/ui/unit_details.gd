@@ -35,7 +35,7 @@ func _ready() -> void:
 	v.add_child(mid)
 	var left := UI.vbox(8)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.65
+	left.size_flags_stretch_ratio = 1.15
 	mid.add_child(left)
 	left.add_child(UI.photo_frame("res://assets/photos/" + str(unit.get("image", "")),
 		Vector2(0, 252), str(unit.get("name", "")),
@@ -63,7 +63,7 @@ func _ready() -> void:
 		var skill := Data.skill(str(skill_id))
 		var row := UI.hbox(11)
 		row.add_child(UI.subject_photo("res://assets/photos/" + str(skill.get("image", "")),
-			Vector2(64, 42)))
+			Vector2(63, 42)))
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(UI.label(str(skill.get("name", "")), 14, UI.BONE, UI.text_medium_font()))
@@ -100,7 +100,7 @@ func _slot_label(slot: String) -> String:
 func _option_row(row: Dictionary, gate_text: String) -> Control:
 	var h := UI.hbox(11)
 	h.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
-		Vector2(64, 42)))
+		Vector2(63, 42)))
 	var label := UI.wrap_label("%s · %s" % [row.get("name", ""), gate_text], 13, UI.BONE)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(label)

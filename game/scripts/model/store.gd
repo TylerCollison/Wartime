@@ -97,7 +97,7 @@ func faction_by_id(id: String) -> Dictionary:
 	return {}
 
 func create_faction(name: String, motto: String) -> Dictionary:
-	var f := _make_faction(name, motto, "#7a8b4f", "#c8a24a", 0, 0, 0)
+	var f := _make_faction(name, motto, "#55622F", "#9A7B2D", 0, 0, 0)
 	factions.append(f)
 	save_state()
 	return f

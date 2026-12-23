@@ -164,7 +164,7 @@ func _unit_row(f: Dictionary, squad: Dictionary, index: int) -> Control:
 	var row := UI.hbox(12)
 	panel.add_child(row)
 	row.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
-		Vector2(86, 50)))
+		Vector2(84, 56)))
 	var info := UI.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UI.label(str(unit["name"]).to_upper(), 19, UI.BONE, UI.display_font()))

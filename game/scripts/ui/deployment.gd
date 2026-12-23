@@ -68,7 +68,7 @@ func _deploy_row(entry: Dictionary, index: int) -> Control:
 	var row := UI.hbox(12)
 	panel.add_child(row)
 	row.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
-		Vector2(86, 50)))
+		Vector2(84, 56)))
 	var check := CheckBox.new()
 	check.button_pressed = true
 	check.toggled.connect(func(_on): _refresh())

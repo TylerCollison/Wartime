@@ -69,7 +69,7 @@ func _menu_button(photo_path: String, label_text: String) -> Button:
 	row.offset_left = 17
 	row.offset_right = -17
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(UI.photo(photo_path, Vector2(86, 52)))
+	row.add_child(UI.subject_photo(photo_path, Vector2(84, 56)))
 	var t := UI.label(label_text.to_upper(), 24, UI.BONE, UI.display_bold_font())
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(t)
@@ -132,6 +132,29 @@ func _color_picker(hex: String) -> ColorPickerButton:
 	picker.color = Color.html(hex)
 	picker.custom_minimum_size = Vector2(0, 50)
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Mockup input[type=color]: dark field, hairline border, swatch
+	# inset — not a flat full-bleed colour block.
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = Color(UI.DEEP, 0.72)
+		bs.border_color = UI.BRASS if state in ["hover", "focus"] else UI.HAIRLINE
+		bs.set_border_width_all(1)
+		bs.set_corner_radius_all(0)
+		bs.set_content_margin_all(4)
+		picker.add_theme_stylebox_override(state, bs)
+	# Compact themed dialog (Tyler M0.4: default picker jarring and
+	# near-fullscreen): SV square + hue bar + hex only. Any colour
+	# remains selectable — no presets restriction.
+	var cp := picker.get_picker()
+	cp.edit_alpha = false
+	cp.edit_intensity = false
+	cp.can_add_swatches = false
+	cp.presets_visible = false
+	cp.sliders_visible = false
+	cp.sampler_visible = false
+	cp.hex_visible = true
+	cp.color_modes_visible = false
+	picker.get_popup().theme = UI.color_picker_theme()
 	return picker
 
 func _color_field(label_text: String, picker: ColorPickerButton, hex_label: Label) -> Control:

@@ -47,7 +47,7 @@ func _ready() -> void:
 
 func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	var card := UI.button("")
-	card.custom_minimum_size = Vector2(280, 380)
+	card.custom_minimum_size = Vector2(280, 444)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	card.pressed.connect(func(): goto("unit_details", {
@@ -62,7 +62,9 @@ func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	card.add_child(v)
 	v.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
 		Vector2(0, 208)))
-	var chips := UI.hbox(6)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
 	var gate := str(unit.get("tech_gate", ""))
 	if gate == "":
 		chips.add_child(UI.chip_on("Starting unit — no tech required"))

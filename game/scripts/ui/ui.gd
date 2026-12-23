@@ -222,6 +222,23 @@ static func base_button_at(ancestor: Control, pos: Vector2) -> BaseButton:
 		node = node.get_parent()
 	return null
 
+## Panel whose height tracks its width at the subject photos' native
+## 3:2 aspect (all 122 photos are 1200×800). Fluid boxes (min width
+## 0) derive height from the width the layout gives them, so a
+## cover-filled image crops only a sliver (Tyler M0.4: images should
+## fill their boxes, boxes shaped to minimise cropping — replacing
+## M0.3's letterbox). AspectRatioContainer can't do this in a VBox
+## (its height collapses to 0), so height is driven via
+## custom_minimum_size on resize.
+class AspectPanel:
+	extends PanelContainer
+	var fluid := false
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED and fluid and size.x > 0.0:
+			var h := size.x / 1.5
+			if absf(custom_minimum_size.y - h) > 0.5:
+				custom_minimum_size.y = h
+
 static func photo(path: String, min_size: Vector2) -> TextureRect:
 	var t := TextureRect.new()
 	t.custom_minimum_size = min_size
@@ -232,25 +249,33 @@ static func photo(path: String, min_size: Vector2) -> TextureRect:
 		t.texture = load(path)
 	return t
 
-## Subject photo (unit/weapon/attachment/armour/skill): the whole
-## subject stays visible — aspect-preserving fit letterboxed on the
-## mockup's dark image panel, never cover-cropped (Tyler M0.3: option
-## card images lost their top and bottom). Decorative/map imagery
-## keeps using photo()/backdrop() cover framing.
+## Subject photo (unit/weapon/attachment/armour/skill): fills its
+## box edge-to-edge (cover), and the box is shaped to the photos'
+## native 3:2 aspect so cropping is minimal (Tyler M0.4). Pass
+## min_size.x = 0 for a fluid-width box whose height derives from
+## its laid-out width; fixed boxes must themselves be ~3:2.
+## Decorative/map imagery keeps using photo()/backdrop().
 static func subject_photo(path: String, min_size: Vector2) -> PanelContainer:
-	var p := PanelContainer.new()
+	var p := AspectPanel.new()
+	p.fluid = min_size.x <= 0.0
 	p.custom_minimum_size = min_size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if p.fluid:
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	else:
+		p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.0510, 0.0784, 0.1059)  # mockup .lo-opt-img #0D141B
 	s.border_color = Color(HAIRLINE, 0.86)
 	s.set_border_width_all(1)
-	s.set_content_margin_all(0)
+	s.set_content_margin_all(1)
 	p.add_theme_stylebox_override("panel", s)
 	var t := TextureRect.new()
 	t.name = "SubjectPhoto"
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if path != "" and ResourceLoader.exists(path):
 		t.texture = load(path)
@@ -300,21 +325,30 @@ static func wrap_label(text: String, size: int = 14, color: Color = MUTED) -> La
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
+## Captioned subject photo frame: same fill-the-box, 3:2-shaped-box
+## rule as subject_photo (fluid when min_size.x = 0).
 static func photo_frame(path: String, min_size: Vector2,
 		caption: String = "", caption_side: String = "") -> PanelContainer:
-	var p := PanelContainer.new()
+	var p := AspectPanel.new()
+	p.fluid = min_size.x <= 0.0
+	p.custom_minimum_size = min_size
+	if p.fluid:
+		p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	else:
+		p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.0510, 0.0784, 0.1059)
 	s.border_color = HAIRLINE
 	s.set_border_width_all(1)
-	s.set_content_margin_all(0)
+	s.set_content_margin_all(1)
 	p.add_theme_stylebox_override("panel", s)
 	var stack := Control.new()
 	stack.clip_contents = true
-	stack.custom_minimum_size = min_size
+	stack.custom_minimum_size = Vector2.ZERO if p.fluid else min_size
 	p.add_child(stack)
 	var tex := photo(path, Vector2.ZERO)
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.name = "SubjectPhoto"
 	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stack.add_child(tex)
 	if caption != "":
@@ -365,3 +399,56 @@ static func line_edit(text: String = "") -> LineEdit:
 	e.add_theme_color_override("font_color", BONE)
 	e.add_theme_color_override("caret_color", BRASS)
 	return e
+
+## Situation Room theme for the colour picker popup (Tyler M0.4:
+## default Godot picker was jarring and near-fullscreen). Graphite
+## panel, hairline border, brass accents, Barlow type; the picker
+## itself is configured compact in faction_editor (SV square + hue
+## bar + hex only — no alpha/intensity/RGB sliders or swatches).
+static func color_picker_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font = text_font()
+	th.default_font_size = 15
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(PANEL, 0.98)
+	panel.border_color = HAIRLINE
+	panel.set_border_width_all(1)
+	panel.border_width_top = 3
+	panel.border_color = HAIRLINE
+	panel.set_corner_radius_all(0)
+	panel.set_content_margin_all(12)
+	th.set_stylebox("panel", "PopupPanel", panel)
+	th.set_stylebox("background", "ColorPicker", panel)
+	th.set_color("font_color", "Label", BONE)
+	th.set_color("font_color", "Button", BONE)
+	th.set_color("font_hover_color", "Button", BONE)
+	th.set_color("font_pressed_color", "Button", SIGNAL_INK)
+	th.set_color("font_focus_color", "Button", BONE)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = BRASS if state == "pressed" else Color(PANEL2, 0.9)
+		bs.border_color = BRASS if state in ["hover", "focus"] else HAIRLINE
+		bs.set_border_width_all(1)
+		bs.set_corner_radius_all(0)
+		bs.content_margin_left = 10
+		bs.content_margin_right = 10
+		bs.content_margin_top = 6
+		bs.content_margin_bottom = 6
+		th.set_stylebox(state, "Button", bs)
+	var edit := StyleBoxFlat.new()
+	edit.bg_color = Color(DEEP, 0.85)
+	edit.border_color = HAIRLINE
+	edit.set_border_width_all(1)
+	edit.set_corner_radius_all(0)
+	edit.content_margin_left = 8
+	edit.content_margin_right = 8
+	edit.content_margin_top = 5
+	edit.content_margin_bottom = 5
+	th.set_stylebox("normal", "LineEdit", edit)
+	var edit_focus := edit.duplicate()
+	edit_focus.border_color = BRASS
+	th.set_stylebox("focus", "LineEdit", edit_focus)
+	th.set_color("font_color", "LineEdit", BONE)
+	th.set_color("caret_color", "LineEdit", BRASS)
+	th.set_color("font_color", "SpinBox", BONE)
+	return th

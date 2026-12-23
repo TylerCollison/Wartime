@@ -10,7 +10,7 @@ extends Screen
 const TechTreeScript := preload("res://scripts/ui/tech_tree.gd")
 const TechCanvasScript := preload("res://scripts/ui/tech_canvas.gd")
 
-const NODE_W := 248.0
+const NODE_W := 262.0
 const NODE_H := 106.0
 const COL_GAP := 64.0
 const ROW_GAP := 18.0
@@ -254,7 +254,7 @@ func _node(f: Dictionary, tech: Dictionary) -> Control:
 	row.offset_bottom = -10
 	b.add_child(row)
 	row.add_child(UI.subject_photo("res://assets/photos/" + str(tech.get("image", "")),
-		Vector2(56, 56)))
+		Vector2(72, 48)))
 	var info := UI.vbox(3)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var name_color := UI.SIGNAL_INK if state == "owned" else UI.BONE
@@ -327,7 +327,7 @@ func _refresh_detail() -> void:
 		else "Not yet available · %d Gold" % int(tech.get("gold_cost", 0)))
 	var top := UI.hbox(14)
 	top.add_child(UI.photo_frame(
-		"res://assets/photos/" + str(tech.get("image", "")), Vector2(190, 104),
+		"res://assets/photos/" + str(tech.get("image", "")), Vector2(192, 128),
 		str(tech["name"])))
 	var info := UI.vbox(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

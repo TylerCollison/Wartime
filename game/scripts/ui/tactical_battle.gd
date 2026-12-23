@@ -32,7 +32,7 @@ func _ready() -> void:
 	selected.add_child(sv)
 	sv.add_child(UI.title("Selected: Rifleman", 27))
 	sv.add_child(UI.photo_frame("res://assets/photos/unit-infantry.webp",
-		Vector2(0, 150), "Rifleman", "FRIENDLY"))
+		Vector2(330, 220), "Rifleman", "FRIENDLY"))
 	sv.add_child(UI.label("Weapon: M4 Carbine · Skill: Marksman · Armour: Medium plates", 14))
 	var ap_row := UI.hbox(10)
 	ap_row.add_child(UI.label("Action Points", 14))

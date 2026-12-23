@@ -172,6 +172,14 @@ func _capture(path: String) -> void:
 				break
 			for i in 4:
 				await get_tree().process_frame
+	# --open-color-picker: open the first colour picker popup
+	# (screenshots of the picker presentation).
+	if "--open-color-picker" in OS.get_cmdline_user_args():
+		for node in find_children("*", "ColorPickerButton", true, false):
+			(node as ColorPickerButton).get_popup().popup_centered()
+			break
+		for i in 6:
+			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var err := get_viewport().get_texture().get_image().save_png(path)
 	print("SHOT ", path, " err=", err)
