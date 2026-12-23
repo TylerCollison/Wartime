@@ -1,105 +1,167 @@
 extends Screen
-## Faction Editor: name/motto, two free flag colours, gateway to
-## Technology and Squads. No player #. Send Faction is an M4 stub.
+## Faction editor, mockup #screen-faction: header (name, Gold · Record,
+## ← All Factions), Technology / Squads menu buttons (both secondary,
+## photo + title + arrow), Faction Identity card (name, motto, two free
+## colour pickers, flag preview, Apply Changes primary), transfer card.
 
 var _name_edit: LineEdit
 var _motto_edit: LineEdit
 var _color1: ColorPickerButton
 var _color2: ColorPickerButton
-var _flag_box: HBoxContainer
+var _hex1: Label
+var _hex2: Label
+var _preview: HBoxContainer
+var _header_name: Label
 
 func _ready() -> void:
 	bg()
 	var f := faction()
 	var root := UI.screen_root()
 	add_child(root)
-	var v := UI.vbox()
-	root.add_child(v)
-	v.add_child(header("Faction Editor", "factions"))
-
-	var mid := UI.hbox(24)
-	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(mid)
-
-	var left := UI.panel()
-	left.custom_minimum_size = Vector2(520, 0)
-	mid.add_child(left)
-	var lv := UI.vbox()
-	left.add_child(lv)
+	var v := UI.vbox(14)
+	root.add_child(UI.scroll(v))
+	var head := UI.hbox(12)
+	var title_box := UI.vbox(2)
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_header_name = UI.title(str(f.get("name", "Faction")), 32)
+	title_box.add_child(_header_name)
 	var rec: Dictionary = f.get("record", {})
-	lv.add_child(UI.telemetry("GOLD %d  ·  %dW–%dL" % [int(f.get("gold", 0)),
-		int(rec.get("wins", 0)), int(rec.get("losses", 0))], 16, UI.BRASS))
-	lv.add_child(UI.telemetry("FACTION NAME", 15, UI.BRASS))
-	_name_edit = _edit(str(f.get("name", "")))
-	lv.add_child(_name_edit)
-	lv.add_child(UI.telemetry("MOTTO", 15, UI.BRASS))
-	_motto_edit = _edit(str(f.get("motto", "")))
-	lv.add_child(_motto_edit)
-	lv.add_child(UI.telemetry("FLAG COLOURS", 15, UI.BRASS))
-	var colors: Array = f.get("flag_colors", ["#7a8b4f", "#c8a24a"])
-	var crow := UI.hbox()
-	_color1 = _picker(str(colors[0]))
-	_color2 = _picker(str(colors[1]) if colors.size() > 1 else "#c8a24a")
-	crow.add_child(_color1)
-	crow.add_child(_color2)
-	lv.add_child(crow)
-	_flag_box = UI.hbox(0)
-	lv.add_child(_flag_box)
-	_refresh_flag()
-	var apply_btn := UI.button("Apply Changes", true)
-	apply_btn.pressed.connect(_apply)
-	lv.add_child(apply_btn)
-	var del := UI.button("Delete Faction")
-	del.pressed.connect(func():
-		confirm_dialog("Delete Faction", "Delete %s?" % f["name"], "Delete",
-			func():
-				Store.delete_faction(f["id"])
-				goto("factions")))
-	lv.add_child(del)
-
-	var right := UI.vbox()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid.add_child(right)
-	var tech := UI.button("Technology", true)
-	tech.custom_minimum_size = Vector2(0, 84)
-	tech.pressed.connect(func(): goto("technology", {"faction_id": f["id"]}))
-	right.add_child(tech)
-	var squads := UI.button("Squads")
-	squads.custom_minimum_size = Vector2(0, 84)
-	squads.pressed.connect(func(): goto("squads", {"faction_id": f["id"]}))
-	right.add_child(squads)
+	title_box.add_child(UI.muted_label("%d Gold · Record %d W — %d L" % [
+		int(f.get("gold", 0)), int(rec.get("wins", 0)), int(rec.get("losses", 0))], 13))
+	head.add_child(title_box)
+	var back := UI.button("← All Factions")
+	back.name = "BackButton"
+	back.pressed.connect(func(): router.go_back("factions"))
+	head.add_child(back)
+	v.add_child(head)
+	v.add_child(UI.hairline())
+	var links := UI.panel()
+	v.add_child(links)
+	var link_row := UI.hbox(12)
+	links.add_child(link_row)
+	var tech_btn := _menu_button("res://assets/photos/tech-networked.webp", "Technology")
+	tech_btn.pressed.connect(func(): goto("technology", {"faction_id": f["id"]}))
+	link_row.add_child(tech_btn)
+	var squads_btn := _menu_button("res://assets/photos/tech-doctrine.webp", "Squads →")
+	squads_btn.pressed.connect(func(): goto("squads", {"faction_id": f["id"]}))
+	link_row.add_child(squads_btn)
+	var mid := UI.hbox(16)
+	v.add_child(mid)
+	mid.add_child(_identity_card(f))
+	var transfer := UI.panel()
+	transfer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	transfer.size_flags_stretch_ratio = 0.95
+	mid.add_child(transfer)
+	var tv := UI.vbox(8)
+	transfer.add_child(tv)
+	tv.add_child(UI.title("Faction Transfer — " + str(f.get("name", "")), 27))
 	var send := UI.button("Send Faction Over Local Network")
 	send.disabled = true  # LAN transfer is M4
-	right.add_child(send)
+	tv.add_child(send)
 
-func _edit(text: String) -> LineEdit:
-	var e := LineEdit.new()
-	e.text = text
-	e.custom_minimum_size = Vector2(0, 50)
-	e.add_theme_font_override("font", UI.text_font())
-	e.add_theme_font_size_override("font_size", 22)
-	return e
+func _menu_button(photo_path: String, label_text: String) -> Button:
+	var b := UI.button("")
+	b.custom_minimum_size = Vector2(0, 72)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var row := UI.hbox(14)
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 17
+	row.offset_right = -17
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(UI.photo(photo_path, Vector2(86, 52)))
+	var t := UI.label(label_text.to_upper(), 24, UI.BONE, UI.display_bold_font())
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(t)
+	row.add_child(UI.label("→", 21, UI.MUTED, UI.mono_font()))
+	b.add_child(row)
+	return b
 
-func _picker(html: String) -> ColorPickerButton:
-	var p := ColorPickerButton.new()
-	p.color = Color.html(html)
-	p.custom_minimum_size = Vector2(150, 52)
-	p.color_changed.connect(func(_c): _refresh_flag())
-	return p
+func _identity_card(f: Dictionary) -> Control:
+	var card := UI.panel()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_stretch_ratio = 1.65
+	var v := UI.vbox(8)
+	card.add_child(v)
+	v.add_child(UI.title("Faction Identity", 27))
+	v.add_child(UI.telemetry("FACTION NAME", 10, UI.MUTED))
+	_name_edit = UI.line_edit(str(f.get("name", "")))
+	_name_edit.text_changed.connect(func(t): _header_name.text = t)
+	v.add_child(_name_edit)
+	v.add_child(UI.telemetry("MOTTO", 10, UI.MUTED))
+	_motto_edit = UI.line_edit(str(f.get("motto", "")))
+	v.add_child(_motto_edit)
+	v.add_child(UI.telemetry("FLAG COLOURS", 10, UI.MUTED))
+	var colors: Array = f.get("flag_colors", ["#55622F", "#9A7B2D"])
+	var color_row := UI.hbox(10)
+	_color1 = _color_picker(str(colors[0]))
+	_hex1 = UI.label(str(colors[0]).to_upper(), 13, UI.BONE, UI.mono_font())
+	_color2 = _color_picker(str(colors[1]) if colors.size() > 1 else "#9A7B2D")
+	_hex2 = UI.label(str(colors[1]).to_upper() if colors.size() > 1 else "#9A7B2D",
+		13, UI.BONE, UI.mono_font())
+	color_row.add_child(_color_field("COLOUR 1 — LEFT STRIPE", _color1, _hex1))
+	color_row.add_child(_color_field("COLOUR 2 — RIGHT STRIPE", _color2, _hex2))
+	v.add_child(color_row)
+	v.add_child(UI.telemetry("FLAG PREVIEW", 10, UI.MUTED))
+	_preview = UI.hbox(0)
+	_preview.custom_minimum_size = Vector2(0, 104)
+	v.add_child(_preview)
+	_refresh_preview()
+	_color1.color_changed.connect(func(_c): _refresh_preview())
+	_color2.color_changed.connect(func(_c): _refresh_preview())
+	var row := UI.hbox(9)
+	var apply_btn := UI.button("Apply Changes", true)
+	apply_btn.pressed.connect(func():
+		Store.update_faction(f["id"], {
+			"name": _name_edit.text.strip_edges() if _name_edit.text.strip_edges() != "" else "Untitled Faction",
+			"motto": _motto_edit.text,
+			"flag_colors": ["#" + _color1.color.to_html(false).to_upper(),
+				"#" + _color2.color.to_html(false).to_upper()],
+		})
+		apply_btn.text = "✓ Applied")
+	row.add_child(apply_btn)
+	var back := UI.button("← All Factions")
+	back.name = "BackButton2"
+	back.pressed.connect(func(): router.go_back("factions"))
+	row.add_child(back)
+	v.add_child(row)
+	return card
 
-func _refresh_flag() -> void:
-	for c in _flag_box.get_children():
+func _color_picker(hex: String) -> ColorPickerButton:
+	var picker := ColorPickerButton.new()
+	picker.color = Color.html(hex)
+	picker.custom_minimum_size = Vector2(0, 50)
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return picker
+
+func _color_field(label_text: String, picker: ColorPickerButton, hex_label: Label) -> Control:
+	var box := UI.vbox(6)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(UI.telemetry(label_text, 10, UI.MUTED))
+	box.add_child(picker)
+	box.add_child(hex_label)
+	return box
+
+func _refresh_preview() -> void:
+	_hex1.text = "#" + _color1.color.to_html(false).to_upper()
+	_hex2.text = "#" + _color2.color.to_html(false).to_upper()
+	for c in _preview.get_children():
 		c.queue_free()
-	_flag_box.add_child(UI.flag(
-		["#" + _color1.color.to_html(false), "#" + _color2.color.to_html(false)],
-		Vector2(320, 120)))
-
-func _apply() -> void:
-	var f := faction()
-	if f.is_empty():
-		return
-	f["name"] = _name_edit.text.strip_edges()
-	f["motto"] = _motto_edit.text.strip_edges()
-	f["flag_colors"] = ["#" + _color1.color.to_html(false), "#" + _color2.color.to_html(false)]
-	Store.save_state()
-	goto("factions")
+	var left := ColorRect.new()
+	left.color = _color1.color
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.2
+	_preview.add_child(left)
+	var centre := ColorRect.new()
+	centre.color = Color(0.914, 0.902, 0.867)
+	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centre.size_flags_stretch_ratio = 0.5
+	_preview.add_child(centre)
+	var star := UI.label("★", 30, UI.SIGNAL_INK, UI.display_bold_font())
+	star.set_anchors_preset(Control.PRESET_CENTER)
+	centre.add_child(star)
+	var right := ColorRect.new()
+	right.color = _color2.color
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.2
+	_preview.add_child(right)

@@ -1,39 +1,92 @@
 extends Screen
-## Game Results: per-player Gold breakdown. No "How Gold is earned"
-## section. M0 shows the world's stored last results, or the mockup
-## example shape when none exist yet.
+## Game results, mockup #screen-results: header (title, sub,
+## Spend Gold — Technology → primary, ← Back to World secondary),
+## player cards with Gold breakdown rows, total, balance line.
+## No "How Gold is earned" section (removed at Tyler's direction).
 
 func _ready() -> void:
 	bg()
 	var w := world()
 	var root := UI.screen_root()
 	add_child(root)
-	var v := UI.vbox()
-	root.add_child(v)
-	v.add_child(header("Game Results", "world", {"world_id": w.get("id", "")}))
-
-	var results: Array = w.get("last_results", {}).get("players", []) \
-		if w.get("last_results", {}) is Dictionary else []
-	var list := UI.vbox()
-	v.add_child(UI.scroll(list))
+	var v := UI.vbox(14)
+	root.add_child(UI.scroll(v))
+	var head := UI.hbox(12)
+	var title_box := UI.vbox(2)
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_child(UI.title("Game Results", 34))
+	title_box.add_child(UI.muted_label(str(w.get("name", "")), 13))
+	head.add_child(title_box)
+	var spend := UI.button("Spend Gold — Technology →", true)
+	spend.pressed.connect(func():
+		# Technology is reached via the Faction Editor (router rule);
+		# land on Factions so the player picks whose Gold to spend.
+		goto("factions"))
+	head.add_child(spend)
+	var back := UI.button("← Back to World")
+	back.name = "BackButton"
+	back.pressed.connect(func(): router.go_back("world", {"world_id": w["id"]}))
+	head.add_child(back)
+	v.add_child(head)
+	v.add_child(UI.hairline())
+	var results: Dictionary = w.get("last_results", {})
 	if results.is_empty():
-		list.add_child(UI.label("No completed games in this world.", 22, UI.MUTED))
-	for r in results:
-		var f := Store.faction_by_id(str(r.get("faction_id", "")))
-		var panel := UI.panel()
-		var pv := UI.vbox(6)
-		panel.add_child(pv)
-		pv.add_child(UI.title("%s — %s" % [r.get("placement", ""), f.get("name", "")], 30))
-		pv.add_child(UI.telemetry(
-			"PLACEMENT %d  ·  TERRITORY %d  ·  DESTRUCTION %d  ·  SPECIAL BUILDINGS %d" % [
-				int(r.get("placement_gold", 0)), int(r.get("territory_gold", 0)),
-				int(r.get("destruction_gold", 0)), int(r.get("special_gold", 0))], 15))
-		pv.add_child(UI.label("+%d Gold  ·  Balance %d" % [
-			int(r.get("total_gold", 0)), int(f.get("gold", 0))], 22, UI.BRASS))
-		list.add_child(panel)
+		var empty := UI.panel()
+		var ev := UI.vbox(8)
+		empty.add_child(ev)
+		ev.add_child(UI.title("No game results yet", 27))
+		ev.add_child(UI.muted_label("Finish a game in this world to see Gold earned here.", 13))
+		v.add_child(empty)
+		return
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	v.add_child(grid)
+	var places := ["1st", "2nd", "3rd", "4th"]
+	var entries: Array = results.get("entries", [])
+	for i in entries.size():
+		grid.add_child(_result_card(entries[i], places[i], i == 0))
 
-	if not Store.factions.is_empty():
-		var spend := UI.button("Spend Gold — Technology", true)
-		# Technology is router-locked to the Faction Editor; route via it.
-		spend.pressed.connect(func(): goto("factions"))
-		v.add_child(spend)
+func _result_card(entry: Dictionary, place: String, winner: bool) -> Control:
+	var f := Store.faction_by_id(str(entry.get("faction_id", "")))
+	var card := UI.panel()
+	if winner:
+		var s: StyleBoxFlat = card.get_theme_stylebox("panel").duplicate()
+		s.border_color = Color(UI.BRASS, 0.75)
+		card.add_theme_stylebox_override("panel", s)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := UI.vbox(8)
+	card.add_child(v)
+	var head := UI.hbox(11)
+	head.add_child(UI.label(place, 34, UI.BRASS if winner else UI.MUTED,
+		UI.display_bold_font()))
+	head.add_child(UI.flag(f.get("flag_colors", []), Vector2(44, 28)))
+	var name_l := UI.title(str(f.get("name", "")), 22)
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(name_l)
+	head.add_child(UI.chip_on("Winner") if winner else UI.chip("Runner-up"))
+	v.add_child(head)
+	v.add_child(UI.hairline())
+	var total := 0
+	for row in [["Placement", int(entry.get("placement_gold", 0))],
+			["Territory", int(entry.get("territory_gold", 0))],
+			["Destruction", int(entry.get("destruction_gold", 0))],
+			["Special buildings", int(entry.get("special_gold", 0))]]:
+		total += row[1]
+		var h := UI.hbox(12)
+		var l := UI.label(row[0], 13, UI.BONE, UI.text_medium_font())
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(UI.label(str(row[1]), 14, UI.BONE, UI.mono_font()))
+		v.add_child(h)
+		v.add_child(UI.hairline())
+	var total_row := UI.hbox(12)
+	var tl := UI.title("Gold earned", 19)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	total_row.add_child(tl)
+	total_row.add_child(UI.label("+%d" % total, 30, UI.BRASS, UI.mono_font()))
+	v.add_child(total_row)
+	v.add_child(UI.muted_label("Balance %d → %d Gold" % [
+		int(entry.get("balance_before", 0)), int(entry.get("balance_after", 0))], 13))
+	return card

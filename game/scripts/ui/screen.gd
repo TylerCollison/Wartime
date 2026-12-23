@@ -12,21 +12,31 @@ func setup(r: Control, p: Dictionary) -> void:
 func goto(screen: String, p: Dictionary = {}) -> void:
 	router.goto(screen, p)
 
-func bg(image_path: String = "res://assets/theatre-map.png") -> void:
-	add_child(UI.backdrop(image_path))
-	add_child(UI.dim())
+## Mockup rooms: plain room gradient/grid by default; map backdrop only
+## where the mockup has one (worlds/factions theatre map, deployment/
+## battle ISR, main menu briefing wall).
+func bg(image_path: String = "") -> void:
+	add_child(preload("res://scripts/ui/room_background.gd").new(image_path, true))
 
-func header(title_text: String, back_to: String = "", back_params: Dictionary = {}) -> HBoxContainer:
+func bg_unframed(image_path: String = "") -> void:
+	add_child(preload("res://scripts/ui/room_background.gd").new(image_path, false))
+
+func header(title_text: String, back_to: String = "", back_params: Dictionary = {},
+		back_label: String = "‹ Back") -> VBoxContainer:
+	# Mockup screen head: back button + title, hairline rule beneath.
+	var wrap := UI.vbox(10)
 	var h := UI.hbox()
 	if back_to != "":
-		var b := UI.button("‹ Back")
-		b.custom_minimum_size = Vector2(120, 52)
-		b.pressed.connect(func(): goto(back_to, back_params))
+		var b := UI.button(back_label)
+		b.name = "BackButton"
+		b.pressed.connect(func(): router.go_back(back_to, back_params))
 		h.add_child(b)
-	var t := UI.title(title_text)
+	var t := UI.title(title_text, 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	return h
+	wrap.add_child(h)
+	wrap.add_child(UI.hairline())
+	return wrap
 
 func faction() -> Dictionary:
 	return Store.faction_by_id(str(params.get("faction_id", "")))
@@ -34,29 +44,48 @@ func faction() -> Dictionary:
 func world() -> Dictionary:
 	return Store.world_by_id(str(params.get("world_id", "")))
 
-func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
+## Mockup overlay sheet: dark backdrop, sheet with 3px brass top border
+## (red for destroy/contact), h2 33px. Returns [overlay, content vbox].
+func overlay_sheet(width: int = 560, red_top: bool = false) -> Array:
 	var overlay := ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0, 0, 0, 0.6)
+	overlay.color = Color(0.016, 0.031, 0.047, 0.84)
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := UI.panel()
-	panel.custom_minimum_size = Vector2(520, 0)
+	panel.custom_minimum_size = Vector2(width, 0)
+	var ps: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
+	ps.border_width_top = 3
+	ps.border_color = UI.HAIRLINE
+	panel.add_theme_stylebox_override("panel", ps)
+	# top accent bar
+	var accent := ColorRect.new()
+	accent.color = UI.RED if red_top else UI.BRASS
+	accent.custom_minimum_size = Vector2(0, 3)
+	accent.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(accent)
 	center.add_child(panel)
-	var v := UI.vbox()
+	var v := UI.vbox(10)
 	panel.add_child(v)
-	v.add_child(UI.title(title_text, 32))
+	return [overlay, v]
+
+func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
+	var parts := overlay_sheet(560)
+	var overlay: ColorRect = parts[0]
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title(title_text, 33))
 	if body != "":
-		v.add_child(UI.label(body, 20, UI.MUTED))
+		v.add_child(UI.wrap_label(body, 14, UI.MUTED))
 	var row := UI.hbox()
 	var yes := UI.button(yes_text, true)
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func():
 		overlay.queue_free()
 		on_yes.call())
-	var no := UI.button("Cancel")
+	var no := UI.button("Cancel — Go Back")
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func(): overlay.queue_free())
 	row.add_child(yes)
@@ -67,7 +96,7 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 	# fields: [{key, label, value}]
 	var overlay := ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0, 0, 0, 0.6)
+	overlay.color = Color(UI.DEEP, 0.72)
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -77,15 +106,11 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 	center.add_child(panel)
 	var v := UI.vbox()
 	panel.add_child(v)
-	v.add_child(UI.title(title_text, 32))
+	v.add_child(UI.title(title_text, 27))
 	var edits := {}
 	for f in fields:
 		v.add_child(UI.telemetry(str(f["label"]).to_upper()))
-		var e := LineEdit.new()
-		e.text = str(f.get("value", ""))
-		e.custom_minimum_size = Vector2(0, 48)
-		e.add_theme_font_override("font", UI.text_font())
-		e.add_theme_font_size_override("font_size", 22)
+		var e := UI.line_edit(str(f.get("value", "")))
 		v.add_child(e)
 		edits[f["key"]] = e
 	var row := UI.hbox()
@@ -97,7 +122,7 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 			values[k] = edits[k].text.strip_edges()
 		overlay.queue_free()
 		on_submit.call(values))
-	var no := UI.button("Cancel")
+	var no := UI.button("Cancel — Go Back")
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func(): overlay.queue_free())
 	row.add_child(yes)

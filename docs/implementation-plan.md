@@ -1,7 +1,7 @@
 # Wartime — implementation plan
 
 Godot 4 implementation plan for the design in [`docs/design/`](design/).
-**Status: M0 complete 2026-12-23** (skeleton, data extraction, save/load, export presets, screenshot-verified screens; release `m0-2026-12-23`). M1 next.
+**Status: M0 complete 2026-12-23; M0.1 feedback patch 2026-12-23** (release `m0.1-2026-12-23`): back-navigation fix (router history stack; rules gate forward entry only), visual alignment pass replicating the mockup Situation Room design on every screen, region selection by clicking the world map (no list), fresh install starts with zero factions/worlds (demo seed only via `--seed-demo`). M1 next.
 This plan is grounded in the design docs and does not invent locked
 decisions — where the design is open
 ([design/13-open-questions.md](design/13-open-questions.md)), the plan flags

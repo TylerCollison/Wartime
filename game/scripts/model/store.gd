@@ -8,9 +8,12 @@ const SCHEMA_VERSION := 1
 
 var factions: Array = []
 var worlds: Array = []
+var save_path := SAVE_PATH  # overridable in tests
 
 func _ready() -> void:
-	load_state()
+	# Demo seed data is opt-in only (--seed-demo, screenshot harness/tests).
+	# A fresh install starts with zero factions and zero worlds.
+	load_state("--seed-demo" in OS.get_cmdline_user_args())
 
 static func new_uuid() -> String:
 	var b := Crypto.new().generate_random_bytes(16)
@@ -19,18 +22,24 @@ static func new_uuid() -> String:
 	var h := b.hex_encode()
 	return "%s-%s-%s-%s-%s" % [h.substr(0, 8), h.substr(8, 4), h.substr(12, 4), h.substr(16, 4), h.substr(20, 12)]
 
-func load_state() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+func load_state(seed_demo: bool = false) -> void:
+	if FileAccess.file_exists(save_path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 		if parsed is Dictionary and int(parsed.get("schema_version", 0)) == SCHEMA_VERSION:
 			factions = parsed.get("factions", [])
 			worlds = parsed.get("worlds", [])
 			return
-	_seed()
-	save_state()
+	# Fresh install: empty. Only the explicit dev flag seeds examples,
+	# in memory only (never written over a real save by seeding itself).
+	factions = []
+	worlds = []
+	if seed_demo:
+		_seed()
+	else:
+		save_state()
 
 func save_state() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
 			"schema_version": SCHEMA_VERSION,
@@ -39,12 +48,12 @@ func save_state() -> void:
 		}, "\t"))
 
 func _seed() -> void:
-	# First-run seed matching the mockup examples, so every screen has real
-	# content to navigate; fully editable/deletable like user data.
+	# Dev-only demo seed (--seed-demo) matching the mockup examples, for the
+	# screenshot harness and tests. Never seeded on a fresh install.
 	factions = [
-		_make_faction("Free State Legion", "Hold the river line", "#7a8b4f", "#c8a24a", 145, 18, 11),
-		_make_faction("Crimson Directorate", "Order through strength", "#8e2f2f", "#2b2b30", 70, 9, 14),
-		_make_faction("Azure Compact", "Trade winds, steel hulls", "#33526e", "#b8c4cc", 115, 12, 10),
+		_make_faction("Free State Legion", "Hold the river line.", "#55622F", "#9A7B2D", 145, 18, 11),
+		_make_faction("Crimson Directorate", "Order through strength.", "#9F2D20", "#5A3A32", 70, 9, 14),
+		_make_faction("Azure Compact", "Trade winds, steel hulls.", "#2F5A7A", "#B8B0A0", 115, 12, 10),
 	]
 	worlds = [
 		_make_world("Prime Campaign", [factions[0]["id"], factions[1]["id"], factions[2]["id"]],
@@ -131,3 +140,47 @@ func regions_held(world: Dictionary, faction_id: String) -> int:
 		if world["region_owners"][region] == faction_id:
 			n += 1
 	return n
+
+func update_faction(id: String, fields: Dictionary) -> void:
+	var f := faction_by_id(id)
+	if f.is_empty():
+		return
+	for key in fields:
+		f[key] = fields[key]
+	save_state()
+
+func squad_by_id(faction_id: String, squad_id: String) -> Dictionary:
+	var f := faction_by_id(faction_id)
+	for squad in f.get("squads", []):
+		if squad["id"] == squad_id:
+			return squad
+	return {}
+
+func create_squad(faction_id: String, name_text: String, emblem: String) -> Dictionary:
+	var f := faction_by_id(faction_id)
+	var squad := {"id": new_uuid(), "name": name_text, "emblem": emblem, "units": []}
+	f["squads"].append(squad)
+	save_state()
+	return squad
+
+func delete_squad(faction_id: String, squad_id: String) -> void:
+	var f := faction_by_id(faction_id)
+	f["squads"] = f["squads"].filter(func(s): return s["id"] != squad_id)
+	save_state()
+
+func add_unit_to_squad(faction_id: String, squad_id: String, unit_id: String) -> void:
+	var squad := squad_by_id(faction_id, squad_id)
+	var unit := Data.unit(unit_id)
+	squad["units"].append({
+		"unit_id": unit_id,
+		"weapon_id": unit.get("weapon_options", [""])[0],
+		"armour_id": unit.get("armour_options", [""])[0],
+		"skill_id": "",
+		"attachments": {},
+	})
+	save_state()
+
+func remove_unit_from_squad(faction_id: String, squad_id: String, index: int) -> void:
+	var squad := squad_by_id(faction_id, squad_id)
+	squad["units"].remove_at(index)
+	save_state()

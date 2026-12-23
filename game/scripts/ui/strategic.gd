@@ -1,180 +1,260 @@
 extends Screen
-## Strategic shell (M0): region map backdrop, HUD chips, bottom action
-## bar, overlays (Construction, Destroy, Recruit, Hex Details, Turn
-## Economy, Pass Device, Contact, Auto-Resolve confirm). Hex gameplay,
-## movement, economy and fog are M1; battle mechanics M2/M3.
+## Strategic shell, mockup #screen-strategic: full-bleed hex stage,
+## 4 HUD chips top (region/fog, player/turn, Materials, ✕ Exit to
+## World), bottom bar Inspect / Construction / Recruit Squad /
+## Destroy Building / End Turn (brass). Overlays: Construction, Recruit,
+## Hex Details, Turn Economy, Fog of War, Destroy, Contact,
+## Auto-Resolve, Pass Device. Game logic lands in M1; shell data is
+## labelled by real region/world state where available.
+
+const HexBoardScript := preload("res://scripts/ui/hex_board.gd")
 
 var _materials := 500
+var _fog_on := true
 
 func _ready() -> void:
-	var region := Data.by_id(str(params.get("region_id", "midwest")))
-	var map_img := str(region.get("map_image", region.get("image", "")))
-	bg("res://assets/maps/" + map_img.get_file() if map_img != "" else "res://assets/theatre-map.png")
-	var root := UI.screen_root()
-	add_child(root)
-	var v := UI.vbox()
-	root.add_child(v)
-
-	var hud := UI.hbox(10)
-	hud.add_child(UI.chip(str(region.get("name", "Region")).to_upper() + "  ·  MEDIUM  ·  FOG ON", UI.BONE))
-	hud.add_child(UI.chip("PLAYER 1  ·  TURN 1", UI.BRASS))
-	var mat := UI.button("Materials %d" % _materials)
-	mat.custom_minimum_size = Vector2(220, 44)
-	mat.pressed.connect(_turn_economy)
-	hud.add_child(mat)
+	bg_unframed()
+	var w := world()
+	var region := Data.region(str(params.get("region_id", "midwest")))
+	var stage := PanelContainer.new()
+	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stage.offset_left = 10
+	stage.offset_right = -10
+	stage.offset_top = 10
+	stage.offset_bottom = -10
+	var ss := StyleBoxFlat.new()
+	ss.bg_color = Color(0.031, 0.067, 0.102)
+	ss.border_color = UI.HAIRLINE
+	ss.set_border_width_all(1)
+	ss.set_content_margin_all(0)
+	stage.add_theme_stylebox_override("panel", ss)
+	add_child(stage)
+	var stack := Control.new()
+	stack.clip_contents = true
+	stage.add_child(stack)
+	var board = HexBoardScript.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.map_path = "res://assets/maps/%s.webp" % str(region.get("id", "midwest")).replace("_", "-")
+	board.fog_on = _fog_on
+	stack.add_child(board)
+	# HUD chips
+	var hud := UI.hbox(7)
+	hud.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hud.offset_left = 10
+	hud.offset_right = -10
+	hud.offset_top = 10
+	stack.add_child(hud)
+	var fog_chip := _hud_chip("%s · Medium density · Fog %s ⓘ" % [
+		region.get("name", ""), "ON" if _fog_on else "OFF"])
+	fog_chip.pressed.connect(_fog_overlay)
+	hud.add_child(fog_chip)
+	var player_name := "Player 1"
+	if not w.get("faction_ids", []).is_empty():
+		player_name = "P1 " + str(Store.faction_by_id(str(w["faction_ids"][0])).get("name", ""))
+	hud.add_child(_hud_label("%s — Turn 1" % player_name))
+	var materials_chip := _hud_chip("Materials %d ⓘ" % _materials)
+	materials_chip.pressed.connect(_economy_overlay)
+	hud.add_child(materials_chip)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(spacer)
-	var exit_btn := UI.button("✕ Exit to World")
-	exit_btn.custom_minimum_size = Vector2(220, 44)
-	exit_btn.pressed.connect(func(): goto("world", {"world_id": params.get("world_id", "")}))
+	var exit_btn := _hud_chip("✕ Exit to World")
+	exit_btn.name = "BackButton"
+	exit_btn.pressed.connect(func(): router.go_back("world", {"world_id": w["id"]}))
 	hud.add_child(exit_btn)
-	v.add_child(hud)
+	# Bottom bar
+	var bar := PanelContainer.new()
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 10
+	bar.offset_right = -10
+	bar.offset_top = -76
+	bar.offset_bottom = -10
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = Color(0.043, 0.059, 0.078, 0.92)
+	bs.border_color = UI.HAIRLINE
+	bs.set_border_width_all(1)
+	bs.set_content_margin_all(10)
+	bar.add_theme_stylebox_override("panel", bs)
+	stack.add_child(bar)
+	var actions := UI.hbox(9)
+	bar.add_child(actions)
+	var inspect := UI.button("Inspect")
+	inspect.pressed.connect(_inspect_overlay)
+	actions.add_child(inspect)
+	var construction := UI.button("Construction", true)
+	construction.pressed.connect(_construction_overlay)
+	actions.add_child(construction)
+	var recruit := UI.button("Recruit Squad", true)
+	recruit.pressed.connect(_recruit_overlay)
+	actions.add_child(recruit)
+	var destroy := UI.warn_button("Destroy Building")
+	destroy.pressed.connect(_destroy_overlay)
+	actions.add_child(destroy)
+	var bar_spacer := Control.new()
+	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(bar_spacer)
+	var end_turn := UI.button("End Turn → Pass Device" if _fog_on else "End Turn → P2", true)
+	end_turn.pressed.connect(_pass_overlay)
+	actions.add_child(end_turn)
 
-	var fill := Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(fill)
+func _hud_chip(text: String) -> Button:
+	var b := UI.button(text)
+	b.custom_minimum_size = Vector2(b.custom_minimum_size.x, 38)
+	return b
 
-	# Overlay launchers (M0 shell: each overlay is navigable and framed).
-	var overlays := UI.hbox(10)
-	for spec in [["Inspect", "_hex_details"], ["Construction", "_construction"],
-			["Destroy Building", "_destroy"], ["Recruit Squad", "_recruit"],
-			["Contact", "_contact"], ["Auto-Resolve", "_auto_resolve"]]:
-		var b := UI.button(spec[0])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(Callable(self, spec[1]))
-		overlays.add_child(b)
-	v.add_child(overlays)
+func _hud_label(text: String) -> Control:
+	var p := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.043, 0.059, 0.078, 0.88)
+	s.border_color = UI.HAIRLINE
+	s.set_border_width_all(1)
+	s.border_width_left = 3
+	s.content_margin_left = 11
+	s.content_margin_right = 11
+	s.content_margin_top = 7
+	s.content_margin_bottom = 7
+	p.add_theme_stylebox_override("panel", s)
+	p.add_child(UI.telemetry(text.to_upper(), 11, UI.BONE))
+	return p
 
-	var bottom := UI.hbox(10)
-	var deploy := UI.button("Deployment")
-	deploy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	deploy.pressed.connect(func(): goto("deployment", params))
-	bottom.add_child(deploy)
-	var end_turn := UI.button("End Turn", true)
-	end_turn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	end_turn.pressed.connect(_pass_device)
-	bottom.add_child(end_turn)
-	v.add_child(bottom)
+func _close_row(overlay: Control, label_text: String = "Close") -> Control:
+	var row := UI.hbox(9)
+	var close := UI.button(label_text)
+	close.name = "OverlayClose"
+	close.pressed.connect(func(): overlay.queue_free())
+	row.add_child(close)
+	return row
 
-func _overlay(title_text: String) -> VBoxContainer:
+func _fog_overlay() -> void:
+	var parts := overlay_sheet(480)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Fog of War", 33))
+	for row in [["Squad", "2"], ["Recon / Drone squad", "3"], ["Building", "1"],
+			["HQ", "2"], ["Radar", "4"], ["On hills", "+1"]]:
+		var h := UI.hbox(12)
+		var l := UI.label(row[0], 14)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(UI.label(row[1], 14, UI.BONE, UI.mono_font()))
+		v.add_child(h)
+	v.add_child(UI.hairline())
+	for row in [["Visible", "Live — terrain, owner, building, detected squads"],
+			["Explored", "Last seen — terrain, owner, building, ? squad"],
+			["Unexplored", "Nothing"],
+			["Forest / Urban", "Squad concealed — detected adjacent to a squad, by Drone within 2, or by Radar"]]:
+		v.add_child(UI.wrap_label("%s — %s" % [row[0], row[1]], 13, UI.MUTED))
+	v.add_child(_close_row(parts[0]))
+
+func _economy_overlay() -> void:
+	var parts := overlay_sheet(560)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Turn Economy", 33))
+	v.add_child(UI.label("BALANCE: %d Materials · Started this game at 500 · Resets next game" % _materials,
+		13, UI.BONE, UI.mono_font()))
+	for row in [["HQ income", "+100"], ["Unit upkeep", "0"], ["Net", "+100"]]:
+		var h := UI.hbox(12)
+		var l := UI.label(row[0], 14)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(UI.label(row[1], 14, UI.BONE, UI.mono_font()))
+		v.add_child(h)
+	v.add_child(_close_row(parts[0]))
+
+func _inspect_overlay() -> void:
+	var parts := overlay_sheet(640)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Hex Details", 33))
+	v.add_child(UI.chip_on("Visible"))
+	v.add_child(UI.label("Hex type: Open", 14))
+	v.add_child(UI.label("Ownership: Unclaimed — no owner", 14))
+	v.add_child(UI.title("Building", 19))
+	v.add_child(UI.muted_label("No building on this hex.", 13))
+	v.add_child(UI.title("Squad", 19))
+	v.add_child(UI.muted_label("No squad on this hex.", 13))
+	v.add_child(_close_row(parts[0]))
+
+func _construction_overlay() -> void:
+	var parts := overlay_sheet(560)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Construction", 33))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 9)
+	grid.add_theme_constant_override("v_separation", 9)
+	v.add_child(grid)
+	for building in Data.buildings:
+		if str(building["id"]) == "hq":
+			continue
+		var b := UI.button("%s — %d Mat" % [building["name"],
+			int(building.get("materials_cost", 0))])
+		b.custom_minimum_size = Vector2(b.custom_minimum_size.x, 58)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func(): parts[0].queue_free())
+		grid.add_child(b)
+	v.add_child(_close_row(parts[0]))
+
+func _recruit_overlay() -> void:
+	var parts := overlay_sheet(640)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Recruit Squad", 33))
+	var w := world()
+	var faction := {}
+	if not w.get("faction_ids", []).is_empty():
+		faction = Store.faction_by_id(str(w["faction_ids"][0]))
+	if faction.is_empty() or faction.get("squads", []).is_empty():
+		v.add_child(UI.wrap_label("This faction has no squads yet — build squads in the Squad Editor (via the Faction Editor) before it can recruit anything in a game.", 13, UI.MUTED))
+	else:
+		for squad in faction["squads"]:
+			var row := UI.hbox(12)
+			var name_l := UI.label("Squad \"%s\" — %d units" % [squad["name"],
+				squad.get("units", []).size()], 19, UI.BONE, UI.display_font())
+			name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(name_l)
+			row.add_child(UI.button("Recruit Squad", true))
+			v.add_child(row)
+	v.add_child(_close_row(parts[0]))
+
+func _destroy_overlay() -> void:
+	var parts := overlay_sheet(560, true)
+	var overlay: Control = parts[0]
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Destroy Building?", 33))
+	v.add_child(UI.label("Destroy the building?", 14))
+	var row := UI.hbox(9)
+	var yes := UI.warn_button("Yes — Destroy It")
+	yes.pressed.connect(func(): overlay.queue_free())
+	row.add_child(yes)
+	var no := UI.button("Cancel — Keep It")
+	no.name = "OverlayClose"
+	no.pressed.connect(func(): overlay.queue_free())
+	row.add_child(no)
+	v.add_child(row)
+
+func _pass_overlay() -> void:
 	var overlay := ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0, 0, 0, 0.55)
+	overlay.color = Color(UI.DEEP, 0.9)
 	add_child(overlay)
+	var map_tex := UI.photo("res://assets/theatre-map.png", Vector2.ZERO)
+	map_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_tex.modulate = Color(1, 1, 1, 0.25)
+	overlay.add_child(map_tex)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := UI.panel()
-	panel.custom_minimum_size = Vector2(640, 0)
+	panel.custom_minimum_size = Vector2(560, 0)
 	center.add_child(panel)
-	var v := UI.vbox()
+	var v := UI.vbox(12)
 	panel.add_child(v)
-	v.add_child(UI.title(title_text, 32))
-	var close := UI.button("Close")
-	close.pressed.connect(func(): overlay.queue_free())
-	# Caller fills content, then Close is appended last via meta.
-	v.set_meta("close_btn", close)
-	v.set_meta("overlay", overlay)
-	return v
-
-func _finish(v: VBoxContainer) -> void:
-	v.add_child(v.get_meta("close_btn"))
-
-func _hex_details() -> void:
-	var v := _overlay("Hex Details")
-	v.add_child(UI.label("Urban", 22))
-	v.add_child(UI.telemetry("OWNER —  ·  BUILDING —  ·  SQUAD —", 15))
-	_finish(v)
-
-func _construction() -> void:
-	var v := _overlay("Construction")
-	for b in Data.buildings:
-		if str(b.get("id", "")) == "hq":
-			continue  # a player can never place an HQ
-		var row := UI.hbox(12)
-		var img := str(b.get("image", ""))
-		row.add_child(UI.photo("res://assets/photos/" + img.get_file() if img != "" else "",
-			Vector2(72, 48)))
-		var name_l := UI.label(str(b.get("name", b["id"])), 21)
-		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_l)
-		row.add_child(UI.chip("%s MATERIALS" % b.get("materials_cost", b.get("cost", "—")), UI.MUTED))
-		var build := UI.button("Build")
-		build.disabled = true  # construction mechanics are M1
-		row.add_child(build)
-		v.add_child(row)
-	_finish(v)
-
-func _destroy() -> void:
-	var v := _overlay("Destroy Building")
-	v.add_child(UI.label("Destroy the Barracks?", 22))
-	var row := UI.hbox()
-	var yes := UI.button("Destroy", true)
-	yes.disabled = true  # mechanics are M1
-	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(yes)
-	v.add_child(row)
-	_finish(v)
-
-func _recruit() -> void:
-	var v := _overlay("Recruit Squad")
-	var w := world()
-	var shown := false
-	for fid in w.get("faction_ids", []):
-		var f := Store.faction_by_id(fid)
-		for squad in f.get("squads", []):
-			shown = true
-			var row := UI.hbox(12)
-			var name_l := UI.label("%s — %s" % [f["name"], squad["name"]], 21)
-			name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(name_l)
-			var recruit := UI.button("Recruit")
-			recruit.disabled = true  # recruitment mechanics are M1
-			row.add_child(recruit)
-			v.add_child(row)
-	if not shown:
-		v.add_child(UI.label("No squads available.", 20, UI.MUTED))
-	_finish(v)
-
-func _turn_economy() -> void:
-	var v := _overlay("Turn Economy")
-	v.add_child(UI.label("Materials %d" % _materials, 22))
-	v.add_child(UI.telemetry("INCOME —  ·  UPKEEP —  ·  NET —", 15))
-	_finish(v)
-
-func _pass_device() -> void:
-	var overlay := ColorRect.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = UI.GRAPHITE
-	add_child(overlay)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-	var v := UI.vbox(20)
-	center.add_child(v)
-	v.add_child(UI.telemetry("PASS DEVICE", 16, UI.BRASS))
-	v.add_child(UI.title("Player 2", 64))
-	var ready := UI.button("Ready", true)
-	ready.custom_minimum_size = Vector2(320, 64)
-	ready.pressed.connect(func(): overlay.queue_free())
-	v.add_child(ready)
-
-func _contact() -> void:
-	var v := _overlay("Contact")
-	v.add_child(UI.label("Enemy squad detected.", 22))
-	_finish(v)
-
-func _auto_resolve() -> void:
-	var v := _overlay("Auto-Resolve")
-	v.add_child(UI.label("Your force value 1,240", 22))
-	v.add_child(UI.label("Enemy force value 1,225", 22))
-	v.add_child(UI.label("Projected: Narrow win, 2 units lost", 20, UI.MUTED))
-	v.add_child(UI.label("Proceed with the attack?", 22))
-	var row := UI.hbox()
-	var attack := UI.button("Attack", true)
-	attack.disabled = true  # simulation is M2
-	attack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(attack)
-	v.add_child(row)
-	_finish(v)
+	var eyebrow := UI.telemetry("PASS DEVICE · FOG OF WAR", 12, UI.MUTED)
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(eyebrow)
+	var title_l := UI.title("Hand to Player 2", 48)
+	title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title_l)
+	var show := UI.button("I'm Player 2 — Show My Turn", true)
+	show.name = "OverlayClose"
+	show.pressed.connect(func(): overlay.queue_free())
+	v.add_child(show)

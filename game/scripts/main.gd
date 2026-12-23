@@ -41,6 +41,7 @@ const RULES := {
 
 var current := ""
 var params: Dictionary = {}
+var history: Array = []  # [{screen, params}] for back navigation
 var _container: Control
 
 func _ready() -> void:
@@ -75,11 +76,52 @@ func _seed_params(screen: String) -> Dictionary:
 		p["unit_id"] = Data.units[0]["id"]
 	p["region_id"] = "midwest"
 	p["squad_index"] = 0
+	if not Store.factions.is_empty() and not Store.factions[0].get("squads", []).is_empty():
+		p["squad_id"] = Store.factions[0]["squads"][0]["id"]
 	p["unit_index"] = 0
 	return p
 
 func goto(screen: String, p: Dictionary = {}) -> bool:
-	return _show(screen, p, false)
+	# Forward navigation: rules apply. Same-screen refresh replaces params
+	# without growing history.
+	if screen != current and current != "":
+		if not _show(screen, p, false):
+			return false
+		history.append({"screen": _prev_screen, "params": _prev_params})
+		return true
+	# Same-screen refresh (e.g. after deleting a squad) bypasses rules.
+	return _show(screen, p, true)
+
+var _prev_screen := ""
+var _prev_params: Dictionary = {}
+
+## Back navigation always works: rules gate forward entry only, never the
+## return trip (the M0 bug: Technology/Squads -> Faction Editor was blocked
+## by the "Faction Editor only from Factions" rule).
+func go_back(fallback: String = "", fallback_params: Dictionary = {}) -> bool:
+	if not history.is_empty():
+		var entry: Dictionary = history.pop_back()
+		# If the caller named a target and history disagrees (direct entry),
+		# honour the named target.
+		if fallback != "" and str(entry.get("screen", "")) != fallback:
+			history.clear()
+			return _show(fallback, fallback_params, true)
+		return _show(str(entry["screen"]), entry.get("params", {}), true)
+	if fallback != "":
+		return _show(fallback, fallback_params, true)
+	return false
+
+func _notification(what: int) -> void:
+	# Android system back button / Esc: navigate back; quit only at root.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if current == "main_menu" or not go_back():
+			get_tree().quit()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if current != "main_menu":
+			go_back()
+			get_viewport().set_input_as_handled()
 
 func _show(screen: String, p: Dictionary, direct: bool) -> bool:
 	if not SCREENS.has(screen):
@@ -88,6 +130,8 @@ func _show(screen: String, p: Dictionary, direct: bool) -> bool:
 	if not direct and RULES.has(screen) and current not in RULES[screen]:
 		push_warning("Navigation blocked: %s -> %s" % [current, screen])
 		return false
+	_prev_screen = current
+	_prev_params = params
 	for child in _container.get_children():
 		child.queue_free()
 	var scene: PackedScene = load(SCREENS[screen])
@@ -110,6 +154,6 @@ func _capture(path: String) -> void:
 
 func _run_tests() -> void:
 	var test_script = load("res://tests/run_tests.gd")
-	var ok: bool = test_script.run(self)
+	var ok: bool = await test_script.run(self)
 	print("TESTS: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

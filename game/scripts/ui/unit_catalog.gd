@@ -1,44 +1,92 @@
 extends Screen
-## Unit Catalog: stats-only cards, no per-unit description. Opens only
-## from the Squad Editor Add button.
+## Unit catalog, mockup #screen-catalog: header card (title, adding-to
+## sub, ← Back to Squad Editor, chips), unit cards (photo 152, status +
+## squad-cost chips, name, meta, View Details →). Locked units viewable.
 
 func _ready() -> void:
 	bg()
+	var f := faction()
+	var squad := Store.squad_by_id(f["id"], str(params.get("squad_id", "")))
 	var root := UI.screen_root()
 	add_child(root)
-	var v := UI.vbox()
-	root.add_child(v)
-	v.add_child(header("Unit Catalog", "squads", {"faction_id": params.get("faction_id", "")}))
+	var v := UI.vbox(12)
+	root.add_child(UI.scroll(v))
+	var header := UI.panel()
+	v.add_child(header)
+	var hv := UI.vbox(8)
+	header.add_child(hv)
+	var head := UI.hbox(12)
+	var title_box := UI.vbox(2)
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_child(UI.title("Unit Catalog", 27))
+	var cost := 0
+	for entry in squad.get("units", []):
+		cost += int(Data.unit(str(entry["unit_id"])).get("squad_cost", 0))
+	title_box.add_child(UI.muted_label(
+		"Adding to squad \"%s\" (%s) — currently %d / 6 units · squad cost %d / 20. Select any unit to see its full details before adding it." % [
+			squad.get("name", ""), f.get("name", ""),
+			squad.get("units", []).size(), cost], 13))
+	head.add_child(title_box)
+	var back := UI.button("← Back to Squad Editor")
+	back.name = "BackButton"
+	back.pressed.connect(func(): router.go_back("squads", {"faction_id": f["id"]}))
+	head.add_child(back)
+	hv.add_child(head)
+	var chips := UI.hbox(6)
+	chips.add_child(UI.chip_on("Select any unit for full details"))
+	chips.add_child(UI.chip("Researched units can be added"))
+	chips.add_child(UI.chip("Locked units are view-only — buy their tech to add them"))
+	hv.add_child(chips)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
-	v.add_child(UI.scroll(grid))
-	var f := faction()
-	var owned: Array = f.get("owned_techs", [])
+	v.add_child(grid)
 	for unit in Data.units:
-		grid.add_child(_card(unit, owned))
+		grid.add_child(_unit_card(f, squad, unit))
 
-func _card(unit: Dictionary, owned: Array) -> Control:
-	var panel := UI.panel()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
+	var card := UI.button("")
+	card.custom_minimum_size = Vector2(280, 300)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card.pressed.connect(func(): goto("unit_details", {
+		"faction_id": f["id"], "squad_id": squad["id"], "unit_id": unit["id"]}))
 	var v := UI.vbox(8)
-	panel.add_child(v)
-	var img := str(unit.get("image", ""))
-	v.add_child(UI.photo("res://assets/photos/" + img.get_file() if img != "" else "",
-		Vector2(0, 150)))
-	v.add_child(UI.title(str(unit.get("name", "")), 28))
-	v.add_child(UI.telemetry("HP %s  ·  HEX %s  ·  BATTLE %s" % [
-		int(unit.get("hp", 0)), int(unit.get("hex_move", 0)), int(unit.get("battle_move", 0))], 15))
-	v.add_child(UI.telemetry("COST %s  ·  %s MATERIALS  ·  UPKEEP %s" % [
-		int(unit.get("squad_cost", 0)), int(unit.get("materials_cost", 0)), int(unit.get("upkeep", 0))], 15))
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 12
+	v.offset_right = -12
+	v.offset_top = 12
+	v.offset_bottom = -12
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(v)
+	v.add_child(UI.photo("res://assets/photos/" + str(unit.get("image", "")),
+		Vector2(0, 152)))
+	var chips := UI.hbox(6)
 	var gate := str(unit.get("tech_gate", ""))
-	if gate != "" and gate not in owned:
-		v.add_child(UI.chip("Requires " + str(Data.tech(gate).get("name", gate)), UI.RED))
-	var details := UI.button("Details")
-	details.pressed.connect(func():
-		var p := params.duplicate()
-		p["unit_id"] = unit["id"]
-		goto("unit_details", p))
-	v.add_child(details)
-	return panel
+	if gate == "":
+		chips.add_child(UI.chip_on("Starting unit — no tech required"))
+	elif gate in f.get("owned_techs", []):
+		chips.add_child(UI.chip_on("Researched — %s owned" % Data.tech(gate).get("name", gate)))
+	else:
+		chips.add_child(UI.chip_miss("Locked — buy %s (%d Gold)" % [
+			Data.tech(gate).get("name", gate), int(Data.tech(gate).get("gold_cost", 0))]))
+	chips.add_child(UI.chip("Squad cost %d" % int(unit.get("squad_cost", 0))))
+	v.add_child(chips)
+	v.add_child(UI.title(str(unit["name"]), 25))
+	var building := str(Data.building(str(unit.get("required_building", ""))).get("name", ""))
+	var meta := "Hex Move %d · Battle Move %d · HP %d · %d Materials · Upkeep %d/turn · Needs: %s" % [
+		int(unit.get("hex_move", 0)), int(unit.get("battle_move", 0)),
+		int(unit.get("hp", 0)), int(unit.get("materials_cost", 0)),
+		int(unit.get("upkeep", 0)), building]
+	var transport: Dictionary = unit.get("transport", {})
+	if transport.get("is_transport", false):
+		meta += " · Transport (carries up to %d infantry)" % int(transport.get("transport_capacity", 0))
+	if str(unit.get("category", "")) == "aircraft":
+		meta += " · Cannot capture or hold hexes"
+	v.add_child(UI.wrap_label(meta, 13, UI.MUTED))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(spacer)
+	v.add_child(UI.telemetry("VIEW DETAILS →", 11, UI.BRASS))
+	return card

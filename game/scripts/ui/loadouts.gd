@@ -1,127 +1,353 @@
 extends Screen
-## Loadouts: per-squad-unit weapon/armour/skill/attachments with
-## Resulting Unit totals. Only from a Squad Editor unit (router-enforced).
-## M0: selection persists to the unit instance; combat math is M2.
+## Loadout, mockup #screen-loadout: single card, header + ← Back to
+## Squad Editor, sections Weapon / Armour / Skill / Attachments — {Type}
+## with option-card grids (photo 16:10, name, effect + cost, gate note,
+## selected brass + ✓, locked dashed + disabled), Resulting Unit panel
+## with stat bars, equip tiles, cost chips. Writes straight to the
+## squad-unit instance; no Save button.
 
 func _ready() -> void:
 	bg()
 	var f := faction()
-	var squad: Dictionary = {}
-	var inst: Dictionary = {}
-	var si := int(params.get("squad_index", -1))
-	var ui := int(params.get("unit_index", -1))
-	if si >= 0 and si < f.get("squads", []).size():
-		squad = f["squads"][si]
-		if ui >= 0 and ui < squad.get("units", []).size():
-			inst = squad["units"][ui]
-	var unit := Data.unit(str(inst.get("unit_id", "")))
+	var squad := Store.squad_by_id(f["id"], str(params.get("squad_id", "")))
+	var index := int(params.get("unit_index", 0))
+	var entry: Dictionary = squad["units"][index] if index < squad.get("units", []).size() else {}
+	var unit := Data.unit(str(entry.get("unit_id", "")))
 	var root := UI.screen_root()
 	add_child(root)
-	var v := UI.vbox()
-	root.add_child(v)
-	v.add_child(header("Loadout — " + str(unit.get("name", "")), "squads",
-		{"faction_id": f.get("id", "")}))
+	var card := UI.panel()
+	root.add_child(UI.scroll(card))
+	var v := UI.vbox(10)
+	card.add_child(v)
+	var head := UI.hbox(12)
+	var t := UI.title("Loadout — %s · in squad \"%s\"" % [unit.get("name", ""), squad.get("name", "")], 27)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var back := UI.button("← Back to Squad Editor")
+	back.name = "BackButton"
+	back.pressed.connect(func(): router.go_back("squads", {"faction_id": f["id"]}))
+	head.add_child(back)
+	v.add_child(head)
+	# Weapon
+	v.add_child(_section_head("Weapon", _selected_image(unit, entry, "weapon")))
+	var weapon_grid := _grid(164)
+	v.add_child(weapon_grid)
+	for weapon_id in unit.get("weapon_options", []):
+		var weapon := Data.weapon(str(weapon_id))
+		weapon_grid.add_child(_option_card(f, weapon,
+			str(weapon.get("effect_text", "")) + _cost_text(
+				int(weapon.get("materials_modifier", 0)), int(weapon.get("upkeep_modifier", 0))),
+			str(entry.get("weapon_id", "")) == weapon_id, "weapon",
+			func():
+				entry["weapon_id"] = weapon_id
+				Store.save_state()
+				goto("loadouts", params)))
+	# Armour
+	v.add_child(_section_head("Armour", _selected_image(unit, entry, "armour")))
+	var armour_grid := _grid(164)
+	v.add_child(armour_grid)
+	for armour_id in unit.get("armour_options", []):
+		var armour := Data.armour_def(str(armour_id))
+		armour_grid.add_child(_option_card(f, armour,
+			str(armour.get("effect_text", "")),
+			str(entry.get("armour_id", "")) == armour_id, "armour",
+			func():
+				entry["armour_id"] = armour_id
+				Store.save_state()
+				goto("loadouts", params)))
+	# Skill
+	v.add_child(_section_head("Skill", _selected_image(unit, entry, "skill")))
+	var skill_grid := _grid(238)
+	v.add_child(skill_grid)
+	for skill_id in unit.get("skill_options", []):
+		var skill := Data.skill(str(skill_id))
+		skill_grid.add_child(_option_card(f, skill,
+			"%s (+%d Materials%s)" % [skill.get("effect_text", ""),
+				int(skill.get("materials_cost", 0)),
+				" · +%d upkeep" % int(skill["upkeep_cost"]) if int(skill.get("upkeep_cost", 0)) > 0 else ""],
+			str(entry.get("skill_id", "")) == skill_id, "skill",
+			func():
+				entry["skill_id"] = skill_id
+				Store.save_state()
+				goto("loadouts", params)))
+	# Attachments per type
+	for slot in unit.get("attachment_types", []):
+		var label := str(slot).replace("_", " ").capitalize()
+		v.add_child(_section_head("Attachments — " + label, ""))
+		var grid := _grid(164)
+		v.add_child(grid)
+		var current := str(entry.get("attachments", {}).get(slot, ""))
+		grid.add_child(_none_card(current == "" or current == "none", func():
+			entry["attachments"][slot] = ""
+			Store.save_state()
+			goto("loadouts", params)))
+		for att in Data.attachments:
+			if str(att.get("slot", "")) != str(slot):
+				continue
+			if unit["id"] not in att.get("units", []):
+				continue
+			var att_id: String = att["id"]
+			grid.add_child(_option_card(f, att,
+				str(att.get("conditional_effect_text", "")) + _cost_text(
+					int(att.get("materials_cost", 0)), int(att.get("upkeep_cost", 0))),
+				current == att_id, "attachment",
+				func():
+					entry["attachments"][slot] = att_id
+					Store.save_state()
+					goto("loadouts", params)))
+	v.add_child(_result_panel(unit, entry))
 
-	var mid := UI.hbox(24)
-	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+func _selected_image(unit: Dictionary, entry: Dictionary, kind: String) -> String:
+	match kind:
+		"weapon":
+			return str(Data.weapon(str(entry.get("weapon_id", ""))).get("image", ""))
+		"armour":
+			return str(Data.armour_def(str(entry.get("armour_id", ""))).get("image", ""))
+		"skill":
+			return str(Data.skill(str(entry.get("skill_id", ""))).get("image", ""))
+	return ""
+
+func _section_head(text: String, image: String) -> Control:
+	var v := UI.vbox(6)
+	var row := UI.hbox(10)
+	if image != "":
+		row.add_child(UI.photo("res://assets/photos/" + image, Vector2(52, 34)))
+	row.add_child(UI.title(text, 20))
+	v.add_child(row)
+	v.add_child(UI.hairline())
+	return v
+
+func _grid(min_width: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 5 if min_width < 200 else 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	return grid
+
+func _cost_text(materials: int, upkeep: int) -> String:
+	var text := ""
+	if materials != 0:
+		text += " · %+d Materials" % materials
+	if upkeep != 0:
+		text += " · %+d upkeep" % upkeep
+	return text
+
+func _option_card(f: Dictionary, row: Dictionary, sub: String,
+		selected: bool, kind: String, on_pick: Callable) -> Control:
+	var gate := str(row.get("tech_gate", ""))
+	var locked: bool = gate != "" and gate not in f.get("owned_techs", [])
+	var b := UI.button("")
+	b.custom_minimum_size = Vector2(164, 210)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.disabled = locked
+	if locked:
+		b.set("node_state", "locked")
+	if selected:
+		b.set("card_selected", true)
+	b.pressed.connect(on_pick)
+	var v := UI.vbox(6)
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 11
+	v.offset_right = -11
+	v.offset_top = 11
+	v.offset_bottom = -11
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	v.add_child(UI.photo("res://assets/photos/" + str(row.get("image", "")),
+		Vector2(0, 82)))
+	v.add_child(UI.wrap_label(str(row.get("name", "")), 15, UI.BONE))
+	v.add_child(UI.wrap_label(sub, 11, UI.MUTED))
+	if kind in ["weapon", "attachment"]:
+		if locked:
+			v.add_child(UI.wrap_label("Locked — buy %s (%d Gold) on the Technology screen" % [
+				Data.tech(gate).get("name", gate), int(Data.tech(gate).get("gold_cost", 0))],
+				11, Color(1.0, 0.604, 0.62)))
+		elif gate == "":
+			v.add_child(UI.wrap_label(
+				"Starting weapon — no tech required" if kind == "weapon" else "No tech required",
+				11, Color(0.561, 0.89, 0.718)))
+		else:
+			v.add_child(UI.wrap_label("Unlocked — %s owned" % Data.tech(gate).get("name", gate),
+				11, Color(0.561, 0.89, 0.718)))
+	if selected:
+		var badge := UI.label("✓", 13, UI.SIGNAL_INK, UI.text_medium_font())
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.position = Vector2(-28, 7)
+		b.add_child(badge)
+	return b
+
+func _none_card(selected: bool, on_pick: Callable) -> Control:
+	var b := UI.button("")
+	b.custom_minimum_size = Vector2(164, 210)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if selected:
+		b.set("card_selected", true)
+	b.pressed.connect(on_pick)
+	var v := UI.vbox(6)
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 11
+	v.offset_right = -11
+	v.offset_top = 11
+	v.offset_bottom = -11
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var socket := UI.label("⊘", 40, UI.MUTED, UI.display_font())
+	socket.custom_minimum_size = Vector2(0, 82)
+	socket.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(socket)
+	v.add_child(UI.label("None", 15, UI.BONE, UI.text_medium_font()))
+	return b
+
+func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
+	var weapon := Data.weapon(str(entry.get("weapon_id", "")))
+	var armour := Data.armour_def(str(entry.get("armour_id", "")))
+	var skill := Data.skill(str(entry.get("skill_id", "")))
+	var damage: Dictionary = weapon.get("damage", {})
+	var accuracy: Dictionary = weapon.get("accuracy", {})
+	var dmg := int(damage.get("infantry", 0) if damage.get("infantry") != null else 0)
+	var acc := int(accuracy.get("infantry", 0) if accuracy.get("infantry") != null else 0)
+	var rng := int(weapon.get("range", 0))
+	# Attachment + skill modifiers (flat, per design).
+	for slot in entry.get("attachments", {}):
+		var att := Data.attachment(str(entry["attachments"][slot]))
+		var mods: Dictionary = att.get("modifiers", {})
+		dmg += int(mods.get("damage", 0))
+		acc += int(mods.get("accuracy", 0))
+		rng += int(mods.get("range", 0))
+	var effects: Dictionary = skill.get("effects", {})
+	acc += int(effects.get("accuracy_modifier", 0))
+	rng += int(effects.get("range_modifier", 0))
+	acc += int(unit.get("inherent_accuracy_modifier", 0))
+	var hp := int(unit.get("hp", 0)) + int(armour.get("hp_modifier", 0))
+	var battle_move := int(unit.get("battle_move", 0)) + int(armour.get("battle_move_modifier", 0))
+	var panel := UI.panel()
+	var pv: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
+	pv.set_content_margin_all(0)
+	panel.add_theme_stylebox_override("panel", pv)
+	var v := UI.vbox(0)
+	panel.add_child(v)
+	var head := UI.hbox(12)
+	var head_margin := MarginContainer.new()
+	for side in ["left", "right"]:
+		head_margin.add_theme_constant_override("margin_" + side, 16)
+	head_margin.add_theme_constant_override("margin_top", 12)
+	head_margin.add_theme_constant_override("margin_bottom", 12)
+	head_margin.add_child(head)
+	var t := UI.title("Resulting Unit — " + str(unit.get("name", "")), 23)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	head.add_child(UI.telemetry("SQUAD COST %d" % int(unit.get("squad_cost", 0)), 12, UI.BRASS))
+	v.add_child(head_margin)
+	v.add_child(UI.hairline())
+	var mid := UI.hbox(0)
 	v.add_child(mid)
+	var scene := UI.photo_frame("res://assets/photos/" + str(unit.get("image", "")),
+		Vector2(0, 262), str(unit.get("name", "")), str(weapon.get("name", "")).to_upper())
+	scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene.size_flags_stretch_ratio = 1.25
+	mid.add_child(scene)
+	var bars := UI.vbox(9)
+	bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bars.size_flags_stretch_ratio = 1.0
+	var bars_margin := MarginContainer.new()
+	bars_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bars_margin.size_flags_stretch_ratio = 1.0
+	for side in ["left", "right"]:
+		bars_margin.add_theme_constant_override("margin_" + side, 16)
+	bars_margin.add_theme_constant_override("margin_top", 15)
+	bars_margin.add_theme_constant_override("margin_bottom", 15)
+	bars_margin.add_child(bars)
+	mid.add_child(bars_margin)
+	bars.add_child(_stat_bar("DAMAGE", dmg, 12, UI.RED, str(dmg)))
+	bars.add_child(_stat_bar("RANGE", rng, 10, UI.BRASS, str(rng)))
+	bars.add_child(_stat_bar("ACCURACY", acc, 100, UI.GREEN, "%d%%" % acc))
+	bars.add_child(_stat_bar("HP", hp, 22, UI.BLUE, str(hp)))
+	bars.add_child(_stat_bar("BATTLE MOVE", battle_move, 10, UI.GREEN, str(battle_move)))
+	bars.add_child(_stat_bar("HEX MOVE", int(unit.get("hex_move", 0)), 10, UI.BRASS,
+		str(int(unit.get("hex_move", 0)))))
+	v.add_child(UI.hairline())
+	var tiles := GridContainer.new()
+	tiles.columns = 3
+	tiles.add_theme_constant_override("h_separation", 10)
+	tiles.add_theme_constant_override("v_separation", 10)
+	var tiles_margin := MarginContainer.new()
+	for side in ["left", "right"]:
+		tiles_margin.add_theme_constant_override("margin_" + side, 16)
+	tiles_margin.add_theme_constant_override("margin_top", 15)
+	tiles_margin.add_theme_constant_override("margin_bottom", 15)
+	tiles_margin.add_child(tiles)
+	v.add_child(tiles_margin)
+	tiles.add_child(_equip_tile("WEAPON", weapon))
+	tiles.add_child(_equip_tile("ARMOUR", armour))
+	tiles.add_child(_equip_tile("SKILL", skill))
+	for slot in entry.get("attachments", {}):
+		var att := Data.attachment(str(entry["attachments"][slot]))
+		if not att.is_empty():
+			tiles.add_child(_equip_tile(str(slot).replace("_", " ").to_upper(), att))
+	var materials := int(unit.get("materials_cost", 0)) \
+		+ int(weapon.get("materials_modifier", 0)) \
+		+ int(armour.get("materials_modifier", 0)) \
+		+ int(skill.get("materials_cost", 0))
+	var upkeep := int(unit.get("upkeep", 0)) \
+		+ int(weapon.get("upkeep_modifier", 0)) \
+		+ int(armour.get("upkeep_modifier", 0)) \
+		+ int(skill.get("upkeep_cost", 0))
+	for slot in entry.get("attachments", {}):
+		var att := Data.attachment(str(entry["attachments"][slot]))
+		materials += int(att.get("materials_cost", 0))
+		upkeep += int(att.get("upkeep_cost", 0))
+	var chips := UI.hbox(8)
+	var chips_margin := MarginContainer.new()
+	chips_margin.add_theme_constant_override("margin_left", 16)
+	chips_margin.add_theme_constant_override("margin_bottom", 15)
+	chips_margin.add_child(chips)
+	chips.add_child(UI.chip_on("Cost %d Materials" % materials))
+	chips.add_child(UI.chip("Upkeep %d Materials/turn" % upkeep))
+	v.add_child(chips_margin)
+	return panel
 
-	var left := UI.vbox()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid.add_child(left)
-	var scroll_v := UI.vbox()
-	left.add_child(UI.scroll(scroll_v))
+func _stat_bar(label_text: String, value: int, max_value: int, color: Color, display: String) -> Control:
+	var row := UI.hbox(10)
+	var l := UI.telemetry(label_text, 10, UI.MUTED)
+	l.custom_minimum_size = Vector2(96, 0)
+	row.add_child(l)
+	var bar := ProgressBar.new()
+	bar.min_value = 0
+	bar.max_value = max_value
+	bar.value = clampi(value, 0, max_value)
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 10)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = Color(UI.DEEP, 0.78)
+	bs.border_color = UI.HAIRLINE
+	bs.set_border_width_all(1)
+	bar.add_theme_stylebox_override("background", bs)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
+	var val := UI.label(display, 14, UI.BONE, UI.mono_font())
+	val.custom_minimum_size = Vector2(64, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(val)
+	return row
 
-	scroll_v.add_child(UI.telemetry("WEAPON", 15, UI.BRASS))
-	for wid in unit.get("weapons", []):
-		scroll_v.add_child(_option(f, inst, "weapon_id", str(wid)))
-	if not unit.get("armour_options", []).is_empty():
-		scroll_v.add_child(UI.telemetry("ARMOUR", 15, UI.BRASS))
-		for aid in unit.get("armour_options", []):
-			scroll_v.add_child(_option(f, inst, "armour_id", str(aid)))
-	scroll_v.add_child(UI.telemetry("SKILL", 15, UI.BRASS))
-	for sid in unit.get("skills", []):
-		scroll_v.add_child(_option(f, inst, "skill_id", str(sid)))
-	var slots := {}
-	for a in Data.attachments:
-		if str(unit.get("id", "")) in a.get("units", []):
-			var slot := str(a.get("slot", a.get("type", "")))
-			if not slots.has(slot):
-				slots[slot] = []
-			slots[slot].append(a)
-	for slot in slots:
-		scroll_v.add_child(UI.telemetry(slot.to_upper(), 15, UI.BRASS))
-		for a in slots[slot]:
-			scroll_v.add_child(_attachment_option(f, inst, slot, a))
-
-	var right := UI.panel()
-	right.custom_minimum_size = Vector2(400, 0)
-	mid.add_child(right)
-	var rv := UI.vbox()
-	right.add_child(rv)
-	rv.add_child(UI.telemetry("RESULTING UNIT", 15, UI.BRASS))
-	var img := str(unit.get("image", ""))
-	rv.add_child(UI.photo("res://assets/photos/" + img.get_file() if img != "" else "",
-		Vector2(0, 220)))
-	rv.add_child(UI.title(str(unit.get("name", "")), 32))
-	rv.add_child(UI.label("HP %s · Hex Move %s · Battle Move %s" % [
-		int(unit.get("hp", 0)), int(unit.get("hex_move", 0)), int(unit.get("battle_move", 0))], 20))
-	rv.add_child(UI.label("Weapon: " + Data.weapon(str(inst.get("weapon_id", ""))).get("name", ""), 20))
-	if str(inst.get("armour_id", "")) != "":
-		rv.add_child(UI.label("Armour: " + Data.armour_def(str(inst["armour_id"])).get("name", ""), 20))
-	if str(inst.get("skill_id", "")) != "":
-		rv.add_child(UI.label("Skill: " + Data.skill(str(inst["skill_id"])).get("name", ""), 20))
-	for slot in inst.get("attachments", {}):
-		rv.add_child(UI.label("%s: %s" % [slot, Data.attachment(str(inst["attachments"][slot])).get("name", "")], 20))
-	rv.add_child(UI.telemetry("%s MATERIALS  ·  UPKEEP %s" % [
-		int(unit.get("materials_cost", 0)), int(unit.get("upkeep", 0))], 15))
-
-func _option(f: Dictionary, inst: Dictionary, key: String, id: String) -> Control:
-	var def := Data.weapon(id)
-	if def.is_empty():
-		def = Data.armour_def(id)
-	if def.is_empty():
-		def = Data.skill(id)
-	var gate := str(def.get("tech_gate", ""))
-	var locked: bool = gate != "" and gate not in f.get("owned_techs", [])
-	var selected: bool = str(inst.get(key, "")) == id
-	var text := str(def.get("name", id))
-	var effect := str(def.get("effect", def.get("effect_text", "")))
-	if effect != "":
-		text += " — " + effect
-	if locked:
-		text += "  ·  Requires %s — %d Gold" % [
-			str(Data.tech(gate).get("name", gate)),
-			int(Data.tech(gate).get("gold_cost", 0))]
-	var b := UI.button(text, selected)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = false
-	b.disabled = locked
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.pressed.connect(func():
-		inst[key] = id
-		Store.save_state()
-		goto("loadouts", params))
-	return b
-
-func _attachment_option(f: Dictionary, inst: Dictionary, slot: String, a: Dictionary) -> Control:
-	var gate := str(a.get("tech_gate", ""))
-	var locked: bool = gate != "" and gate not in f.get("owned_techs", [])
-	var selected: bool = str(inst.get("attachments", {}).get(slot, "")) == str(a["id"])
-	var text := "%s — %s" % [a.get("name", a["id"]), a.get("effect", a.get("effect_text", ""))]
-	if locked:
-		text += "  ·  Requires %s — %d Gold" % [
-			str(Data.tech(gate).get("name", gate)),
-			int(Data.tech(gate).get("gold_cost", 0))]
-	var b := UI.button(text, selected)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = false
-	b.disabled = locked
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.pressed.connect(func():
-		if not inst.has("attachments"):
-			inst["attachments"] = {}
-		inst["attachments"][slot] = a["id"]
-		Store.save_state()
-		goto("loadouts", params))
-	return b
+func _equip_tile(category: String, row: Dictionary) -> Control:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(UI.DEEP, 0.46)
+	s.border_color = Color(UI.HAIRLINE, 0.86)
+	s.set_border_width_all(1)
+	s.set_content_margin_all(9)
+	p.add_theme_stylebox_override("panel", s)
+	var v := UI.vbox(4)
+	p.add_child(v)
+	v.add_child(UI.photo("res://assets/photos/" + str(row.get("image", "")),
+		Vector2(0, 64)))
+	v.add_child(UI.telemetry(category, 9, UI.MUTED))
+	v.add_child(UI.label(str(row.get("name", "—")), 13, UI.BONE))
+	return p
