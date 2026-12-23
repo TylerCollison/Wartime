@@ -380,6 +380,10 @@ static func hairline() -> HSeparator:
 static func line_edit(text: String = "") -> LineEdit:
 	var e := LineEdit.new()
 	e.text = text
+	# Clear (x) button: pre-filled text must be deletable in one tap
+	# (Tyler M0.4, Android). Touch reaches it via main's targeted
+	# touch->mouse translation for LineEdits.
+	e.clear_button_enabled = true
 	e.custom_minimum_size = Vector2(0, 42)
 	e.add_theme_font_override("font", text_font())
 	e.add_theme_font_size_override("font_size", 16)

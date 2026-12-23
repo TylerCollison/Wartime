@@ -154,7 +154,22 @@ func _color_picker(hex: String) -> ColorPickerButton:
 	cp.sampler_visible = false
 	cp.hex_visible = true
 	cp.color_modes_visible = false
-	picker.get_popup().theme = UI.color_picker_theme()
+	var popup := picker.get_popup()
+	popup.set_script(preload("res://scripts/ui/picker_popup.gd"))
+	popup.theme = UI.color_picker_theme()
+	# Explicit Done control (Tyler M0.4: picker trapped navigation
+	# on Android — no visible way out). Wrap picker + Done row;
+	# outside tap and Android back also dismiss (main.gd).
+	var wrap := UI.vbox(10)
+	popup.remove_child(cp)
+	wrap.add_child(cp)
+	var done := Button.new()
+	done.name = "ColorPickerDone"
+	done.text = "DONE"
+	done.custom_minimum_size = Vector2(0, 48)
+	done.pressed.connect(func(): popup.hide())
+	wrap.add_child(done)
+	popup.add_child(wrap)
 	return picker
 
 func _color_field(label_text: String, picker: ColorPickerButton, hex_label: Label) -> Control:

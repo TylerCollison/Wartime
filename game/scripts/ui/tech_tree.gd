@@ -144,6 +144,8 @@ func _restore_cancelled() -> void:
 	_cancelled = null
 
 func _input(event: InputEvent) -> void:
+	if event.device == -3:
+		return  # synthetic touch->mouse for LineEdit/ColorPicker (main.gd)
 	if event is InputEventMagnifyGesture:
 		var g := event as InputEventMagnifyGesture
 		if _press_belongs_here(g.position):

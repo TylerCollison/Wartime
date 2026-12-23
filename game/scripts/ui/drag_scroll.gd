@@ -120,6 +120,8 @@ func _restore_cancelled() -> void:
 	_cancelled = null
 
 func _input(event: InputEvent) -> void:
+	if event.device == -3:
+		return  # synthetic touch->mouse for LineEdit/ColorPicker (main.gd)
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN \

@@ -108,6 +108,75 @@ static func run(main: Control) -> bool:
 			not cp.presets_visible and not cp.sliders_visible and not cp.sampler_visible) and ok
 		ok = _check("picker hex kept", cp.hex_visible) and ok
 		ok = _check("picker popup themed", cpb.get_popup().theme != null) and ok
+	# Text editing by touch (Tyler M0.4: pre-filled text could not
+	# be deleted on Android): tap focuses, backspace deletes,
+	# select-all + backspace clears, typing inserts, clear x works.
+	var name_edit: LineEdit = null
+	for n in main.find_children("*", "LineEdit", true, false):
+		name_edit = n
+		break
+	ok = _check("faction editor has name edit", name_edit != null) and ok
+	if name_edit != null:
+		await _touch_tap(main, name_edit.get_global_rect().get_center())
+		ok = _check("touch tap focuses line edit", name_edit.has_focus()) and ok
+		var before := name_edit.text.length()
+		var bs := InputEventKey.new()
+		bs.pressed = true
+		bs.keycode = KEY_BACKSPACE
+		Input.parse_input_event(bs)
+		await main.get_tree().process_frame
+		ok = _check("backspace deletes pre-filled text", name_edit.text.length() == before - 1) and ok
+		name_edit.select_all()
+		Input.parse_input_event(bs)
+		await main.get_tree().process_frame
+		ok = _check("select-all + backspace clears", name_edit.text == "") and ok
+		var kx := InputEventKey.new()
+		kx.pressed = true
+		kx.keycode = KEY_X
+		kx.unicode = 88
+		Input.parse_input_event(kx)
+		await main.get_tree().process_frame
+		ok = _check("typing inserts", name_edit.text == "X") and ok
+		name_edit.text = "Clear Me"
+		var r := name_edit.get_global_rect()
+		await _touch_tap(main, Vector2(r.end.x - 14, r.get_center().y))
+		ok = _check("clear button tap clears text", name_edit.text == "") and ok
+		name_edit.release_focus()
+
+	# Picker dismissal routes (Tyler M0.4: picker trapped
+	# navigation): Done button, tap outside, Android back; then
+	# navigation works again.
+	if cpb != null:
+		var popup := cpb.get_popup()
+		popup.popup_centered()
+		await main.get_tree().process_frame
+		await main.get_tree().process_frame
+		ok = _check("picker opens", popup.visible) and ok
+		var done_btn: Button = null
+		for n in main.find_children("ColorPickerDone", "Button", true, false):
+			done_btn = n
+			break
+		ok = _check("picker has Done button", done_btn != null) and ok
+		if done_btn != null:
+			await _touch_tap(main, Vector2(popup.position) + done_btn.get_global_rect().get_center())
+			ok = _check("Done closes picker", not popup.visible) and ok
+		popup.popup_centered()
+		await main.get_tree().process_frame
+		await _touch_tap(main, Vector2(8, 8))
+		ok = _check("tap outside closes picker", not popup.visible) and ok
+		ok = _check("still on faction editor after outside tap", main.current == "faction_editor") and ok
+		popup.popup_centered()
+		await main.get_tree().process_frame
+		main._notification(Control.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await main.get_tree().process_frame
+		ok = _check("Android back closes picker", not popup.visible) and ok
+		ok = _check("Android back stays on faction editor", main.current == "faction_editor") and ok
+		var tech_btn := _button_with_text(main, "TECHNOLOGY")
+		if tech_btn != null:
+			await _touch_tap(main, tech_btn.get_global_rect().get_center())
+			ok = _check("navigation works after picker", main.current == "technology") and ok
+			ok = await _press_back(main, "technology back after picker", "faction_editor") and ok
+
 	var created := Store.create_faction("Defaults Check", "")
 	ok = _check("new faction mockup default colours",
 		String(created["flag_colors"][0]).to_lower() == "#55622f" and String(created["flag_colors"][1]).to_lower() == "#9a7b2d") and ok
