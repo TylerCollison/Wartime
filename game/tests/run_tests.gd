@@ -143,11 +143,246 @@ static func run(main: Control) -> bool:
 	await main.get_tree().process_frame
 	ok = await _press_back(main, "battle retreat -> strategic", "strategic") and ok
 
+
+	# Phone-landscape window so layout/input coordinates match the
+	# device case (headless default viewport is 1280x1280).
+	main.get_window().size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(Vector2i(1280, 720))
+	for i in 4:
+		await main.get_tree().process_frame
+
+	# --- M0.2: real input-path scrolling on every scrollable screen.
+	# Simulate touch drags through Input.parse_input_event (the real
+	# input path) and assert the scroll offset actually changes.
+	# Extra worlds/factions so the card grids actually overflow.
+	var extra_ids := []
+	for i in 9:
+		extra_ids.append(Store.create_world("Overflow World %d" % i)["id"])
+		extra_ids.append(Store.create_faction("Overflow Faction %d" % i, "x")["id"])
+	var scroll_screens := [
+		["worlds", {}], ["factions", {}],
+		["faction_editor", {"faction_id": fid}],
+		["squads", {"faction_id": fid}],
+		["unit_catalog", {"faction_id": fid, "squad_id": squad_id}],
+		["unit_details", {"faction_id": fid, "squad_id": squad_id, "unit_id": "infantry"}],
+		["loadouts", {"faction_id": fid, "squad_id": squad_id, "unit_index": 0}],
+		["world", {"world_id": wid}],
+	]
+	for spec in scroll_screens:
+		main._show(spec[0], spec[1], true)
+		for i in 4:
+			await main.get_tree().process_frame
+		var sc := _find_scrollable(main)
+		if sc == null:
+			ok = _check("scroll container scrollable on " + spec[0], false) and ok
+			continue
+		sc.scroll_vertical = 0
+		await main.get_tree().process_frame
+		var point := _drag_point(sc)
+		await _touch_drag(main, point, point + Vector2(0, -320))
+		ok = _check("touch drag scrolls " + spec[0],
+			is_instance_valid(sc) and sc.scroll_vertical > 80) and ok
+
+	for extra_id in extra_ids:
+		Store.delete_world(extra_id)
+		Store.delete_faction(extra_id)
+
+	# Mouse wheel + mouse drag on squads.
+	main._show("squads", {"faction_id": fid}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	var sc2 := _find_scrollable(main)
+	sc2.scroll_vertical = 0
+	await main.get_tree().process_frame
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.position = _drag_point(sc2)
+	Input.parse_input_event(wheel)
+	await main.get_tree().process_frame
+	ok = _check("mouse wheel scrolls squads", sc2.scroll_vertical > 0) and ok
+	sc2.scroll_vertical = 0
+	await main.get_tree().process_frame
+	var mp := _drag_point(sc2)
+	await _mouse_drag(main, mp, mp + Vector2(0, -320))
+	ok = _check("mouse drag scrolls squads", sc2.scroll_vertical > 80) and ok
+
+	# Emblem picker: emblem centred inside its button; tap activates;
+	# drag starting on a button scrolls without activating it.
+	main._show("squads", {"faction_id": fid}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	var picker := _picker_buttons(main)
+	ok = _check("emblem picker has 24 buttons", picker.size() >= 24) and ok
+	if picker.size() >= 24:
+		var btn: Button = picker[0]
+		var tex := btn.get_child(0) as TextureRect
+		var centre_delta: Vector2 = tex.get_global_rect().get_center() \
+			- btn.get_global_rect().get_center()
+		ok = _check("emblem centred in button", centre_delta.length() < 2.0) and ok
+		ok = _check("emblem inside button bounds",
+			btn.get_global_rect().encloses(tex.get_global_rect())) and ok
+		var squad: Dictionary = Store.factions[0]["squads"][0]
+		var before_emblem := str(squad.get("emblem", ""))
+		var sc3 := _find_scrollable(main)
+		sc3.scroll_vertical = 0
+		await main.get_tree().process_frame
+		var bp: Vector2 = btn.get_global_rect().get_center()
+		await _touch_drag(main, bp, bp + Vector2(0, -260))
+		ok = _check("drag on emblem button scrolls, does not select",
+			sc3.scroll_vertical > 50
+			and str(Store.factions[0]["squads"][0].get("emblem", "")) == before_emblem) and ok
+		# Tap a different emblem (scroll back to top first).
+		main._show("squads", {"faction_id": fid}, true)
+		for i in 4:
+			await main.get_tree().process_frame
+		picker = _picker_buttons(main)
+		var target: Button = picker[1]  # falcon
+		await _touch_tap(main, target.get_global_rect().get_center())
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("tap on emblem button selects it",
+			str(Store.factions[0]["squads"][0].get("emblem", "")) == "falcon") and ok
+
+	# --- M0.2: Technology pan/zoom, node tap, buy persists.
+	main._show("technology", {"faction_id": fid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var tree := main.find_child("TechTree", true, false)
+	ok = _check("tech tree present", tree != null) and ok
+	if tree != null:
+		var offset_before: Vector2 = tree.view_offset
+		var centre: Vector2 = tree.get_global_rect().get_center()
+		await _touch_drag(main, centre, centre + Vector2(-160, -260))
+		ok = _check("tech touch drag pans", tree.view_offset != offset_before) and ok
+		var zoom_before: float = tree.view_zoom
+		var wheel2 := InputEventMouseButton.new()
+		wheel2.button_index = MOUSE_BUTTON_WHEEL_UP
+		wheel2.pressed = true
+		wheel2.position = centre
+		Input.parse_input_event(wheel2)
+		await main.get_tree().process_frame
+		ok = _check("tech wheel zooms", tree.view_zoom > zoom_before) and ok
+		# Tap the doctrine node (top-left, visible at default fit).
+		main._show("technology", {"faction_id": fid}, true)
+		for i in 5:
+			await main.get_tree().process_frame
+		var screen_node: Control = main._container.get_child(main._container.get_child_count() - 1)
+		var doctrine_btn: Button = screen_node._node_buttons["doctrine"]
+		await _touch_tap(main, doctrine_btn.get_global_rect().get_center())
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("tech node tap opens detail",
+			screen_node._detail_sheet.visible
+			and screen_node._selected == "doctrine") and ok
+		# Buy an available tech and verify persistence.
+		var faction0: Dictionary = Store.faction_by_id(fid)
+		faction0["gold"] = 500
+		if "rds" in faction0["owned_techs"]:
+			faction0["owned_techs"].erase("rds")
+		screen_node._select("rds")
+		await main.get_tree().process_frame
+		var buy := main.find_child("BuyButton", true, false) as Button
+		ok = _check("buy button enabled for available tech",
+			buy != null and not buy.disabled) and ok
+		if buy != null:
+			buy.pressed.emit()
+			for i in 3:
+				await main.get_tree().process_frame
+			ok = _check("buying tech deducts gold and owns it",
+				"rds" in Store.faction_by_id(fid)["owned_techs"]
+				and int(Store.faction_by_id(fid)["gold"]) == 465) and ok
+			Store.load_state(false)
+			ok = _check("bought tech persists after reload",
+				"rds" in Store.faction_by_id(fid)["owned_techs"]) and ok
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))
 	Store.save_path = Store.SAVE_PATH
 	return ok
+
+
+static func _find_scrollable(main: Control) -> ScrollContainer:
+	for node in main.find_children("*", "ScrollContainer", true, false):
+		var sc := node as ScrollContainer
+		if sc.is_visible_in_tree() and sc.get_v_scroll_bar().max_value > sc.size.y + 40.0:
+			return sc
+	return null
+
+static func _drag_point(sc: ScrollContainer) -> Vector2:
+	var rect := sc.get_global_rect()
+	for frac in [0.5, 0.35, 0.65, 0.2, 0.8]:
+		var point := Vector2(rect.get_center().x, rect.position.y + rect.size.y * frac)
+		if sc.has_method("_press_belongs_here") and sc._press_belongs_here(point):
+			return point
+	return rect.get_center()
+
+static func _touch_drag(main: Control, from: Vector2, to: Vector2) -> void:
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.pressed = true
+	press.position = from
+	Input.parse_input_event(press)
+	await main.get_tree().process_frame
+	var steps := 8
+	for i in range(1, steps + 1):
+		var drag := InputEventScreenDrag.new()
+		drag.index = 0
+		drag.position = from.lerp(to, float(i) / steps)
+		drag.relative = (to - from) / steps
+		Input.parse_input_event(drag)
+		await main.get_tree().process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.pressed = false
+	release.position = to
+	Input.parse_input_event(release)
+	await main.get_tree().process_frame
+
+static func _touch_tap(main: Control, at: Vector2) -> void:
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.pressed = true
+	press.position = at
+	Input.parse_input_event(press)
+	await main.get_tree().process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.pressed = false
+	release.position = at
+	Input.parse_input_event(release)
+	await main.get_tree().process_frame
+
+static func _mouse_drag(main: Control, from: Vector2, to: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = from
+	Input.parse_input_event(press)
+	await main.get_tree().process_frame
+	var steps := 8
+	for i in range(1, steps + 1):
+		var motion := InputEventMouseMotion.new()
+		motion.position = from.lerp(to, float(i) / steps)
+		motion.relative = (to - from) / steps
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(motion)
+		await main.get_tree().process_frame
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = to
+	Input.parse_input_event(release)
+	await main.get_tree().process_frame
+
+static func _picker_buttons(main: Control) -> Array:
+	var out := []
+	for node in main.find_children("*", "Button", true, false):
+		var b := node as Button
+		if b.custom_minimum_size == Vector2(52, 44):
+			out.append(b)
+	return out
 
 static func _press_back(main: Control, name: String, expected: String) -> bool:
 	await main.get_tree().process_frame

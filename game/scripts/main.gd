@@ -79,6 +79,10 @@ func _seed_params(screen: String) -> Dictionary:
 	if not Store.factions.is_empty() and not Store.factions[0].get("squads", []).is_empty():
 		p["squad_id"] = Store.factions[0]["squads"][0]["id"]
 	p["unit_index"] = 0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--tech="):
+			p["tech_id"] = arg.trim_prefix("--tech=")
+			p["show_detail"] = true
 	return p
 
 func goto(screen: String, p: Dictionary = {}) -> bool:
@@ -147,6 +151,15 @@ func _show(screen: String, p: Dictionary, direct: bool) -> bool:
 func _capture(path: String) -> void:
 	for i in 8:
 		await get_tree().process_frame
+	# --scroll=<px>: pre-scroll the first scroll container (screenshots
+	# of below-the-fold content, e.g. the world map).
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--scroll="):
+			for node in find_children("*", "ScrollContainer", true, false):
+				(node as ScrollContainer).scroll_vertical = int(arg.trim_prefix("--scroll="))
+				break
+			for i in 4:
+				await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var err := get_viewport().get_texture().get_image().save_png(path)
 	print("SHOT ", path, " err=", err)

@@ -177,8 +177,10 @@ static func hbox(sep: int = 12) -> HBoxContainer:
 	h.add_theme_constant_override("separation", sep)
 	return h
 
+const _DragScroll := preload("res://scripts/ui/drag_scroll.gd")
+
 static func scroll(child: Control) -> ScrollContainer:
-	var s := ScrollContainer.new()
+	var s: ScrollContainer = _DragScroll.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0, 0, 0, 0)
@@ -193,6 +195,19 @@ static func photo(path: String, min_size: Vector2) -> TextureRect:
 	t.custom_minimum_size = min_size
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if path != "" and ResourceLoader.exists(path):
+		t.texture = load(path)
+	return t
+
+## Emblem SVG centred in its rect (KEEP_ASPECT_CENTERED, never cropped
+## or offset). The M0.1 picker used PRESET_CENTER anchors with zero
+## offsets, which put the emblem's top-left corner at the button centre.
+static func emblem(path: String, min_size: Vector2 = Vector2.ZERO) -> TextureRect:
+	var t := TextureRect.new()
+	t.custom_minimum_size = min_size
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if path != "" and ResourceLoader.exists(path):
 		t.texture = load(path)

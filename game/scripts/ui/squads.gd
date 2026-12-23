@@ -116,7 +116,7 @@ func _emblem_box(emblem: String, size: Vector2) -> Control:
 	s.set_border_width_all(1)
 	s.set_content_margin_all(4)
 	p.add_theme_stylebox_override("panel", s)
-	p.add_child(UI.photo("res://assets/emblems/%s.svg" % emblem, Vector2.ZERO))
+	p.add_child(UI.emblem("res://assets/emblems/%s.svg" % emblem))
 	return p
 
 func _emblem_picker(f: Dictionary, squad: Dictionary) -> Control:
@@ -135,8 +135,12 @@ func _emblem_picker(f: Dictionary, squad: Dictionary) -> Control:
 		b.custom_minimum_size = Vector2(52, 44)
 		if emblem == str(squad.get("emblem", "")):
 			b.set("selected", true)
-		var tex := UI.photo("res://assets/emblems/%s.svg" % emblem, Vector2(42, 31))
-		tex.set_anchors_preset(Control.PRESET_CENTER)
+		var tex := UI.emblem("res://assets/emblems/%s.svg" % emblem)
+		tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tex.offset_left = 6
+		tex.offset_right = -6
+		tex.offset_top = 5
+		tex.offset_bottom = -5
 		b.add_child(tex)
 		var chosen: String = emblem
 		b.pressed.connect(func():

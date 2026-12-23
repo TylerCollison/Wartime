@@ -16,7 +16,12 @@ const TERRAIN := {
 }
 var terrain_rows: Array = ["ofoouwf", "ooouwfo", "oooouoo", "fouoooo"]
 var selected := 9
-var map_path := ""
+var map_path := "":
+	set(value):
+		map_path = value
+		# Cache the texture: load() inside _draw() renders white.
+		_map_tex = load(value) if value != "" and ResourceLoader.exists(value) else null
+var _map_tex: Texture2D
 var fog_on := true
 
 func _ready() -> void:
@@ -35,8 +40,8 @@ func _geometry() -> Array:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.031, 0.067, 0.102))
-	if map_path != "" and ResourceLoader.exists(map_path):
-		draw_texture_rect(load(map_path), Rect2(Vector2.ZERO, size), false,
+	if _map_tex != null:
+		draw_texture_rect(_map_tex, Rect2(Vector2.ZERO, size), false,
 			Color(0.45, 0.5, 0.55, 0.9))
 	var geo := _geometry()
 	var dx: float = geo[0]

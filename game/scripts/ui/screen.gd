@@ -69,8 +69,25 @@ func overlay_sheet(width: int = 560, red_top: bool = false) -> Array:
 	panel.add_child(accent)
 	center.add_child(panel)
 	var v := UI.vbox(10)
-	panel.add_child(v)
+	# Long overlay content scrolls (drag/wheel) instead of running
+	# off the top/bottom of the screen.
+	var scroll := UI.scroll(v)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	_cap_overlay_height(scroll, v)
 	return [overlay, v]
+
+func _cap_overlay_height(scroll: ScrollContainer, content: Control) -> void:
+	# After layout, cap the sheet at viewport height minus margins;
+	# taller content scrolls inside it.
+	var apply := func():
+		if not is_instance_valid(scroll):
+			return
+		var cap := get_viewport_rect().size.y - 72.0
+		var want: float = content.get_combined_minimum_size().y
+		scroll.custom_minimum_size.y = minf(want, cap)
+		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	apply.call_deferred()
 
 func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
 	var parts := overlay_sheet(560)
@@ -105,7 +122,9 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
 	var v := UI.vbox()
-	panel.add_child(v)
+	var scroll := UI.scroll(v)
+	panel.add_child(scroll)
+	_cap_overlay_height(scroll, v)
 	v.add_child(UI.title(title_text, 27))
 	var edits := {}
 	for f in fields:

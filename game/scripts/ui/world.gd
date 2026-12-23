@@ -64,10 +64,13 @@ func _ready() -> void:
 	_map = RegionMapScript.new()
 	_map.selected_id = _selected_region
 	_map.owners = _owner_colors(w)
-	_map.custom_minimum_size = Vector2(_map.custom_minimum_size.x, 420)
 	_map.region_selected.connect(func(region_id: String):
 		_selected_region = region_id
 		_refresh_detail())
+	# Map at full card width and tall enough that the basemap's
+	# 720:520 aspect fills it (M0.1 letterboxed it small).
+	_map.custom_minimum_size = Vector2(0, 540)
+	_map.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mv.add_child(_map)
 	mv.add_child(_legend(w))
 	mv.add_child(UI.telemetry("© OPENSTREETMAP CONTRIBUTORS", 10, UI.FAINT))
@@ -349,7 +352,9 @@ func _new_game_popup() -> void:
 	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
 	var v := UI.vbox(8)
-	panel.add_child(v)
+	var scroll := UI.scroll(v)
+	panel.add_child(scroll)
+	_cap_overlay_height(scroll, v)
 	v.add_child(UI.title("New Regional Game", 33))
 	var region_box := UI.panel()
 	var rbs: StyleBoxFlat = region_box.get_theme_stylebox("panel").duplicate()
