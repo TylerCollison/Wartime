@@ -1,7 +1,7 @@
 # Wartime — implementation plan
 
 Godot 4 implementation plan for the design in [`docs/design/`](design/).
-**Status: implementation not started; no Godot project scaffolded yet.**
+**Status: M0 complete 2026-12-23** (skeleton, data extraction, save/load, export presets, screenshot-verified screens; release `m0-2026-12-23`). M1 next.
 This plan is grounded in the design docs and does not invent locked
 decisions — where the design is open
 ([design/13-open-questions.md](design/13-open-questions.md)), the plan flags
@@ -18,7 +18,7 @@ it rather than choosing.
 
 ## Project structure
 
-Proposed layout once scaffolded (not created yet):
+Layout as scaffolded in M0 (project root is `game/`):
 
 ```
 project.godot

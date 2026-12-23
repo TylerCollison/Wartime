@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "skills": [
+    {
+      "id": "marksman",
+      "name": "Marksman",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "effects": {
+        "accuracy_modifier": 4,
+        "range_modifier": 1
+      },
+      "effect_text": "+1 range and +4% accuracy with its weapon in battle.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-marksman.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "medic",
+      "name": "Medic",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "antitank",
+        "mortar",
+        "sf"
+      ],
+      "effects": {
+        "heal_hp": 3
+      },
+      "effect_text": "Spend 1 AP in battle to restore 3 HP to an adjacent friendly infantry unit, up to its max HP. Each unit can be healed by a Medic only once per battle, and a Medic cannot heal itself.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-medic.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "breacher",
+      "name": "Breacher",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "antitank",
+        "sf"
+      ],
+      "effects": {
+        "damage_vs_covered_targets": 1,
+        "cover_penalty_multiplier": 0.5
+      },
+      "effect_text": "Targets in buildings or fortifications count as only half cover against this unit’s shots, and it deals +1 damage to targets in cover.",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "skill-breacher.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "unit_categories": [
+        "air",
+        "inf",
+        "veh"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "antitank",
+        "mortar",
+        "ifv",
+        "apache",
+        "drone",
+        "sf",
+        "fighter"
+      ],
+      "effects": {
+        "squad_sight_modifier": 1,
+        "concealed_detection_hexes": 2
+      },
+      "effect_text": "+1 sight for its squad on the hex map, and it detects concealed enemy squads in forest or urban hexes within 2 hexes.",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "skill-scout.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "pathfinder",
+      "name": "Pathfinder",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "recon"
+      ],
+      "effects": {
+        "forest_move_cost": 1
+      },
+      "effect_text": "Its squad pays 1 movement to enter forest hexes instead of 2.",
+      "materials_cost": 10,
+      "upkeep_cost": 0,
+      "image": "skill-pathfinder.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "spotter",
+      "name": "Spotter",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "recon"
+      ],
+      "effects": {
+        "aura_accuracy": 6,
+        "aura_applies_to": "friendly units shooting at enemies this unit can see"
+      },
+      "effect_text": "Enemies this unit can see are marked: friendly units get +6% accuracy shooting at them in battle. Accuracy bonuses from other units do not stack — only the highest applies.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-spotter.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "anti_armour_specialist",
+      "name": "Anti-Armour Specialist",
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "antitank"
+      ],
+      "effects": {
+        "damage_vs_armour": 1,
+        "accuracy_vs_armour": 4
+      },
+      "effect_text": "+1 damage and +4% accuracy against vehicles and other armoured targets.",
+      "materials_cost": 20,
+      "upkeep_cost": 1,
+      "image": "skill-anti-armour.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "forward_observer",
+      "name": "Forward Observer",
+      "unit_categories": [
+        "inf",
+        "veh"
+      ],
+      "units": [
+        "mortar",
+        "artillery"
+      ],
+      "effects": {
+        "aura_accuracy": 8,
+        "aura_applies_to": "friendly indirect fire against targets this unit can see"
+      },
+      "effect_text": "Friendly indirect fire (mortar and artillery) against targets this unit can see gets +8% accuracy. Accuracy bonuses from other units do not stack — only the highest applies.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-forward-observer.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "loader_drill",
+      "name": "Loader Drill",
+      "unit_categories": [
+        "inf",
+        "veh"
+      ],
+      "units": [
+        "mortar",
+        "artillery"
+      ],
+      "effects": {
+        "damage_modifier": 1
+      },
+      "effect_text": "+1 damage with its mortar or artillery piece from faster, sustained fire.",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "skill-loader.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "gunner",
+      "name": "Gunner",
+      "unit_categories": [
+        "air",
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery",
+        "apache"
+      ],
+      "effects": {
+        "accuracy_modifier": 6
+      },
+      "effect_text": "+6% accuracy with the unit’s main weapon in battle.",
+      "materials_cost": 20,
+      "upkeep_cost": 1,
+      "image": "skill-gunner.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "driver_mechanic",
+      "name": "Driver-Mechanic",
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank"
+      ],
+      "effects": {
+        "self_repair_hp": 2,
+        "self_repair_max_uses": 3
+      },
+      "effect_text": "Restores 2 HP to its own vehicle at the start of each of your battle turns, up to its max HP, at most 3 times per battle.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-driver-mechanic.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "reactive_armour",
+      "name": "Reactive Armour",
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank"
+      ],
+      "effects": {
+        "anti_armour_damage_reduction": 2
+      },
+      "effect_text": "Takes 2 less damage from anti-armour hits (Javelin, AT4, TOW, Hellfire, HEAT), minimum 1.",
+      "materials_cost": 30,
+      "upkeep_cost": 1,
+      "image": "skill-reactive-armour.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "commander",
+      "name": "Commander",
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "tank",
+        "artillery"
+      ],
+      "effects": {
+        "aura_accuracy": 4,
+        "aura_radius_tiles": 3,
+        "aura_applies_to": "friendly units within radius"
+      },
+      "effect_text": "Friendly units within 3 tiles in battle get +4% accuracy. Accuracy bonuses from other units do not stack — only the highest applies.",
+      "materials_cost": 25,
+      "upkeep_cost": 0,
+      "image": "skill-commander.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "cas_specialist",
+      "name": "CAS Specialist",
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "effects": {
+        "damage_vs_ground": 1,
+        "accuracy_vs_ground": 6
+      },
+      "effect_text": "+1 damage and +6% accuracy against ground targets that a friendly ground unit can see.",
+      "materials_cost": 25,
+      "upkeep_cost": 1,
+      "image": "skill-cas.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "ew_operator",
+      "name": "EW Operator",
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "effects": {
+        "concealed_detection_hexes": 2,
+        "enemy_accuracy_modifier": -8,
+        "enemy_accuracy_radius_tiles": 5
+      },
+      "effect_text": "Enemy units within 5 tiles in battle suffer −8% accuracy from jamming; on the hex map it detects concealed enemy squads within 2 hexes.",
+      "materials_cost": 25,
+      "upkeep_cost": 1,
+      "image": "skill-ew.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "sensor_operator",
+      "name": "Sensor Operator",
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "drone"
+      ],
+      "effects": {
+        "squad_sight_modifier": 1,
+        "concealed_detection_hexes": 3
+      },
+      "effect_text": "+1 sight for its squad on the hex map, and it detects concealed enemy squads within 3 hexes instead of 2.",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "skill-sensor-operator.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "interceptor",
+      "name": "Interceptor",
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "fighter"
+      ],
+      "effects": {
+        "damage_vs_air": 1,
+        "accuracy_vs_air": 4
+      },
+      "effect_text": "+1 damage and +4% accuracy against aircraft and helicopters.",
+      "materials_cost": 20,
+      "upkeep_cost": 1,
+      "image": "skill-interceptor.webp",
+      "tech_gate": null
+    }
+  ]
+}

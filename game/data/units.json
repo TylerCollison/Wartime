@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "id": "infantry",
+      "name": "Rifleman",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "A rifleman is the basic infantry soldier of a modern army: one person with a service rifle, body armour and a pack, trained to close with the enemy and take and hold ground on foot. Riflemen fight from cover at ranges of a few hundred metres and are the cheapest durable presence a faction can put on a hex; on their own they have no answer to armour.",
+      "strength_text": "Balanced rifle unit — the baseline every other unit is priced against.",
+      "stats": {
+        "hp": 8,
+        "hex_move": 3,
+        "battle_move": 4,
+        "squad_cost": 3,
+        "materials_cost": 180,
+        "upkeep": 9,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "m4",
+        "ak47",
+        "m16",
+        "ak74",
+        "qbz"
+      ],
+      "attachment_types": [
+        "optic",
+        "muzzle",
+        "grip"
+      ],
+      "skill_options": [
+        "marksman",
+        "medic",
+        "breacher",
+        "scout"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-infantry.webp",
+      "tech_gate": null,
+      "starting": true
+    },
+    {
+      "id": "recon",
+      "name": "Recon Scout",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "A reconnaissance scout is a single soldier whose job is to see without being seen: move ahead of friendly forces, observe enemy positions and movement, and report back. Scouts travel light, rely on concealment rather than armour, and mark targets for mortars and artillery; caught in a straight fight, especially against vehicles, a lone scout is in serious trouble.",
+      "strength_text": "Fast and hard to spot, but fragile — priced like a rifleman for its sight and speed, not as a cheap filler.",
+      "stats": {
+        "hp": 6,
+        "hex_move": 5,
+        "battle_move": 6,
+        "squad_cost": 3,
+        "materials_cost": 160,
+        "upkeep": 8,
+        "squad_sight": 3,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "m4",
+        "ak47",
+        "m16",
+        "ak74",
+        "qbz",
+        "dmr"
+      ],
+      "attachment_types": [
+        "optic",
+        "muzzle",
+        "grip"
+      ],
+      "skill_options": [
+        "scout",
+        "marksman",
+        "pathfinder",
+        "spotter"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-recon.webp",
+      "tech_gate": null,
+      "starting": true
+    },
+    {
+      "id": "antitank",
+      "name": "Anti-Tank Gunner",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "An anti-tank gunner is one infantryman armed with a man-portable anti-armour weapon — a Javelin guided missile, a Carl Gustaf recoilless rifle or a disposable AT4. He engages tanks and other armoured vehicles from cover at a few hundred metres, then displaces before the return fire arrives; his weapon is built to kill armour and is a poor tool against other infantry.",
+      "strength_text": "Weak against infantry, decisive against vehicles — priced for the armour threat it removes.",
+      "stats": {
+        "hp": 8,
+        "hex_move": 3,
+        "battle_move": 4,
+        "squad_cost": 3,
+        "materials_cost": 220,
+        "upkeep": 10,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "at4",
+        "gustaf",
+        "javelin"
+      ],
+      "attachment_types": [
+        "atsight",
+        "warhead"
+      ],
+      "skill_options": [
+        "anti_armour_specialist",
+        "breacher",
+        "scout",
+        "medic"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-antitank.webp",
+      "tech_gate": null,
+      "starting": true
+    },
+    {
+      "id": "mortar",
+      "name": "Mortarman",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "A mortarman is one soldier operating a man-portable mortar — an M252 81mm or the heavier M120 120mm. The mortar lobs bombs in a high arc, so he can hit targets behind buildings, woods and hills that no direct-fire weapon can reach, firing on coordinates passed by an observer. The tube is slow to move and he is nearly defenceless if the enemy gets close.",
+      "strength_text": "Indirect fire over cover — strong support, helpless up close, and it cannot fire in a turn it moved.",
+      "stats": {
+        "hp": 6,
+        "hex_move": 2,
+        "battle_move": 3,
+        "squad_cost": 4,
+        "materials_cost": 260,
+        "upkeep": 12,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "m81",
+        "m120"
+      ],
+      "attachment_types": [
+        "mfire",
+        "ammo"
+      ],
+      "skill_options": [
+        "forward_observer",
+        "medic",
+        "scout",
+        "loader_drill"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-mortar.webp",
+      "tech_gate": "mortars",
+      "starting": false
+    },
+    {
+      "id": "ifv",
+      "name": "IFV (Bradley)",
+      "category": "vehicle",
+      "category_code": "veh",
+      "description": "The M2 Bradley is the United States Army’s infantry fighting vehicle, in service since 1981. One vehicle carries a 25mm Bushmaster chain gun and a twin BGM-71 TOW anti-tank missile launcher in its turret, and transports infantry in its rear compartment, giving them armoured mobility and fire support at the pace of the tanks it fights alongside.",
+      "strength_text": "Mobile protected firepower — carries up to 3 infantry, and its 25mm cannon is the ground anti-air weapon.",
+      "stats": {
+        "hp": 12,
+        "hex_move": 5,
+        "battle_move": 6,
+        "squad_cost": 5,
+        "materials_cost": 420,
+        "upkeep": 20,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "vehicle_factory",
+      "weapon_options": [
+        "bush",
+        "tow"
+      ],
+      "attachment_types": [
+        "voptic",
+        "firecontrol",
+        "defensive"
+      ],
+      "skill_options": [
+        "gunner",
+        "driver_mechanic",
+        "reactive_armour",
+        "scout"
+      ],
+      "armour_options": [
+        "veh_light",
+        "veh_med",
+        "veh_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": true,
+        "transport_capacity": 3
+      },
+      "image": "unit-ifv.webp",
+      "tech_gate": "ifv",
+      "starting": false
+    },
+    {
+      "id": "tank",
+      "name": "Tank (M1A2 Abrams)",
+      "category": "vehicle",
+      "category_code": "veh",
+      "description": "The M1A2 Abrams is the United States’ main battle tank: a roughly 70-tonne tracked vehicle built around a 120mm smoothbore gun, with composite armour that shrugs off rifles and most light anti-armour weapons and a gas-turbine engine. It is the strongest single ground unit on the field, and still wants infantry around it in close terrain.",
+      "strength_text": "The strongest ground unit — priced so two heavy vehicles nearly fill a whole squad.",
+      "stats": {
+        "hp": 18,
+        "hex_move": 4,
+        "battle_move": 4,
+        "squad_cost": 8,
+        "materials_cost": 650,
+        "upkeep": 32,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "vehicle_factory",
+      "weapon_options": [
+        "ap",
+        "heat"
+      ],
+      "attachment_types": [
+        "voptic",
+        "firecontrol",
+        "defensive"
+      ],
+      "skill_options": [
+        "reactive_armour",
+        "gunner",
+        "driver_mechanic",
+        "commander"
+      ],
+      "armour_options": [
+        "veh_light",
+        "veh_med",
+        "veh_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-tank.webp",
+      "tech_gate": "tank",
+      "starting": false
+    },
+    {
+      "id": "artillery",
+      "name": "Artillery (M109)",
+      "category": "vehicle",
+      "category_code": "veh",
+      "description": "The M109 Paladin is a self-propelled 155mm howitzer: a tracked armoured vehicle carrying a long-range artillery piece that fires high-explosive shells in a high arc onto targets it cannot see, over 30 km away with rocket-assisted rounds. It punishes anything that stays still, but it is thinly armoured and slow to reposition if the enemy reaches it.",
+      "strength_text": "Longest range on the field — expensive, needs other units to protect it, and cannot fire in a turn it moved.",
+      "stats": {
+        "hp": 8,
+        "hex_move": 3,
+        "battle_move": 3,
+        "squad_cost": 6,
+        "materials_cost": 480,
+        "upkeep": 24,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "vehicle_factory",
+      "weapon_options": [
+        "how",
+        "guided"
+      ],
+      "attachment_types": [
+        "voptic",
+        "firecontrol",
+        "defensive"
+      ],
+      "skill_options": [
+        "forward_observer",
+        "gunner",
+        "loader_drill",
+        "commander"
+      ],
+      "armour_options": [
+        "veh_light",
+        "veh_med",
+        "veh_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-artillery.webp",
+      "tech_gate": "artillery",
+      "starting": false
+    },
+    {
+      "id": "apache",
+      "name": "Attack Helicopter (AH-64E)",
+      "category": "aircraft",
+      "category_code": "air",
+      "description": "The AH-64E Apache Guardian is the United States Army’s attack helicopter. It hunts armour with AGM-114 Hellfire missiles and a 30mm chain gun slaved to the crew’s helmets, using terrain to mask its approach and strike where armour is thin. It cannot hold ground and is vulnerable to air defence and fighters.",
+      "strength_text": "Fast, long-reaching anti-armour — premium cost, and it cannot capture or hold ground.",
+      "stats": {
+        "hp": 12,
+        "hex_move": 8,
+        "battle_move": 8,
+        "squad_cost": 8,
+        "materials_cost": 700,
+        "upkeep": 35,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "airfield",
+      "weapon_options": [
+        "rocket",
+        "hell"
+      ],
+      "attachment_types": [
+        "targeting",
+        "counter",
+        "avionics"
+      ],
+      "skill_options": [
+        "cas_specialist",
+        "gunner",
+        "ew_operator",
+        "scout"
+      ],
+      "armour_options": [
+        "air_light",
+        "air_med",
+        "air_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-apache.webp",
+      "tech_gate": "rotary",
+      "starting": false
+    },
+    {
+      "id": "drone",
+      "name": "Drone (MQ-9)",
+      "category": "aircraft",
+      "category_code": "air",
+      "description": "The MQ-9 Reaper is a remotely piloted aircraft flown by a crew on the ground, sometimes from another continent. Its MTS-B electro-optical and infrared sensor turret watches the battlefield for more than a day at a time, and it can carry Hellfire missiles for precision strikes; it is slow and fragile if a fighter or air defence finds it.",
+      "strength_text": "Eyes first, shooter second — mid cost buys vision plus a light strike. It cannot capture or hold ground.",
+      "stats": {
+        "hp": 5,
+        "hex_move": 7,
+        "battle_move": 7,
+        "squad_cost": 4,
+        "materials_cost": 350,
+        "upkeep": 16,
+        "squad_sight": 3,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "airfield",
+      "weapon_options": [
+        "sensor",
+        "helllite"
+      ],
+      "attachment_types": [
+        "targeting",
+        "counter",
+        "avionics"
+      ],
+      "skill_options": [
+        "sensor_operator",
+        "ew_operator",
+        "scout",
+        "cas_specialist"
+      ],
+      "armour_options": [
+        "air_light",
+        "air_med",
+        "air_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-drone.webp",
+      "tech_gate": "drone",
+      "starting": false
+    },
+    {
+      "id": "sf",
+      "name": "Special Forces Operator",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "A special forces operator is a single soldier selected and trained well beyond line infantry — the likes of US Army Special Forces, Rangers or the SAS. Operators are used for direct-action raids, special reconnaissance and work behind enemy lines, and are individually far more capable, and far more expensive to replace, than a rifleman.",
+      "strength_text": "Elite infantry — +3% accuracy and concealed-unit detection within 2 hexes built in, faster and tougher than a rifleman at a premium.",
+      "stats": {
+        "hp": 10,
+        "hex_move": 4,
+        "battle_move": 5,
+        "squad_cost": 4,
+        "materials_cost": 260,
+        "upkeep": 12,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 3
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "m4",
+        "ak47",
+        "m16",
+        "ak74",
+        "qbz",
+        "honeybadger"
+      ],
+      "attachment_types": [
+        "optic",
+        "muzzle",
+        "grip"
+      ],
+      "skill_options": [
+        "breacher",
+        "marksman",
+        "medic",
+        "scout"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-sf.webp",
+      "tech_gate": "special",
+      "starting": false
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter (F-16)",
+      "category": "aircraft",
+      "category_code": "air",
+      "description": "The F-16 Fighting Falcon is a single-engine multirole fighter flown by more than two dozen air forces. It fights other aircraft with AIM-120 AMRAAM missiles and its 20mm cannon, and strikes ground targets with precision bombs such as the laser-guided GBU-12; it is the only reliable answer to enemy aircraft and helicopters.",
+      "strength_text": "The most expensive single unit a squad can hold — air superiority at a cap-breaking price. It cannot capture or hold ground.",
+      "stats": {
+        "hp": 10,
+        "hex_move": 10,
+        "battle_move": 9,
+        "squad_cost": 9,
+        "materials_cost": 820,
+        "upkeep": 38,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "airfield",
+      "weapon_options": [
+        "aam",
+        "strike"
+      ],
+      "attachment_types": [
+        "targeting",
+        "counter",
+        "avionics"
+      ],
+      "skill_options": [
+        "cas_specialist",
+        "ew_operator",
+        "interceptor",
+        "scout"
+      ],
+      "armour_options": [
+        "air_light",
+        "air_med",
+        "air_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": false,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-fighter.webp",
+      "tech_gate": "fastjets",
+      "starting": false
+    }
+  ]
+}

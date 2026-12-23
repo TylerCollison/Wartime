@@ -18,8 +18,12 @@ single game do not.
 - **Design + interactive mockup: complete as of 2026-12-22.** The mockup in
   [`mockup/`](mockup/) is a clickable HTML prototype of every screen, with the
   final visual design language applied. It is a design artefact, not the game.
-- **Implementation: not started.** No Godot project exists yet. See
-  [`docs/implementation-plan.md`](docs/implementation-plan.md).
+- **Implementation: M0 complete (2026-12-23).** The Godot project in
+  [`game/`](game/) is a navigable skeleton: all screens, Situation Room
+  theme, authored data extracted from the mockup, faction/world save/load,
+  Windows + Android (arm64) export presets. Gameplay lands M1–M3; see
+  [`docs/implementation-plan.md`](docs/implementation-plan.md). Milestone
+  builds are published as GitHub Releases for device testing.
 - Balance numbers throughout the design docs are **draft** — they come from a
   static balance audit and pass (2026-12-21/22), not from playtesting.
 
@@ -32,6 +36,7 @@ single game do not.
 | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Godot 4 architecture, milestones, testing and balance-simulation approach. |
 | [`docs/development-environment.md`](docs/development-environment.md) | Toolchain setup (Godot, JDK, Android SDK), headless build/test/screenshot commands, verified export proof. |
 | [`tools/`](tools/) | Development tooling, including the UI screenshot harness. |
+| [`game/`](game/) | The Godot 4 project (in `game/` so docs/mockup/research stay outside the import/export tree). |
 | `mockup/` | Interactive HTML design mockup (all screens and overlays). |
 | `assets/` | Images used by the mockup, plus the image credits file. |
 | `research/` | Background research catalogs (units, weapons/attachments, special buildings, visual design). Research, not final game data. |

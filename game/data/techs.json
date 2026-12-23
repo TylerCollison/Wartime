@@ -1,0 +1,1653 @@
+{
+  "schema_version": 1,
+  "techs": [
+    {
+      "id": "doctrine",
+      "name": "Combined Arms Doctrine",
+      "category": "Foundation",
+      "description": "How infantry, armour and air fight together, and the Barracks every faction starts with.",
+      "prerequisites": [],
+      "gold_cost": 0,
+      "unlock": null,
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "barracks"
+        },
+        {
+          "kind": "unit",
+          "id": "infantry"
+        },
+        {
+          "kind": "unit",
+          "id": "recon"
+        },
+        {
+          "kind": "unit",
+          "id": "antitank"
+        },
+        {
+          "kind": "weapon",
+          "id": "m4"
+        },
+        {
+          "kind": "weapon",
+          "id": "at4"
+        }
+      ],
+      "unlocks_text": "Starting units: Rifleman, Recon Scout and Anti-Tank Gunner, each with its one starting weapon and no attachments. Building: Barracks.",
+      "why_text": "Starting tech — owned by every faction from creation.",
+      "column": 0,
+      "icon": "⬢",
+      "image": "tech-doctrine.webp",
+      "starting": true
+    },
+    {
+      "id": "ak47",
+      "name": "AK-47 Rifles",
+      "category": "Infantry Weapons",
+      "description": "The AK-47 as an alternate service rifle: harder-hitting, shorter-ranged.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 80,
+      "unlock": {
+        "kind": "weapon",
+        "id": "ak47"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "ak47"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A faction fields riflemen before it can issue them a different rifle.",
+      "column": 1,
+      "icon": "⌖",
+      "image": "wpn-ak47.webp",
+      "starting": false
+    },
+    {
+      "id": "m16",
+      "name": "M16A4 Rifles",
+      "category": "Infantry Weapons",
+      "description": "The M16A4 as an alternate service rifle: longer-ranged than the starting M4 Carbine.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 80,
+      "unlock": {
+        "kind": "weapon",
+        "id": "m16"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "m16"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A faction fields riflemen before it can issue them a different rifle.",
+      "column": 1,
+      "icon": "⌖",
+      "image": "wpn-m16.webp",
+      "starting": false
+    },
+    {
+      "id": "ak74",
+      "name": "AK-74M Rifles",
+      "category": "Infantry Weapons",
+      "description": "The AK-74M rifle: a flatter-shooting successor to the AK-47.",
+      "prerequisites": [
+        "ak47"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "weapon",
+        "id": "ak74"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "ak74"
+        }
+      ],
+      "unlocks_text": "AK-74M option in Loadouts.",
+      "why_text": "The AK-74M is developed from the AK-47 already in service.",
+      "column": 2,
+      "icon": "⌖",
+      "image": "wpn-ak74.webp",
+      "starting": false
+    },
+    {
+      "id": "qbz",
+      "name": "QBZ-95 Rifles",
+      "category": "Infantry Weapons",
+      "description": "The QBZ-95 bullpup rifle: compact, shorter-ranged.",
+      "prerequisites": [
+        "m16"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "weapon",
+        "id": "qbz"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "qbz"
+        }
+      ],
+      "unlocks_text": "QBZ-95 option in Loadouts.",
+      "why_text": "A second alternate rifle follows the first ones in service.",
+      "column": 2,
+      "icon": "⌖",
+      "image": "wpn-qbz.webp",
+      "starting": false
+    },
+    {
+      "id": "dmr",
+      "name": "M110 Marksman Rifles",
+      "category": "Infantry Weapons",
+      "description": "The M110 designated marksman rifle for the Recon Scout.",
+      "prerequisites": [
+        "m16"
+      ],
+      "gold_cost": 100,
+      "unlock": {
+        "kind": "weapon",
+        "id": "dmr"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "dmr"
+        }
+      ],
+      "unlocks_text": "M110 DMR option in the Recon Scout Loadout.",
+      "why_text": "A marksman variant of the long rifle already in service.",
+      "column": 2,
+      "icon": "⌖",
+      "image": "wpn-dmr.webp",
+      "starting": false
+    },
+    {
+      "id": "acog",
+      "name": "ACOG Sights",
+      "category": "Attachments",
+      "description": "ACOG magnified sights for infantry rifles: +1 range, −2% accuracy.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 40,
+      "unlock": {
+        "kind": "attachment",
+        "id": "acog"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "acog"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Magnified sights fit any service rifle.",
+      "column": 1,
+      "icon": "◎",
+      "image": "att-acog.webp",
+      "starting": false
+    },
+    {
+      "id": "rds",
+      "name": "Red Dot Sights",
+      "category": "Attachments",
+      "description": "Red-dot sights for infantry rifles: −1 range, +5% accuracy.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 35,
+      "unlock": {
+        "kind": "attachment",
+        "id": "rds"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "rds"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Close-range sights fit any service rifle.",
+      "column": 1,
+      "icon": "◎",
+      "image": "att-rds.webp",
+      "starting": false
+    },
+    {
+      "id": "suppressor",
+      "name": "Suppressors",
+      "category": "Attachments",
+      "description": "Suppressors for infantry rifles: quieter fire that is harder to answer at distance.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 45,
+      "unlock": {
+        "kind": "attachment",
+        "id": "supp"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "supp"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Suppressors fit any service rifle.",
+      "column": 1,
+      "icon": "⊘",
+      "image": "att-supp.webp",
+      "starting": false
+    },
+    {
+      "id": "compensator",
+      "name": "Compensators",
+      "category": "Attachments",
+      "description": "Compensators for infantry rifles: +3% accuracy, but the blast signature gives enemies +10% accuracy against the firer after it shoots.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 30,
+      "unlock": {
+        "kind": "attachment",
+        "id": "comp"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "comp"
+        }
+      ],
+      "unlocks_text": "Compensator option in Loadouts.",
+      "why_text": "Muzzle devices fit any service rifle.",
+      "column": 1,
+      "icon": "⊘",
+      "image": "att-comp.webp",
+      "starting": false
+    },
+    {
+      "id": "flashhider",
+      "name": "Flash Hiders",
+      "category": "Attachments",
+      "description": "Flash hiders for infantry rifles: −2% accuracy, but enemies more than 3 tiles away suffer −10% accuracy against the firer after it shoots.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 30,
+      "unlock": {
+        "kind": "attachment",
+        "id": "flash"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "flash"
+        }
+      ],
+      "unlocks_text": "Flash Hider option in Loadouts.",
+      "why_text": "Muzzle devices fit any service rifle.",
+      "column": 1,
+      "icon": "⊘",
+      "image": "att-flash.webp",
+      "starting": false
+    },
+    {
+      "id": "foregrip",
+      "name": "Foregrips",
+      "category": "Attachments",
+      "description": "Foregrips for infantry rifles: +2% accuracy, −1 range.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 30,
+      "unlock": {
+        "kind": "attachment",
+        "id": "fore"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "fore"
+        }
+      ],
+      "unlocks_text": "Foregrip option in Loadouts.",
+      "why_text": "Handling attachments fit any service rifle.",
+      "column": 1,
+      "icon": "✋",
+      "image": "att-fore.webp",
+      "starting": false
+    },
+    {
+      "id": "bipod",
+      "name": "Bipods",
+      "category": "Attachments",
+      "description": "Bipods for infantry rifles: +4% accuracy, −1 Battle Move.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 40,
+      "unlock": {
+        "kind": "attachment",
+        "id": "bipod"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "bipod"
+        }
+      ],
+      "unlocks_text": "Bipod option in Loadouts.",
+      "why_text": "A bipod fits any service rifle and its marksman variant.",
+      "column": 1,
+      "icon": "✋",
+      "image": "att-bipod.webp",
+      "starting": false
+    },
+    {
+      "id": "lasersight",
+      "name": "Laser Sights",
+      "category": "Attachments",
+      "description": "Laser sights for infantry rifles: +3% accuracy, but the visible beam gives enemies +5% accuracy against the firer.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 35,
+      "unlock": {
+        "kind": "attachment",
+        "id": "laser"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "laser"
+        }
+      ],
+      "unlocks_text": "Laser Sight option in Loadouts.",
+      "why_text": "Handling attachments fit any service rifle.",
+      "column": 1,
+      "icon": "✋",
+      "image": "att-laser.webp",
+      "starting": false
+    },
+    {
+      "id": "rangefinders",
+      "name": "Laser Rangefinders",
+      "category": "Attachments",
+      "description": "Laser rangefinders for the Anti-Tank Gunner, Mortarman and vehicle fire control: +6% accuracy against targets 5 or more tiles away, −3% against closer targets.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 60,
+      "unlock": {
+        "kind": "attachment",
+        "id": "lrf"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "lrf"
+        }
+      ],
+      "unlocks_text": "Rangefinder option in Loadouts.",
+      "why_text": "Rangefinding is issued to the units that shoot at distance.",
+      "column": 1,
+      "icon": "⌁",
+      "image": "att-lrf.webp",
+      "starting": false
+    },
+    {
+      "id": "special",
+      "name": "Special Forces",
+      "category": "Units",
+      "description": "The Special Forces Operator: +3% accuracy and concealed-unit detection built in, Breacher / Marksman / Medic / Scout skills.",
+      "prerequisites": [
+        "acog",
+        "suppressor"
+      ],
+      "gold_cost": 160,
+      "unlock": {
+        "kind": "unit",
+        "id": "sf"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "sf"
+        }
+      ],
+      "unlocks_text": "Elite infantry recruitment.",
+      "why_text": "Selection builds on experienced riflemen already equipped with optics and suppressors — not on recruits.",
+      "column": 3,
+      "icon": "★",
+      "image": "unit-sf.webp",
+      "starting": false
+    },
+    {
+      "id": "honeybadger",
+      "name": "AAC Honey Badger",
+      "category": "Infantry Weapons",
+      "description": "The AAC Honey Badger: a compact .300 BLK carbine built around an integral suppressor, issued to the Special Forces Operator.",
+      "prerequisites": [
+        "special",
+        "suppressor"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "weapon",
+        "id": "honeybadger"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "honeybadger"
+        }
+      ],
+      "unlocks_text": "AAC Honey Badger option in the Special Forces Loadout.",
+      "why_text": "The Honey Badger is issued to operators already trained on suppressed rifles.",
+      "column": 4,
+      "icon": "⌖",
+      "image": "wpn-honeybadger.webp",
+      "starting": false
+    },
+    {
+      "id": "mortars",
+      "name": "Mortars",
+      "category": "Units",
+      "description": "The Mortarman with his M252 81mm mortar: indirect fire over cover.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 95,
+      "unlock": {
+        "kind": "unit",
+        "id": "mortar"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "mortar"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Man-portable indirect fire is the first support weapon a faction fields.",
+      "column": 1,
+      "icon": "⬣",
+      "image": "unit-mortar.webp",
+      "starting": false
+    },
+    {
+      "id": "smokerounds",
+      "name": "Smoke Rounds",
+      "category": "Attachments",
+      "description": "Smoke rounds for the mortar: a screen that blocks direct fire, at −1 damage on its explosive rounds.",
+      "prerequisites": [
+        "mortars"
+      ],
+      "gold_cost": 40,
+      "unlock": {
+        "kind": "attachment",
+        "id": "smokeround"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "smokeround"
+        }
+      ],
+      "unlocks_text": "Smoke Rounds option in the Mortarman Loadout.",
+      "why_text": "Smoke is delivered by the mortar first.",
+      "column": 2,
+      "icon": "☁",
+      "image": "att-smokeround.webp",
+      "starting": false
+    },
+    {
+      "id": "smokelaunchers",
+      "name": "Smoke Launchers",
+      "category": "Attachments",
+      "description": "Smoke launchers for vehicles: once per battle, a screen that blocks direct fire, at −2% accuracy.",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "gold_cost": 50,
+      "unlock": {
+        "kind": "attachment",
+        "id": "smoke"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "smoke"
+        }
+      ],
+      "unlocks_text": "Smoke Launchers option in vehicle Loadouts.",
+      "why_text": "Launchers are fitted to vehicles as the vehicle programme matures.",
+      "column": 3,
+      "icon": "☁",
+      "image": "att-smoke.webp",
+      "starting": false
+    },
+    {
+      "id": "heavymortar",
+      "name": "Heavy Mortars",
+      "category": "Infantry Weapons",
+      "description": "The heavier M120 120mm mortar for the Mortarman: more damage, shorter reach.",
+      "prerequisites": [
+        "mortars",
+        "logistics"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "weapon",
+        "id": "m120"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "m120"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A 120mm tube and its ammunition need the logistics to move and feed them.",
+      "column": 3,
+      "icon": "⬣",
+      "image": "wpn-m120.webp",
+      "starting": false
+    },
+    {
+      "id": "ballistic",
+      "name": "Ballistic Computers",
+      "category": "Attachments",
+      "description": "Ballistic computers for the Mortarman: +5% accuracy, −1 Battle Move.",
+      "prerequisites": [
+        "heavymortar",
+        "radar"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "ballistic"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "ballistic"
+        }
+      ],
+      "unlocks_text": "Ballistic Computer option in the Mortarman Loadout.",
+      "why_text": "Computed fire needs the heavy tube and a sensor picture to aim it.",
+      "column": 4,
+      "icon": "✛",
+      "image": "att-ballistic.webp",
+      "starting": false
+    },
+    {
+      "id": "pgmm",
+      "name": "Precision-Guided Rounds",
+      "category": "Attachments",
+      "description": "Precision-guided mortar rounds: +8% accuracy, −1 range.",
+      "prerequisites": [
+        "heavymortar",
+        "radar"
+      ],
+      "gold_cost": 120,
+      "unlock": {
+        "kind": "attachment",
+        "id": "pgmm"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "pgmm"
+        }
+      ],
+      "unlocks_text": "Precision-Guided Rounds option in the Mortarman Loadout.",
+      "why_text": "Guided mortar fire needs the heavy tube and a sensor picture to aim it.",
+      "column": 4,
+      "icon": "✛",
+      "image": "att-pgmm.webp",
+      "starting": false
+    },
+    {
+      "id": "recoilless",
+      "name": "Recoilless Rifles",
+      "category": "Infantry Weapons",
+      "description": "The Carl Gustaf M4 recoilless rifle for the Anti-Tank Gunner.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 85,
+      "unlock": {
+        "kind": "weapon",
+        "id": "gustaf"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "gustaf"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A reloadable recoilless rifle is the first step up from a disposable AT4.",
+      "column": 1,
+      "icon": "➶",
+      "image": "wpn-gustaf.webp",
+      "starting": false
+    },
+    {
+      "id": "javelin",
+      "name": "Javelin Missiles",
+      "category": "Infantry Weapons",
+      "description": "The FGM-148 Javelin guided missile for the Anti-Tank Gunner.",
+      "prerequisites": [
+        "recoilless"
+      ],
+      "gold_cost": 120,
+      "unlock": {
+        "kind": "weapon",
+        "id": "javelin"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "javelin"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Guided missiles follow unguided recoilless rifles.",
+      "column": 2,
+      "icon": "➶",
+      "image": "wpn-javelin.webp",
+      "starting": false
+    },
+    {
+      "id": "tow",
+      "name": "TOW Missiles",
+      "category": "Weapons",
+      "description": "The BGM-71 TOW anti-tank missile fitted to the Bradley.",
+      "prerequisites": [
+        "javelin",
+        "vehfactory"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "weapon",
+        "id": "tow"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "tow"
+        }
+      ],
+      "unlocks_text": "TOW option in the IFV Loadout.",
+      "why_text": "The vehicle-mounted missile follows the man-portable one and needs a vehicle programme to mount it on.",
+      "column": 3,
+      "icon": "➶",
+      "image": "wpn-tow.webp",
+      "starting": false
+    },
+    {
+      "id": "tandem",
+      "name": "Tandem HEAT Warheads",
+      "category": "Attachments",
+      "description": "Tandem HEAT warheads that defeat reactive and cage armour, at −1 damage.",
+      "prerequisites": [
+        "javelin"
+      ],
+      "gold_cost": 80,
+      "unlock": {
+        "kind": "attachment",
+        "id": "tandem"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "tandem"
+        }
+      ],
+      "unlocks_text": "Tandem HEAT option in the Anti-Tank Gunner Loadout.",
+      "why_text": "Specialist warheads are developed for guided anti-tank weapons already in service.",
+      "column": 3,
+      "icon": "✸",
+      "image": "att-tandem.webp",
+      "starting": false
+    },
+    {
+      "id": "thermobaric",
+      "name": "Thermobaric Warheads",
+      "category": "Attachments",
+      "description": "Thermobaric warheads for infantry in buildings or cover.",
+      "prerequisites": [
+        "recoilless"
+      ],
+      "gold_cost": 70,
+      "unlock": {
+        "kind": "attachment",
+        "id": "thermobaric"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "thermobaric"
+        }
+      ],
+      "unlocks_text": "Thermobaric option in the Anti-Tank Gunner Loadout.",
+      "why_text": "A specialist round for the recoilless rifle already in service.",
+      "column": 3,
+      "icon": "✸",
+      "image": "att-thermobaric.webp",
+      "starting": false
+    },
+    {
+      "id": "logistics",
+      "name": "Motorized Logistics",
+      "category": "Buildings",
+      "description": "Trucks, fuel, spares and maintenance echelons, and the Supply Depot building that anchors them: +25 Materials/turn, at most two depots paying out.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 85,
+      "unlock": {
+        "kind": "building",
+        "id": "supply_depot"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "supply_depot"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Mobility and mechanisation are logistics problems first — a vehicle without fuel and spares is a bunker.",
+      "column": 1,
+      "icon": "⛟",
+      "image": "bld-supply-depot.webp",
+      "starting": false
+    },
+    {
+      "id": "vehfactory",
+      "name": "Vehicle Production",
+      "category": "Buildings",
+      "description": "The Vehicle Factory building, where vehicle squads are recruited.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 95,
+      "unlock": {
+        "kind": "building",
+        "id": "vehicle_factory"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "vehicle_factory"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A production and maintenance hall is a major work built on basic doctrine and a Barracks.",
+      "column": 2,
+      "icon": "▣",
+      "image": "bld-vehicle-factory.webp",
+      "starting": false
+    },
+    {
+      "id": "airfield",
+      "name": "Airfield Operations",
+      "category": "Buildings",
+      "description": "The Airfield building, where air squads are recruited and serviced.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 95,
+      "unlock": {
+        "kind": "building",
+        "id": "airfield"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "airfield"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "An operating airfield is a major work built on basic doctrine and a Barracks.",
+      "column": 2,
+      "icon": "✈",
+      "image": "bld-airfield.webp",
+      "starting": false
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "category": "Buildings",
+      "description": "The Radar building: Sight 4 and detects concealed squads.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 95,
+      "unlock": {
+        "kind": "building",
+        "id": "radar"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "radar"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "A radar station is a major work built on basic doctrine and a Barracks.",
+      "column": 2,
+      "icon": "⌁",
+      "image": "bld-radar.webp",
+      "starting": false
+    },
+    {
+      "id": "fort",
+      "name": "Fortification",
+      "category": "Buildings",
+      "description": "The Fortification building: enemies suffer −15% accuracy against a squad defending on its hex.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "building",
+        "id": "fortification"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "fortification"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Prepared defences are major works built on basic doctrine and a Barracks.",
+      "column": 2,
+      "icon": "⬢",
+      "image": "bld-fortification.webp",
+      "starting": false
+    },
+    {
+      "id": "fort2",
+      "name": "Fortification Mk II",
+      "category": "Buildings",
+      "description": "Stronger defences: enemies suffer −25% accuracy against the garrison, and it has +2 HP per unit.",
+      "prerequisites": [
+        "fort"
+      ],
+      "gold_cost": 130,
+      "unlock": {
+        "kind": "building",
+        "id": "fortification_mk_ii"
+      },
+      "unlocks": [
+        {
+          "kind": "building",
+          "id": "fortification_mk_ii"
+        }
+      ],
+      "unlocks_text": "Upgraded fortification building.",
+      "why_text": "A direct upgrade — it improves the fortification system already established.",
+      "column": 3,
+      "icon": "⬢",
+      "image": "tech-fort2.webp",
+      "starting": false
+    },
+    {
+      "id": "ifv",
+      "name": "Mechanized Infantry",
+      "category": "Units",
+      "description": "The IFV (Bradley): armoured transport for up to 3 infantry and protected firepower, including anti-air fire from its 25mm cannon.",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "gold_cost": 150,
+      "unlock": {
+        "kind": "unit",
+        "id": "ifv"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "ifv"
+        }
+      ],
+      "unlocks_text": "IFV recruitment (Vehicle Factory).",
+      "why_text": "An infantry fighting vehicle needs a factory to build and maintain it.",
+      "column": 3,
+      "icon": "▣",
+      "image": "unit-ifv.webp",
+      "starting": false
+    },
+    {
+      "id": "tank",
+      "name": "Main Battle Tanks",
+      "category": "Units",
+      "description": "The Tank (M1A2 Abrams): the strongest ground unit on the field.",
+      "prerequisites": [
+        "vehfactory",
+        "logistics"
+      ],
+      "gold_cost": 180,
+      "unlock": {
+        "kind": "unit",
+        "id": "tank"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "tank"
+        }
+      ],
+      "unlocks_text": "Tank recruitment needs a Vehicle Factory in a game.",
+      "why_text": "A 70-tonne tank needs both production and the logistics to fuel and recover it.",
+      "column": 3,
+      "icon": "⬟",
+      "image": "unit-tank.webp",
+      "starting": false
+    },
+    {
+      "id": "artillery",
+      "name": "Self-Propelled Artillery",
+      "category": "Units",
+      "description": "The Artillery (M109): long-range indirect fire on a tracked chassis.",
+      "prerequisites": [
+        "vehfactory",
+        "mortars"
+      ],
+      "gold_cost": 160,
+      "unlock": {
+        "kind": "unit",
+        "id": "artillery"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "artillery"
+        }
+      ],
+      "unlocks_text": "Artillery recruitment needs a Vehicle Factory in a game.",
+      "why_text": "Self-propelled guns grow out of mortar fire support once vehicles can carry them.",
+      "column": 3,
+      "icon": "✛",
+      "image": "unit-artillery.webp",
+      "starting": false
+    },
+    {
+      "id": "advancedoptics",
+      "name": "Advanced Vehicle Optics",
+      "category": "Attachments",
+      "description": "Advanced optics for vehicle turrets: +1 range, −2% accuracy.",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "gold_cost": 60,
+      "unlock": {
+        "kind": "attachment",
+        "id": "advanced"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "advanced"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Vehicle sights need a vehicle programme to fit them to.",
+      "column": 3,
+      "icon": "◎",
+      "image": "att-advanced.webp",
+      "starting": false
+    },
+    {
+      "id": "closeoptics",
+      "name": "Close-Range Vehicle Sights",
+      "category": "Attachments",
+      "description": "Close-range sights for vehicle turrets: −1 range, +5% accuracy.",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "gold_cost": 50,
+      "unlock": {
+        "kind": "attachment",
+        "id": "close"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "close"
+        }
+      ],
+      "unlocks_text": "Close-Range Sight option in vehicle Loadouts.",
+      "why_text": "Vehicle sights need a vehicle programme to fit them to.",
+      "column": 3,
+      "icon": "◎",
+      "image": "att-close.webp",
+      "starting": false
+    },
+    {
+      "id": "stabilizer",
+      "name": "Gun Stabilizers",
+      "category": "Attachments",
+      "description": "Gun stabilizers for IFVs, tanks and artillery: +4% accuracy and no penalty for firing after moving (direct fire only — indirect fire still cannot fire in a turn it moved), at −1 Battle Move.",
+      "prerequisites": [
+        "vehfactory",
+        "logistics"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "stab"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "stab"
+        }
+      ],
+      "unlocks_text": "Stabilizer option in vehicle Loadouts.",
+      "why_text": "Stabilizers need a vehicle fleet and the logistics to sustain it.",
+      "column": 3,
+      "icon": "▣",
+      "image": "att-stab.webp",
+      "starting": false
+    },
+    {
+      "id": "cage",
+      "name": "Cage Armour",
+      "category": "Attachments",
+      "description": "Cage armour for vehicles: 2 less damage from shaped-charge hits, at −1 Battle Move.",
+      "prerequisites": [
+        "vehfactory",
+        "logistics"
+      ],
+      "gold_cost": 70,
+      "unlock": {
+        "kind": "attachment",
+        "id": "cage"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "cage"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Add-on armour needs a vehicle fleet and the logistics to sustain it.",
+      "column": 3,
+      "icon": "▣",
+      "image": "att-cage.webp",
+      "starting": false
+    },
+    {
+      "id": "heatmp",
+      "name": "HEAT-MP Rounds",
+      "category": "Weapons",
+      "description": "HEAT-MP multipurpose rounds for the Abrams’ 120mm gun, with extra damage against buildings and fortifications.",
+      "prerequisites": [
+        "tank"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "weapon",
+        "id": "heat"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "heat"
+        }
+      ],
+      "unlocks_text": "Alternate tank ammunition in Loadouts.",
+      "why_text": "A specialist round is developed for a tank already in service.",
+      "column": 4,
+      "icon": "✸",
+      "image": "wpn-heat.webp",
+      "starting": false
+    },
+    {
+      "id": "thermalsight",
+      "name": "Thermal Sights",
+      "category": "Attachments",
+      "description": "Thermal sights for infantry and anti-tank gunners: +3% accuracy and they reveal concealed units, at −1 Battle Move.",
+      "prerequisites": [
+        "acog"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "thermal"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "thermal"
+        }
+      ],
+      "unlocks_text": "Thermal Sight option in Loadouts.",
+      "why_text": "Thermal imaging builds on the magnified-optics base.",
+      "column": 4,
+      "icon": "◐",
+      "image": "att-thermal.webp",
+      "starting": false
+    },
+    {
+      "id": "thermalimager",
+      "name": "Thermal Imagers",
+      "category": "Attachments",
+      "description": "Thermal imagers for vehicles: −1 range, +4% accuracy, and they reveal concealed units.",
+      "prerequisites": [
+        "advancedoptics"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "thermalv"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "thermalv"
+        }
+      ],
+      "unlocks_text": "Thermal Imager option in vehicle Loadouts.",
+      "why_text": "Vehicle thermal imaging builds on the advanced vehicle optics base.",
+      "column": 4,
+      "icon": "◐",
+      "image": "att-thermalv.webp",
+      "starting": false
+    },
+    {
+      "id": "aps",
+      "name": "Active Protection",
+      "category": "Attachments",
+      "description": "Soft-kill active protection systems for vehicles, spoiling guided weapons fired at them, at −2% accuracy.",
+      "prerequisites": [
+        "cage"
+      ],
+      "gold_cost": 130,
+      "unlock": {
+        "kind": "attachment",
+        "id": "aps"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "aps"
+        }
+      ],
+      "unlocks_text": "APS option in Loadouts.",
+      "why_text": "APS builds on the add-on armour programme already fitting vehicles.",
+      "column": 4,
+      "icon": "⬟",
+      "image": "att-aps.webp",
+      "starting": false
+    },
+    {
+      "id": "excalibur",
+      "name": "Excalibur Rounds",
+      "category": "Weapons",
+      "description": "M982 Excalibur guided artillery rounds: +8% accuracy over standard shells at the same damage, for more Materials and upkeep.",
+      "prerequisites": [
+        "artillery",
+        "radar"
+      ],
+      "gold_cost": 140,
+      "unlock": {
+        "kind": "weapon",
+        "id": "guided"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "guided"
+        }
+      ],
+      "unlocks_text": "Excalibur option in the Artillery Loadout.",
+      "why_text": "Guided rounds need the guns and target acquisition — unguided mass fire comes first.",
+      "column": 4,
+      "icon": "✛",
+      "image": "wpn-guided.webp",
+      "starting": false
+    },
+    {
+      "id": "drone",
+      "name": "Reconnaissance Drones",
+      "category": "Units",
+      "description": "The Drone (MQ-9) with its unarmed sensor pod: eyes first, shooter only with a Hellfire load.",
+      "prerequisites": [
+        "airfield"
+      ],
+      "gold_cost": 140,
+      "unlock": {
+        "kind": "unit",
+        "id": "drone"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "drone"
+        }
+      ],
+      "unlocks_text": "Drone recruitment needs an Airfield.",
+      "why_text": "A remotely piloted aircraft needs an airfield and ground station to operate from.",
+      "column": 3,
+      "icon": "✦",
+      "image": "unit-drone.webp",
+      "starting": false
+    },
+    {
+      "id": "rotary",
+      "name": "Attack Helicopters",
+      "category": "Units",
+      "description": "The Attack Helicopter (AH-64E Apache) with rockets and cannon.",
+      "prerequisites": [
+        "airfield"
+      ],
+      "gold_cost": 180,
+      "unlock": {
+        "kind": "unit",
+        "id": "apache"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "apache"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "Attack helicopters need an airfield, ground crews and controllers.",
+      "column": 3,
+      "icon": "✦",
+      "image": "unit-apache.webp",
+      "starting": false
+    },
+    {
+      "id": "datalink",
+      "name": "Datalinks — C4ISR",
+      "category": "Attachments",
+      "description": "Datalinks tying sensors and shooters into one targeting network: +3% accuracy from shared targeting data, at −1 Battle Move.",
+      "prerequisites": [
+        "radar",
+        "airfield"
+      ],
+      "gold_cost": 100,
+      "unlock": {
+        "kind": "attachment",
+        "id": "datalink"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "datalink"
+        }
+      ],
+      "unlocks_text": "",
+      "why_text": "You can only network things that exist: a radar picture and air operations.",
+      "column": 3,
+      "icon": "⬡",
+      "image": "att-datalink.webp",
+      "starting": false
+    },
+    {
+      "id": "tracker",
+      "name": "Target Trackers",
+      "category": "Attachments",
+      "description": "Target trackers for vehicle fire control: +6% accuracy against targets that moved on their last turn, −3% against stationary targets.",
+      "prerequisites": [
+        "datalink"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "tracker"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "tracker"
+        }
+      ],
+      "unlocks_text": "Target Tracker option in vehicle Loadouts.",
+      "why_text": "Trackers feed on the datalinked targeting picture.",
+      "column": 4,
+      "icon": "⬡",
+      "image": "att-tracker.webp",
+      "starting": false
+    },
+    {
+      "id": "hellfireapache",
+      "name": "Hellfire Missiles",
+      "category": "Weapons",
+      "description": "AGM-114 Hellfire loads for the Apache.",
+      "prerequisites": [
+        "rotary"
+      ],
+      "gold_cost": 120,
+      "unlock": {
+        "kind": "weapon",
+        "id": "hell"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "hell"
+        }
+      ],
+      "unlocks_text": "Hellfire option in the Attack Helicopter Loadout.",
+      "why_text": "The missile is integrated onto the Apache once it is flying.",
+      "column": 4,
+      "icon": "➶",
+      "image": "wpn-hell.webp",
+      "starting": false
+    },
+    {
+      "id": "hellfiredrone",
+      "name": "Hellfire Light Loads",
+      "category": "Weapons",
+      "description": "A light AGM-114 Hellfire load for the MQ-9.",
+      "prerequisites": [
+        "drone",
+        "rotary"
+      ],
+      "gold_cost": 100,
+      "unlock": {
+        "kind": "weapon",
+        "id": "helllite"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "helllite"
+        }
+      ],
+      "unlocks_text": "Hellfire (light load) option in the Drone Loadout.",
+      "why_text": "Arming the drone follows arming the helicopter.",
+      "column": 4,
+      "icon": "➶",
+      "image": "wpn-helllite.webp",
+      "starting": false
+    },
+    {
+      "id": "flare",
+      "name": "Flare / Chaff",
+      "category": "Attachments",
+      "description": "Flare / chaff dispensers for aircraft: the first guided weapon fired at the unit automatically misses, once per battle, at −1 Battle Move.",
+      "prerequisites": [
+        "rotary"
+      ],
+      "gold_cost": 60,
+      "unlock": {
+        "kind": "attachment",
+        "id": "flare"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "flare"
+        }
+      ],
+      "unlocks_text": "Flare / Chaff option in aircraft Loadouts.",
+      "why_text": "Defensive aids are fitted once aircraft are operating in contested airspace.",
+      "column": 4,
+      "icon": "✦",
+      "image": "att-flare.webp",
+      "starting": false
+    },
+    {
+      "id": "terrainradar",
+      "name": "Terrain-Following Radar",
+      "category": "Attachments",
+      "description": "Terrain-following radar for aircraft: harder to hit over forest or urban tiles, at −3% accuracy.",
+      "prerequisites": [
+        "rotary",
+        "radar"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "terrain"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "terrain"
+        }
+      ],
+      "unlocks_text": "Terrain-Following Radar option in aircraft Loadouts.",
+      "why_text": "Low-level avionics build on radar and rotary operating experience.",
+      "column": 4,
+      "icon": "✦",
+      "image": "att-terrain.webp",
+      "starting": false
+    },
+    {
+      "id": "fastjets",
+      "name": "Fast Jets",
+      "category": "Units",
+      "description": "The Fighter (F-16): air superiority and precision strike.",
+      "prerequisites": [
+        "rotary",
+        "radar"
+      ],
+      "gold_cost": 260,
+      "unlock": {
+        "kind": "unit",
+        "id": "fighter"
+      },
+      "unlocks": [
+        {
+          "kind": "unit",
+          "id": "fighter"
+        }
+      ],
+      "unlocks_text": "Fighter recruitment (Airfield).",
+      "why_text": "Fast air builds on rotary operating experience and radar control — jets without radar deconfliction are not credible.",
+      "column": 4,
+      "icon": "✈",
+      "image": "unit-fighter.webp",
+      "starting": false
+    },
+    {
+      "id": "pod",
+      "name": "Targeting Pods",
+      "category": "Attachments",
+      "description": "Targeting pods for aircraft: +6% accuracy, −1 Battle Move.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "pod"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "pod"
+        }
+      ],
+      "unlocks_text": "Targeting Pod option in aircraft Loadouts.",
+      "why_text": "Pods are fitted to aircraft already flying and feed the command network.",
+      "column": 4,
+      "icon": "◎",
+      "image": "att-pod.webp",
+      "starting": false
+    },
+    {
+      "id": "designator",
+      "name": "Laser Designators",
+      "category": "Attachments",
+      "description": "Laser designators for aircraft, marking targets for friendly indirect fire, at −1 damage.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "attachment",
+        "id": "designator"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "designator"
+        }
+      ],
+      "unlocks_text": "Laser Designator option in aircraft Loadouts.",
+      "why_text": "Designators are carried by aircraft already flying and mark targets for the networked fires picture.",
+      "column": 4,
+      "icon": "◎",
+      "image": "att-designator.webp",
+      "starting": false
+    },
+    {
+      "id": "gbu",
+      "name": "GBU-12 Strike Loads",
+      "category": "Weapons",
+      "description": "GBU-12 laser-guided strike loads for the Fighter: heavy damage against ground targets, cannot target aircraft.",
+      "prerequisites": [
+        "fastjets"
+      ],
+      "gold_cost": 140,
+      "unlock": {
+        "kind": "weapon",
+        "id": "strike"
+      },
+      "unlocks": [
+        {
+          "kind": "weapon",
+          "id": "strike"
+        }
+      ],
+      "unlocks_text": "GBU-12 option in the Fighter Loadout.",
+      "why_text": "Guided bombs are integrated onto the Fighter once it is flying.",
+      "column": 4,
+      "icon": "✛",
+      "image": "wpn-strike.webp",
+      "starting": false
+    },
+    {
+      "id": "eots",
+      "name": "Electro-Optical Sensors",
+      "category": "Attachments",
+      "description": "Electro-optical sensors for aircraft: −1 range, +4% accuracy and reveals concealed units.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "attachment",
+        "id": "eots"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "eots"
+        }
+      ],
+      "unlocks_text": "Electro-Optical Sensor option in aircraft Loadouts.",
+      "why_text": "Low-observable sensing is integrated through the command network and applied to air operations.",
+      "column": 4,
+      "icon": "◐",
+      "image": "att-eots.webp",
+      "starting": false
+    },
+    {
+      "id": "ecm",
+      "name": "ECM Pods",
+      "category": "Attachments",
+      "description": "ECM pods for aircraft: jamming that spoils enemy accuracy nearby and its own by less.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "attachment",
+        "id": "ecm"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "ecm"
+        }
+      ],
+      "unlocks_text": "ECM Pod option in aircraft Loadouts.",
+      "why_text": "Jamming pods are carried by aircraft already flying and coordinated through the command network.",
+      "column": 4,
+      "icon": "◐",
+      "image": "att-ecm.webp",
+      "starting": false
+    },
+    {
+      "id": "dircm",
+      "name": "DIRCM",
+      "category": "Attachments",
+      "description": "DIRCM missile defence for aircraft, dazzling infrared seekers, at −1 Battle Move.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "attachment",
+        "id": "dircm"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "dircm"
+        }
+      ],
+      "unlocks_text": "DIRCM option in aircraft Loadouts.",
+      "why_text": "Missile defence is fitted to aircraft already flying.",
+      "column": 4,
+      "icon": "⌁",
+      "image": "att-dircm.webp",
+      "starting": false
+    },
+    {
+      "id": "ewsuite",
+      "name": "EW Suites",
+      "category": "Attachments",
+      "description": "EW suites that detect concealed squads and spoil radar-guided weapons, at −3% accuracy.",
+      "prerequisites": [
+        "datalink",
+        "rotary"
+      ],
+      "gold_cost": 110,
+      "unlock": {
+        "kind": "attachment",
+        "id": "ewsuite"
+      },
+      "unlocks": [
+        {
+          "kind": "attachment",
+          "id": "ewsuite"
+        }
+      ],
+      "unlocks_text": "EW Suite option in aircraft Loadouts.",
+      "why_text": "Electronic warfare suites are carried by aircraft already flying.",
+      "column": 4,
+      "icon": "⌁",
+      "image": "att-ewsuite.webp",
+      "starting": false
+    }
+  ]
+}

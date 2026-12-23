@@ -1,0 +1,1007 @@
+{
+  "schema_version": 1,
+  "attachments": [
+    {
+      "id": "acog",
+      "name": "ACOG",
+      "slots": [
+        "optic"
+      ],
+      "slot_labels": [
+        "Optic / Sight"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -2,
+        "range": 1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+1 range · −2% acc",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "att-acog.webp",
+      "tech_gate": "acog"
+    },
+    {
+      "id": "rds",
+      "name": "Red Dot",
+      "slots": [
+        "optic"
+      ],
+      "slot_labels": [
+        "Optic / Sight"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 5,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 range · +5% acc",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "att-rds.webp",
+      "tech_gate": "rds"
+    },
+    {
+      "id": "thermal",
+      "name": "Thermal Sight",
+      "slots": [
+        "optic",
+        "atsight"
+      ],
+      "slot_labels": [
+        "Optic / Sight",
+        "Sight"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "antitank",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 3,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+3% acc · reveals concealed units within its range in battle · −1 Battle Move",
+      "materials_cost": 40,
+      "upkeep_cost": 1,
+      "image": "att-thermal.webp",
+      "tech_gate": "thermalsight"
+    },
+    {
+      "id": "supp",
+      "name": "Suppressor",
+      "slots": [
+        "muzzle"
+      ],
+      "slot_labels": [
+        "Muzzle"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": -1,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 dmg · enemies more than 3 tiles away suffer −15% acc against this unit in the turn after it fires",
+      "materials_cost": 25,
+      "upkeep_cost": 0,
+      "image": "att-supp.webp",
+      "tech_gate": "suppressor"
+    },
+    {
+      "id": "comp",
+      "name": "Compensator",
+      "slots": [
+        "muzzle"
+      ],
+      "slot_labels": [
+        "Muzzle"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 3,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": "enemies get +10% acc against this unit in the turn after it fires",
+      "conditional_effect_text": "+3% acc · enemies get +10% acc against this unit in the turn after it fires",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "att-comp.webp",
+      "tech_gate": "compensator"
+    },
+    {
+      "id": "flash",
+      "name": "Flash Hider",
+      "slots": [
+        "muzzle"
+      ],
+      "slot_labels": [
+        "Muzzle"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -2,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−2% acc · enemies more than 3 tiles away suffer −10% acc against this unit in the turn after it fires",
+      "materials_cost": 10,
+      "upkeep_cost": 0,
+      "image": "att-flash.webp",
+      "tech_gate": "flashhider"
+    },
+    {
+      "id": "fore",
+      "name": "Foregrip",
+      "slots": [
+        "grip"
+      ],
+      "slot_labels": [
+        "Grip / Underbarrel"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 2,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+2% acc · −1 range",
+      "materials_cost": 10,
+      "upkeep_cost": 0,
+      "image": "att-fore.webp",
+      "tech_gate": "foregrip"
+    },
+    {
+      "id": "bipod",
+      "name": "Bipod",
+      "slots": [
+        "grip"
+      ],
+      "slot_labels": [
+        "Grip / Underbarrel"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 4,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+4% acc · −1 Battle Move",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "att-bipod.webp",
+      "tech_gate": "bipod"
+    },
+    {
+      "id": "laser",
+      "name": "Laser Sight",
+      "slots": [
+        "grip"
+      ],
+      "slot_labels": [
+        "Grip / Underbarrel"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 3,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": "enemies get +5% acc against this unit",
+      "conditional_effect_text": "+3% acc · enemies get +5% acc against this unit",
+      "materials_cost": 15,
+      "upkeep_cost": 0,
+      "image": "att-laser.webp",
+      "tech_gate": "lasersight"
+    },
+    {
+      "id": "lrf",
+      "name": "Laser Rangefinder",
+      "slots": [
+        "atsight",
+        "mfire",
+        "firecontrol"
+      ],
+      "slot_labels": [
+        "Sight",
+        "Fire Control",
+        "Fire Control"
+      ],
+      "unit_categories": [
+        "inf",
+        "veh"
+      ],
+      "units": [
+        "antitank",
+        "mortar",
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": {
+        "accuracy": 6,
+        "condition": "targets 5 or more tiles away",
+        "else_accuracy": -3,
+        "else_condition": "closer targets"
+      },
+      "conditional_downside": "−3% acc against closer targets",
+      "conditional_effect_text": "+6% acc against targets 5 or more tiles away · −3% acc against closer targets",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "att-lrf.webp",
+      "tech_gate": "rangefinders"
+    },
+    {
+      "id": "tandem",
+      "name": "Tandem HEAT Warhead",
+      "slots": [
+        "warhead"
+      ],
+      "slot_labels": [
+        "Warhead"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "antitank"
+      ],
+      "modifiers": {
+        "damage": -1,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 dmg · ignores the damage reduction from cage armour and reactive armour",
+      "materials_cost": 30,
+      "upkeep_cost": 0,
+      "image": "att-tandem.webp",
+      "tech_gate": "tandem"
+    },
+    {
+      "id": "thermobaric",
+      "name": "Thermobaric Warhead",
+      "slots": [
+        "warhead"
+      ],
+      "slot_labels": [
+        "Warhead"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "antitank"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": "−3 dmg against armour",
+      "conditional_effect_text": "+3 dmg against infantry in buildings or cover · −3 dmg against armour",
+      "materials_cost": 25,
+      "upkeep_cost": 0,
+      "image": "att-thermobaric.webp",
+      "tech_gate": "thermobaric"
+    },
+    {
+      "id": "ballistic",
+      "name": "Ballistic Computer",
+      "slots": [
+        "mfire"
+      ],
+      "slot_labels": [
+        "Fire Control"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "mortar"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 5,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+5% acc · −1 Battle Move",
+      "materials_cost": 35,
+      "upkeep_cost": 1,
+      "image": "att-ballistic.webp",
+      "tech_gate": "ballistic"
+    },
+    {
+      "id": "pgmm",
+      "name": "Precision-Guided Rounds",
+      "slots": [
+        "ammo"
+      ],
+      "slot_labels": [
+        "Ammunition"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "mortar"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 8,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+8% acc · −1 range",
+      "materials_cost": 50,
+      "upkeep_cost": 1,
+      "image": "att-pgmm.webp",
+      "tech_gate": "pgmm"
+    },
+    {
+      "id": "smokeround",
+      "name": "Smoke Rounds",
+      "slots": [
+        "ammo"
+      ],
+      "slot_labels": [
+        "Ammunition"
+      ],
+      "unit_categories": [
+        "inf"
+      ],
+      "units": [
+        "mortar"
+      ],
+      "modifiers": {
+        "damage": -1,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 dmg on explosive rounds · a shot can lay smoke instead of dealing damage: the target tile and adjacent tiles cannot be targeted by direct fire until your next turn",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "att-smokeround.webp",
+      "tech_gate": "smokerounds"
+    },
+    {
+      "id": "advanced",
+      "name": "Advanced Optics",
+      "slots": [
+        "voptic"
+      ],
+      "slot_labels": [
+        "Vehicle Optics"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -2,
+        "range": 1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+1 range · −2% acc",
+      "materials_cost": 30,
+      "upkeep_cost": 0,
+      "image": "att-advanced.webp",
+      "tech_gate": "advancedoptics"
+    },
+    {
+      "id": "thermalv",
+      "name": "Thermal Imager",
+      "slots": [
+        "voptic"
+      ],
+      "slot_labels": [
+        "Vehicle Optics"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 4,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 range · +4% acc · reveals concealed units within its range in battle",
+      "materials_cost": 45,
+      "upkeep_cost": 1,
+      "image": "att-thermalv.webp",
+      "tech_gate": "thermalimager"
+    },
+    {
+      "id": "close",
+      "name": "Close-Range Sight",
+      "slots": [
+        "voptic"
+      ],
+      "slot_labels": [
+        "Vehicle Optics"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 5,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 range · +5% acc",
+      "materials_cost": 20,
+      "upkeep_cost": 0,
+      "image": "att-close.webp",
+      "tech_gate": "closeoptics"
+    },
+    {
+      "id": "stab",
+      "name": "Stabilizer",
+      "slots": [
+        "firecontrol"
+      ],
+      "slot_labels": [
+        "Fire Control"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 4,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+4% acc · no accuracy penalty for firing after moving (direct fire only; does not allow indirect fire after moving) · −1 Battle Move",
+      "materials_cost": 40,
+      "upkeep_cost": 1,
+      "image": "att-stab.webp",
+      "tech_gate": "stabilizer"
+    },
+    {
+      "id": "tracker",
+      "name": "Target Tracker",
+      "slots": [
+        "firecontrol"
+      ],
+      "slot_labels": [
+        "Fire Control"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": {
+        "accuracy": 6,
+        "condition": "targets that moved on their last turn",
+        "else_accuracy": -3,
+        "else_condition": "stationary targets"
+      },
+      "conditional_downside": "−3% acc against stationary targets",
+      "conditional_effect_text": "+6% acc against targets that moved on their last turn · −3% acc against stationary targets",
+      "materials_cost": 35,
+      "upkeep_cost": 1,
+      "image": "att-tracker.webp",
+      "tech_gate": "tracker"
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke Launchers",
+      "slots": [
+        "defensive"
+      ],
+      "slot_labels": [
+        "Defensive System"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -2,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−2% acc · once per battle, spend 1 AP: this unit and adjacent friendly units cannot be targeted by direct fire until your next turn",
+      "materials_cost": 25,
+      "upkeep_cost": 0,
+      "image": "att-smoke.webp",
+      "tech_gate": "smokelaunchers"
+    },
+    {
+      "id": "cage",
+      "name": "Cage Armour",
+      "slots": [
+        "defensive"
+      ],
+      "slot_labels": [
+        "Defensive System"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 Battle Move · takes 2 less damage from shaped-charge hits (AT4, Carl Gustaf, Javelin, TOW, Hellfire, HEAT), minimum 1",
+      "materials_cost": 40,
+      "upkeep_cost": 0,
+      "image": "att-cage.webp",
+      "tech_gate": "cage"
+    },
+    {
+      "id": "aps",
+      "name": "Soft-Kill APS",
+      "slots": [
+        "defensive"
+      ],
+      "slot_labels": [
+        "Defensive System"
+      ],
+      "unit_categories": [
+        "veh"
+      ],
+      "units": [
+        "ifv",
+        "tank",
+        "artillery"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -2,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−2% acc · guided weapons (Javelin, TOW, Hellfire) suffer −20% acc against this unit",
+      "materials_cost": 60,
+      "upkeep_cost": 1,
+      "image": "att-aps.webp",
+      "tech_gate": "aps"
+    },
+    {
+      "id": "pod",
+      "name": "Targeting Pod",
+      "slots": [
+        "targeting"
+      ],
+      "slot_labels": [
+        "Targeting"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 6,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+6% acc · −1 Battle Move",
+      "materials_cost": 45,
+      "upkeep_cost": 1,
+      "image": "att-pod.webp",
+      "tech_gate": "pod"
+    },
+    {
+      "id": "designator",
+      "name": "Laser Designator",
+      "slots": [
+        "targeting"
+      ],
+      "slot_labels": [
+        "Targeting"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": -1,
+        "accuracy": 4,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 dmg · +4% acc · targets this unit hits are marked: friendly indirect fire gets +8% acc against them (accuracy bonuses from other units do not stack)",
+      "materials_cost": 40,
+      "upkeep_cost": 0,
+      "image": "att-designator.webp",
+      "tech_gate": "designator"
+    },
+    {
+      "id": "eots",
+      "name": "Electro-Optical Sensor",
+      "slots": [
+        "targeting"
+      ],
+      "slot_labels": [
+        "Targeting"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 4,
+        "range": -1,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 range · +4% acc · reveals concealed units within 3 tiles in battle",
+      "materials_cost": 45,
+      "upkeep_cost": 1,
+      "image": "att-eots.webp",
+      "tech_gate": "eots"
+    },
+    {
+      "id": "flare",
+      "name": "Flare / Chaff",
+      "slots": [
+        "counter"
+      ],
+      "slot_labels": [
+        "Countermeasures"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 Battle Move · once per battle, the first guided weapon fired at this unit automatically misses",
+      "materials_cost": 25,
+      "upkeep_cost": 0,
+      "image": "att-flare.webp",
+      "tech_gate": "flare"
+    },
+    {
+      "id": "ecm",
+      "name": "ECM Pod",
+      "slots": [
+        "counter"
+      ],
+      "slot_labels": [
+        "Countermeasures"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -3,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−3% acc · enemy units within 5 tiles suffer −8% acc from jamming",
+      "materials_cost": 50,
+      "upkeep_cost": 1,
+      "image": "att-ecm.webp",
+      "tech_gate": "ecm"
+    },
+    {
+      "id": "dircm",
+      "name": "DIRCM",
+      "slots": [
+        "counter"
+      ],
+      "slot_labels": [
+        "Countermeasures"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 0,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−1 Battle Move · guided weapons suffer −20% acc against this unit, their seekers dazzled",
+      "materials_cost": 50,
+      "upkeep_cost": 1,
+      "image": "att-dircm.webp",
+      "tech_gate": "dircm"
+    },
+    {
+      "id": "terrain",
+      "name": "Terrain-Following Radar",
+      "slots": [
+        "avionics"
+      ],
+      "slot_labels": [
+        "Avionics"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -3,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−3% acc · enemies suffer −10% acc against this unit while it is over forest or urban tiles",
+      "materials_cost": 40,
+      "upkeep_cost": 0,
+      "image": "att-terrain.webp",
+      "tech_gate": "terrainradar"
+    },
+    {
+      "id": "datalink",
+      "name": "Datalink",
+      "slots": [
+        "avionics"
+      ],
+      "slot_labels": [
+        "Avionics"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": 3,
+        "range": 0,
+        "battle_move": -1
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "+3% acc from shared targeting data · −1 Battle Move",
+      "materials_cost": 35,
+      "upkeep_cost": 1,
+      "image": "att-datalink.webp",
+      "tech_gate": "datalink"
+    },
+    {
+      "id": "ewsuite",
+      "name": "EW Suite",
+      "slots": [
+        "avionics"
+      ],
+      "slot_labels": [
+        "Avionics"
+      ],
+      "unit_categories": [
+        "air"
+      ],
+      "units": [
+        "apache",
+        "drone",
+        "fighter"
+      ],
+      "modifiers": {
+        "damage": 0,
+        "accuracy": -3,
+        "range": 0,
+        "battle_move": 0
+      },
+      "conditional_accuracy": null,
+      "conditional_downside": null,
+      "conditional_effect_text": "−3% acc · detects concealed enemy squads within 3 hexes on the hex map · radar-guided weapons (AIM-120) suffer −15% acc against this unit",
+      "materials_cost": 50,
+      "upkeep_cost": 1,
+      "image": "att-ewsuite.webp",
+      "tech_gate": "ewsuite"
+    }
+  ]
+}

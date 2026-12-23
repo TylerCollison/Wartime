@@ -219,3 +219,33 @@ local only, not committed) at `~/workspace/wartime-spike/`:
   real device; screenshot runs are for correctness, not frame rate.
 - `sdkmanager` network access is blocked (see above); new SDK packages are
   added by the curl-zip method.
+
+
+## M0 game project (2026-12-23)
+
+The Godot project lives in `game/` (repo root keeps docs/mockup/research
+outside the import/export tree). From `game/`:
+
+```sh
+GODOT=~/workspace/toolchain/godot/godot
+$GODOT --headless --path . --import                      # first run / new assets
+$GODOT --headless --path . -- --test                     # headless logic tests
+python3 ../tools/audit_data.py                           # authored-data audits
+python3 ../tools/extract_mockup_data.py                  # re-extract data from mockup
+SHOT_ARGS="--screen=technology" ../tools/screenshot.sh . /tmp/shots 1280x720 1920x1080
+$GODOT --headless --path . --export-release "Windows Desktop" build/Wartime.exe
+export JAVA_HOME=$HOME/workspace/toolchain/jdk-17
+export PATH=$JAVA_HOME/bin:$HOME/workspace/toolchain/android-sdk/platform-tools:$PATH
+$GODOT --headless --path . --export-debug "Android" build/Wartime.apk
+```
+
+- Android preset is **arm64-v8a only**, package `com.tylercollison.wartime`,
+  debug-signed. M0 APK ~43 MB (mostly the Godot native lib), Windows
+  `.pck` ~16 MB.
+- Photo/map textures import **lossy** (`compress/mode=1`, quality 0.8 in
+  their `.import` files): lossless import inflated the pack to ~97 MB.
+  New photos/maps need the same setting.
+- Publishing: `tools/upload_wartime.py` (Git Data API, modes preserved,
+  unchanged blobs reused, `EXPECT_BASE=<sha>` asserts the base commit),
+  then `--verify --full` read-back. Release assets upload to
+  `uploads.github.com` (registered host since 2026-12-23).

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "special_buildings": [
+    {
+      "id": "rock_island_arsenal",
+      "name": "Rock Island Arsenal",
+      "region": "midwest",
+      "effect_text": "Special building — Army manufacturing. Effect: vehicle units cost −10% Materials to recruit while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+      "destructible": false,
+      "pre_placed": true,
+      "image": null,
+      "pictogram": "arsenal",
+      "pictogram_note": "Brass drawn pictogram on the hex board; no photo asset in the mockup."
+    },
+    {
+      "id": "wright_patterson_afb",
+      "name": "Wright-Patterson AFB",
+      "region": "midwest",
+      "effect_text": "Special building — Air R&D centre. Effect: air units cost −10% Materials to recruit while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+      "destructible": false,
+      "pre_placed": true,
+      "image": null,
+      "pictogram": "air-rd",
+      "pictogram_note": "Brass drawn pictogram on the hex board; no photo asset in the mockup."
+    },
+    {
+      "id": "whiteman_afb",
+      "name": "Whiteman AFB",
+      "region": "midwest",
+      "effect_text": "Special building — Stealth bomber base. Effect: air units cost −10% Materials to recruit and enemy Radar Sight is −1 against your air squads while held. Pre-placed: it cannot be built or destroyed, only captured.",
+      "destructible": false,
+      "pre_placed": true,
+      "image": null,
+      "pictogram": "stealth-bomber",
+      "pictogram_note": "Brass drawn pictogram on the hex board; no photo asset in the mockup."
+    },
+    {
+      "id": "scott_afb",
+      "name": "Scott AFB",
+      "region": "midwest",
+      "effect_text": "Special building — Logistics HQ. Effect: +30 Materials/turn while held. Pre-placed: it cannot be built or destroyed, only captured.",
+      "destructible": false,
+      "pre_placed": true,
+      "image": null,
+      "pictogram": "logistics-hq",
+      "pictogram_note": "Brass drawn pictogram on the hex board; no photo asset in the mockup."
+    }
+  ]
+}

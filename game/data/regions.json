@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "regions": [
+    {
+      "id": "alaska",
+      "name": "Alaska",
+      "bonus": {
+        "name": "Arctic Resource Line",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "western_canada"
+      ],
+      "map_image": "maps/alaska.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "western_canada",
+      "name": "Western Canada",
+      "bonus": {
+        "name": "Timber & Hydro",
+        "effect_text": "buildings cost 10% fewer Materials in games here, saving at most 40 Materials/turn"
+      },
+      "adjacency": [
+        "alaska",
+        "eastern_canada",
+        "pacific_northwest",
+        "great_plains"
+      ],
+      "map_image": "maps/western-canada.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "eastern_canada",
+      "name": "Eastern Canada",
+      "bonus": {
+        "name": "St. Lawrence Ports",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "western_canada",
+        "midwest",
+        "northeast"
+      ],
+      "map_image": "maps/eastern-canada.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "pacific_northwest",
+      "name": "Pacific Northwest",
+      "bonus": {
+        "name": "Cascade Industry",
+        "effect_text": "vehicle units cost 10% fewer Materials to recruit in games here, saving at most 40 Materials/turn"
+      },
+      "adjacency": [
+        "western_canada",
+        "great_plains",
+        "california_southwest"
+      ],
+      "map_image": "maps/pacific-northwest.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "great_plains",
+      "name": "Great Plains",
+      "bonus": {
+        "name": "Breadbasket",
+        "effect_text": "unit upkeep −10% in games here, saving at most 40 Materials/turn"
+      },
+      "adjacency": [
+        "western_canada",
+        "pacific_northwest",
+        "midwest",
+        "california_southwest",
+        "mexico_central_america"
+      ],
+      "map_image": "maps/great-plains.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "midwest",
+      "name": "Midwest",
+      "bonus": {
+        "name": "Great Lakes Industry",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "great_plains",
+        "eastern_canada",
+        "northeast",
+        "southeast"
+      ],
+      "map_image": "maps/midwest.webp",
+      "special_buildings": [
+        "rock_island_arsenal",
+        "wright_patterson_afb",
+        "whiteman_afb",
+        "scott_afb"
+      ]
+    },
+    {
+      "id": "northeast",
+      "name": "Northeast",
+      "bonus": {
+        "name": "Atlantic Ports",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "eastern_canada",
+        "midwest",
+        "southeast"
+      ],
+      "map_image": "maps/northeast.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "california_southwest",
+      "name": "California / Southwest",
+      "bonus": {
+        "name": "Pacific Tech Corridor",
+        "effect_text": "Radar Sight +1 and +15 Materials/turn in games here"
+      },
+      "adjacency": [
+        "pacific_northwest",
+        "great_plains",
+        "mexico_central_america"
+      ],
+      "map_image": "maps/california-southwest.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "southeast",
+      "name": "Southeast",
+      "bonus": {
+        "name": "Gulf Shipyards",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "midwest",
+        "northeast",
+        "mexico_central_america"
+      ],
+      "map_image": "maps/southeast.webp",
+      "special_buildings": []
+    },
+    {
+      "id": "mexico_central_america",
+      "name": "Mexico / Central America",
+      "bonus": {
+        "name": "Trade Crossroads",
+        "effect_text": "+30 Materials/turn in games here"
+      },
+      "adjacency": [
+        "california_southwest",
+        "great_plains",
+        "southeast"
+      ],
+      "map_image": "maps/mexico-central-america.webp",
+      "special_buildings": []
+    }
+  ]
+}

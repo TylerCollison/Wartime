@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "buildings": [
+    {
+      "id": "barracks",
+      "name": "Barracks",
+      "materials_cost": 300,
+      "effect_text": "Infantry barracks — included in Combined Arms Doctrine, so every faction can build one from its first game. Effect: infantry units can be recruited in this game · Squads can be recruited here (at most one per turn).",
+      "sight": 1,
+      "tech_gate": "doctrine",
+      "can_recruit_squads": true,
+      "enables_unit_categories": [
+        "inf"
+      ],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "barracks",
+      "image": "bld-barracks.webp"
+    },
+    {
+      "id": "vehicle_factory",
+      "name": "Vehicle Factory",
+      "materials_cost": 450,
+      "effect_text": "Vehicle depot and assembly plant. Effect: vehicle units (IFV, Tank, Artillery) can be recruited in this game.",
+      "sight": 1,
+      "tech_gate": "vehfactory",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [
+        "veh"
+      ],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "vehicle-factory",
+      "image": "bld-vehicle-factory.webp"
+    },
+    {
+      "id": "airfield",
+      "name": "Airfield",
+      "materials_cost": 450,
+      "effect_text": "Air operations base. Effect: aircraft units (Helicopter, Drone, Fighter) can be recruited in this game.",
+      "sight": 1,
+      "tech_gate": "airfield",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [
+        "air"
+      ],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "airfield",
+      "image": "bld-airfield.webp"
+    },
+    {
+      "id": "supply_depot",
+      "name": "Supply Depot",
+      "materials_cost": 150,
+      "effect_text": "Logistics depot. Effect: +25 Materials/turn · at most two Supply Depots per player pay out (+50/turn maximum). Costs 150 Materials to build, so it pays for itself in six turns.",
+      "sight": 1,
+      "tech_gate": "logistics",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "supply-depot",
+      "image": "bld-supply-depot.webp"
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "materials_cost": 250,
+      "effect_text": "Sensor station. Effect: Sight 4 · detects concealed squads.",
+      "sight": 4,
+      "tech_gate": "radar",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "radar",
+      "image": "bld-radar.webp"
+    },
+    {
+      "id": "fortification",
+      "name": "Fortification",
+      "materials_cost": 150,
+      "effect_text": "Prepared defences. Effect: enemy units suffer −15% accuracy against a squad defending on this hex, in battle and in auto-resolve.",
+      "sight": 1,
+      "tech_gate": "fort",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "fortification",
+      "image": "bld-fortification.webp"
+    },
+    {
+      "id": "fortification_mk_ii",
+      "name": "Fortification Mk II",
+      "materials_cost": 250,
+      "effect_text": "Prepared defences, upgraded. Effect: enemy units suffer −25% accuracy against a squad defending on this hex, in battle and in auto-resolve, and the defending squad has +2 HP per unit.",
+      "sight": 1,
+      "tech_gate": "fort2",
+      "can_recruit_squads": false,
+      "enables_unit_categories": [],
+      "destructible": true,
+      "pre_placed": false,
+      "pictogram": "fortification",
+      "image": "bld-fortification.webp"
+    },
+    {
+      "id": "hq",
+      "name": "HQ",
+      "materials_cost": null,
+      "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · If a player loses all their HQs they are eliminated.",
+      "sight": 2,
+      "tech_gate": null,
+      "can_recruit_squads": true,
+      "enables_unit_categories": [],
+      "destructible": false,
+      "pre_placed": true,
+      "pictogram": "hq",
+      "image": "tech-networked.webp"
+    }
+  ]
+}

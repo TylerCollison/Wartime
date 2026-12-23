@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "armour": [
+    {
+      "id": "inf_light",
+      "name": "Light",
+      "unit_category": "inf",
+      "tier": "light",
+      "hp_modifier": 0,
+      "battle_move_modifier": 1,
+      "materials_modifier": -20,
+      "upkeep_modifier": -1,
+      "effect_text": "base HP · Battle Move +1 · −20 Materials · −1 upkeep",
+      "image": "arm-inf-light.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "inf_med",
+      "name": "Medium plates",
+      "unit_category": "inf",
+      "tier": "med",
+      "hp_modifier": 2,
+      "battle_move_modifier": 0,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "+2 HP",
+      "image": "arm-inf-med.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "inf_heavy",
+      "name": "Heavy plates",
+      "unit_category": "inf",
+      "tier": "heavy",
+      "hp_modifier": 4,
+      "battle_move_modifier": -1,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
+      "image": "arm-inf-heavy.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "veh_light",
+      "name": "Standard armour",
+      "unit_category": "veh",
+      "tier": "light",
+      "hp_modifier": 0,
+      "battle_move_modifier": 1,
+      "materials_modifier": -20,
+      "upkeep_modifier": -1,
+      "effect_text": "base HP · Battle Move +1 · −20 Materials · −1 upkeep",
+      "image": "arm-veh-light.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "veh_med",
+      "name": "Up-armoured",
+      "unit_category": "veh",
+      "tier": "med",
+      "hp_modifier": 2,
+      "battle_move_modifier": 0,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "+2 HP",
+      "image": "arm-veh-med.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "veh_heavy",
+      "name": "Heavy package",
+      "unit_category": "veh",
+      "tier": "heavy",
+      "hp_modifier": 4,
+      "battle_move_modifier": -1,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
+      "image": "arm-veh-heavy.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "air_light",
+      "name": "Standard fit",
+      "unit_category": "air",
+      "tier": "light",
+      "hp_modifier": 0,
+      "battle_move_modifier": 1,
+      "materials_modifier": -20,
+      "upkeep_modifier": -1,
+      "effect_text": "base HP · Battle Move +1 · −20 Materials · −1 upkeep",
+      "image": "arm-air-light.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "air_med",
+      "name": "Countermeasures fit",
+      "unit_category": "air",
+      "tier": "med",
+      "hp_modifier": 2,
+      "battle_move_modifier": 0,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "+2 HP",
+      "image": "arm-air-med.webp",
+      "tech_gate": null
+    },
+    {
+      "id": "air_heavy",
+      "name": "Armoured fit",
+      "unit_category": "air",
+      "tier": "heavy",
+      "hp_modifier": 4,
+      "battle_move_modifier": -1,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
+      "image": "arm-air-heavy.webp",
+      "tech_gate": null
+    }
+  ]
+}

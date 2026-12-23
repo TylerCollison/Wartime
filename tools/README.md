@@ -44,3 +44,14 @@ func _capture(path: String) -> void:
 
 `GODOT` env var overrides the Godot binary path
 (default `~/workspace/toolchain/godot/godot`).
+
+
+## Other tools
+
+- `extract_mockup_data.py` — extracts authored game data from
+  `mockup/index.html` into `game/data/*.json` (single source of truth).
+- `audit_data.py` — static audits over `game/data/`: counts, tech graph,
+  attachment tradeoffs/costs, max accuracy ≤90% per target type.
+- `upload_wartime.py` — publishes the staging tree to
+  TylerCollison/Wartime via the Git Data API (modes preserved, unchanged
+  blobs reused, `EXPECT_BASE` base assertion, `--verify --full` read-back).

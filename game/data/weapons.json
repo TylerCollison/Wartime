@@ -1,0 +1,731 @@
+{
+  "schema_version": 1,
+  "weapons": [
+    {
+      "id": "m4",
+      "name": "M4 Carbine",
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 1,
+        "air": null
+      },
+      "range": 5,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 64,
+        "armour": 64,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 4 vs infantry · dmg 1 vs armour · cannot target air · rng 5 · acc 64%",
+      "image": "wpn-m4.webp",
+      "tech_gate": null,
+      "starting": true,
+      "default_for_units": [
+        "infantry",
+        "recon",
+        "sf"
+      ]
+    },
+    {
+      "id": "ak47",
+      "name": "AK-47",
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "damage": {
+        "infantry": 5,
+        "armour": 1,
+        "air": null
+      },
+      "range": 4,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 60,
+        "armour": 60,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": -20,
+      "upkeep_modifier": -1,
+      "effect_text": "dmg 5 vs infantry · dmg 1 vs armour · cannot target air · rng 4 · acc 60%",
+      "image": "wpn-ak47.webp",
+      "tech_gate": "ak47",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "m16",
+      "name": "M16A4",
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 1,
+        "air": null
+      },
+      "range": 6,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 64,
+        "armour": 64,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 10,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 4 vs infantry · dmg 1 vs armour · cannot target air · rng 6 · acc 64%",
+      "image": "wpn-m16.webp",
+      "tech_gate": "m16",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "ak74",
+      "name": "AK-74M",
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 1,
+        "air": null
+      },
+      "range": 5,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 10,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 4 vs infantry · dmg 1 vs armour · cannot target air · rng 5 · acc 65%",
+      "image": "wpn-ak74.webp",
+      "tech_gate": "ak74",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "qbz",
+      "name": "QBZ-95",
+      "units": [
+        "infantry",
+        "recon",
+        "sf"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 1,
+        "air": null
+      },
+      "range": 4,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": -10,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 4 vs infantry · dmg 1 vs armour · cannot target air · rng 4 · acc 65%",
+      "image": "wpn-qbz.webp",
+      "tech_gate": "qbz",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "dmr",
+      "name": "M110 DMR",
+      "units": [
+        "recon"
+      ],
+      "damage": {
+        "infantry": 5,
+        "armour": 1,
+        "air": null
+      },
+      "range": 7,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 20,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 5 vs infantry · dmg 1 vs armour · cannot target air · rng 7 · acc 65%",
+      "image": "wpn-dmr.webp",
+      "tech_gate": "dmr",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "at4",
+      "name": "AT4",
+      "units": [
+        "antitank"
+      ],
+      "damage": {
+        "infantry": 3,
+        "armour": 7,
+        "air": null
+      },
+      "range": 4,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 7 vs armour · dmg 3 vs infantry · cannot target air · rng 4 · acc 65%",
+      "image": "wpn-at4.webp",
+      "tech_gate": null,
+      "starting": true,
+      "default_for_units": [
+        "antitank"
+      ]
+    },
+    {
+      "id": "gustaf",
+      "name": "Carl Gustaf M4",
+      "units": [
+        "antitank"
+      ],
+      "damage": {
+        "infantry": 3,
+        "armour": 8,
+        "air": null
+      },
+      "range": 4,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 68,
+        "armour": 68,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 10,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 8 vs armour · dmg 3 vs infantry · cannot target air · rng 4 · acc 68%",
+      "image": "wpn-gustaf.webp",
+      "tech_gate": "recoilless",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "javelin",
+      "name": "FGM-148 Javelin",
+      "units": [
+        "antitank"
+      ],
+      "damage": {
+        "infantry": 2,
+        "armour": 8,
+        "air": null
+      },
+      "range": 5,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 70,
+        "armour": 70,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 40,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 8 vs armour · dmg 2 vs infantry · cannot target air · rng 5 · acc 70%",
+      "image": "wpn-javelin.webp",
+      "tech_gate": "javelin",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "m81",
+      "name": "M252 81mm Mortar",
+      "units": [
+        "mortar"
+      ],
+      "damage": {
+        "infantry": 6,
+        "armour": 6,
+        "air": null
+      },
+      "range": 8,
+      "min_range": 3,
+      "accuracy": {
+        "infantry": 58,
+        "armour": 58,
+        "air": null
+      },
+      "indirect": true,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 6 vs ground · cannot target air · rng 8 · min rng 3 · acc 58% · indirect fire: half cover penalty, no firing after moving",
+      "image": "wpn-m81.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "mortar"
+      ]
+    },
+    {
+      "id": "m120",
+      "name": "M120 120mm Mortar",
+      "units": [
+        "mortar"
+      ],
+      "damage": {
+        "infantry": 8,
+        "armour": 8,
+        "air": null
+      },
+      "range": 7,
+      "min_range": 3,
+      "accuracy": {
+        "infantry": 55,
+        "armour": 55,
+        "air": null
+      },
+      "indirect": true,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 8 vs ground · cannot target air · rng 7 · min rng 3 · acc 55% · indirect fire: half cover penalty, no firing after moving",
+      "image": "wpn-m120.webp",
+      "tech_gate": "heavymortar",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "bush",
+      "name": "25mm Bushmaster",
+      "units": [
+        "ifv"
+      ],
+      "damage": {
+        "infantry": 6,
+        "armour": 4,
+        "air": 5
+      },
+      "range": 6,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 66,
+        "armour": 66,
+        "air": 66
+      },
+      "indirect": false,
+      "anti_air": true,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 6 vs infantry · dmg 4 vs armour · dmg 5 vs air · rng 6 · acc 66%",
+      "image": "wpn-bush.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "ifv"
+      ]
+    },
+    {
+      "id": "tow",
+      "name": "25mm + BGM-71 TOW",
+      "units": [
+        "ifv"
+      ],
+      "damage": {
+        "infantry": 3,
+        "armour": 8,
+        "air": null
+      },
+      "range": 6,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 64,
+        "armour": 64,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 8 vs armour · dmg 3 vs infantry · cannot target air · rng 6 · acc 64%",
+      "image": "wpn-tow.webp",
+      "tech_gate": "tow",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "ap",
+      "name": "120mm M256 · APFSDS",
+      "units": [
+        "tank"
+      ],
+      "damage": {
+        "infantry": 10,
+        "armour": 10,
+        "air": null
+      },
+      "range": 7,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 67,
+        "armour": 67,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 10 vs ground · cannot target air · rng 7 · acc 67%",
+      "image": "wpn-ap.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "tank"
+      ]
+    },
+    {
+      "id": "heat",
+      "name": "120mm M256 · HEAT-MP",
+      "units": [
+        "tank"
+      ],
+      "damage": {
+        "infantry": 8,
+        "armour": 8,
+        "air": null
+      },
+      "range": 7,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 20,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 8 vs ground · cannot target air · rng 7 · acc 65% · +3 dmg vs buildings and fortifications",
+      "image": "wpn-heat.webp",
+      "tech_gate": "heatmp",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "how",
+      "name": "M284 155mm Howitzer",
+      "units": [
+        "artillery"
+      ],
+      "damage": {
+        "infantry": 9,
+        "armour": 9,
+        "air": null
+      },
+      "range": 9,
+      "min_range": 4,
+      "accuracy": {
+        "infantry": 56,
+        "armour": 56,
+        "air": null
+      },
+      "indirect": true,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 9 vs ground · cannot target air · rng 9 · min rng 4 · acc 56% · indirect fire: half cover penalty, no firing after moving",
+      "image": "wpn-how.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "artillery"
+      ]
+    },
+    {
+      "id": "guided",
+      "name": "M982 Excalibur Guided Rounds",
+      "units": [
+        "artillery"
+      ],
+      "damage": {
+        "infantry": 9,
+        "armour": 9,
+        "air": null
+      },
+      "range": 9,
+      "min_range": 4,
+      "accuracy": {
+        "infantry": 64,
+        "armour": 64,
+        "air": null
+      },
+      "indirect": true,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 50,
+      "upkeep_modifier": 2,
+      "effect_text": "dmg 9 vs ground · cannot target air · rng 9 · min rng 4 · acc 64% · indirect fire: half cover penalty, no firing after moving",
+      "image": "wpn-guided.webp",
+      "tech_gate": "excalibur",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "rocket",
+      "name": "Hydra 70 + M230 Cannon",
+      "units": [
+        "apache"
+      ],
+      "damage": {
+        "infantry": 7,
+        "armour": 7,
+        "air": 4
+      },
+      "range": 6,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 64,
+        "armour": 64,
+        "air": 64
+      },
+      "indirect": false,
+      "anti_air": true,
+      "unarmed": false,
+      "materials_modifier": -30,
+      "upkeep_modifier": -1,
+      "effect_text": "dmg 7 vs ground · dmg 4 vs air · rng 6 · acc 64%",
+      "image": "wpn-rocket.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "apache"
+      ]
+    },
+    {
+      "id": "hell",
+      "name": "AGM-114 Hellfire",
+      "units": [
+        "apache"
+      ],
+      "damage": {
+        "infantry": 5,
+        "armour": 9,
+        "air": null
+      },
+      "range": 8,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 69,
+        "armour": 69,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 60,
+      "upkeep_modifier": 2,
+      "effect_text": "dmg 9 vs armour · dmg 5 vs infantry · cannot target air · rng 8 · acc 69%",
+      "image": "wpn-hell.webp",
+      "tech_gate": "hellfireapache",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "sensor",
+      "name": "MTS-B Sensor Pod",
+      "units": [
+        "drone"
+      ],
+      "damage": {
+        "infantry": null,
+        "armour": null,
+        "air": null
+      },
+      "range": 8,
+      "min_range": null,
+      "accuracy": {
+        "infantry": null,
+        "armour": null,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": true,
+      "materials_modifier": -40,
+      "upkeep_modifier": -2,
+      "effect_text": "unarmed, no attack · detects concealed squads within 3 hexes",
+      "image": "wpn-sensor.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "drone"
+      ]
+    },
+    {
+      "id": "helllite",
+      "name": "AGM-114 Hellfire (light load)",
+      "units": [
+        "drone"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 7,
+        "air": null
+      },
+      "range": 7,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 69,
+        "armour": 69,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 40,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 7 vs armour · dmg 4 vs infantry · cannot target air · rng 7 · acc 69%",
+      "image": "wpn-helllite.webp",
+      "tech_gate": "hellfiredrone",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "honeybadger",
+      "name": "AAC Honey Badger",
+      "units": [
+        "sf"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 1,
+        "air": null
+      },
+      "range": 4,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 65,
+        "armour": 65,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 4 vs infantry · dmg 1 vs armour · cannot target air · rng 4 · acc 65% · enemies more than 3 tiles away suffer −15% acc against this unit in the turn after it fires",
+      "image": "wpn-honeybadger.webp",
+      "tech_gate": "honeybadger",
+      "starting": false,
+      "default_for_units": []
+    },
+    {
+      "id": "aam",
+      "name": "AIM-120 AMRAAM + Cannon",
+      "units": [
+        "fighter"
+      ],
+      "damage": {
+        "infantry": 4,
+        "armour": 4,
+        "air": 8
+      },
+      "range": 9,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 69,
+        "armour": 69,
+        "air": 71
+      },
+      "indirect": false,
+      "anti_air": true,
+      "unarmed": false,
+      "materials_modifier": 0,
+      "upkeep_modifier": 0,
+      "effect_text": "dmg 8 vs air · dmg 4 vs ground · rng 9 · acc 71% vs air · acc 69% vs ground",
+      "image": "wpn-aam.webp",
+      "tech_gate": null,
+      "starting": false,
+      "default_for_units": [
+        "fighter"
+      ]
+    },
+    {
+      "id": "strike",
+      "name": "GBU-12 Strike Load",
+      "units": [
+        "fighter"
+      ],
+      "damage": {
+        "infantry": 10,
+        "armour": 10,
+        "air": null
+      },
+      "range": 8,
+      "min_range": null,
+      "accuracy": {
+        "infantry": 67,
+        "armour": 67,
+        "air": null
+      },
+      "indirect": false,
+      "anti_air": false,
+      "unarmed": false,
+      "materials_modifier": 30,
+      "upkeep_modifier": 1,
+      "effect_text": "dmg 10 vs ground · cannot target air · rng 8 · acc 67%",
+      "image": "wpn-strike.webp",
+      "tech_gate": "gbu",
+      "starting": false,
+      "default_for_units": []
+    }
+  ]
+}

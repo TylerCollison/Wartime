@@ -1,11 +1,9 @@
-# Godot 4 (no project scaffolded yet — this is in place ahead of it)
-.godot/
-*.import
+# Godot 4 project in game/
+game/.godot/
 export.cfg
-export_presets.cfg
-*.tmp
 
-# Export artifacts
+# Export artifacts (never committed; milestone builds go to GitHub Releases)
+game/build/
 /build/
 /exports/
 *.exe
