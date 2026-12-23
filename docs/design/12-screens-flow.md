@@ -21,7 +21,7 @@ text is functional-only.
 | **Squads** | Create/manage unlimited squads; Squad Editor sets units and emblem. Reached from the Faction Editor. |
 | **Unit Catalog** | Opens from the Squad Editor Add button. Cards show stats, no per-unit description. |
 | **Unit Details** | Selecting a unit in the Catalog: all stats, picture, real-world description, every skill's numeric effect, Add to Squad. |
-| **Technology** | Prerequisite tree of 62 techs; buy with Gold. **Only from the Faction Editor.** |
+| **Technology** | Prerequisite tree of 68 techs; buy with Gold. **Only from the Faction Editor.** |
 | **Loadouts** | Per-squad-unit weapon/armour/skill/attachments with graphical Resulting Unit. **Only from the Squad Editor, by selecting a unit in a squad.** |
 | **Game Results** | Per-player Gold breakdown (placement/territory/destruction/special buildings), totals, balances. Reached via "Last Game Results" on the World screen. No "How Gold is earned" section. |
 

@@ -21,8 +21,9 @@ Two currencies, deliberately separated:
   2026-12-21; gating is research + cost, never origin or tier.)
 - **One unlock per tech.** Unlocks were deliberately broken up (17 → 41 → 64
   → 62 after removals) so every tech unlocks exactly one unit, building,
-  weapon, or attachment.
-- **62 techs** in the current tree (after the 2026-12-22 balance pass).
+  weapon, attachment, or armour option.
+- **68 techs** in the current tree (62 after the 2026-12-22 balance pass,
+  plus 6 armour techs added 2026-12-23, below).
 - Technology is accessible **only from the Faction Editor**.
 
 ### Starting state
@@ -31,6 +32,15 @@ Two currencies, deliberately separated:
   with **exactly one starting weapon** (M4 / M4 / AT4) and **no attachments**.
 - Every other unit, every non-starting weapon, and **all attachments** sit
   behind a paid tech.
+- **Armour is locked behind techs** (locked 2026-12-23): the light/standard
+  tier of each category (infantry Light, vehicle Standard armour, aircraft
+  Standard fit) is starting; the medium and heavy tiers each sit behind one
+  paid tech — Medium Body Armour (40 Gold, from Combined Arms Doctrine) →
+  Heavy Body Armour (70); Vehicle Up-Armouring (50, from Vehicle Factory) →
+  Heavy Vehicle Armour (90); Aircraft Countermeasures Fit (50, from
+  Airfield) → Armoured Aircraft Fit (90). Costs draft. Skills remain
+  ungated. Locked armour shows disabled in Loadouts with its tech and Gold
+  cost, like locked attachments.
 - **Barracks is in the starting Combined Arms Doctrine** (2026-12-22), so a
   new faction can always recruit its starting units. Vehicle Factory,
   Airfield, Radar, and Fortification stay gated, and construction enforces
@@ -46,7 +56,8 @@ After the balance pass, draft bands:
 
 | Band | Draft price |
 | --- | --- |
-| Minor attachments | 30–50 Gold |
+| Minor attachments / medium armour | 30–50 Gold |
+| Heavy armour | 70–90 Gold |
 | Basic unit/building techs | 80–95 Gold |
 | Advanced attachments | ≤ 130 Gold |
 
@@ -98,7 +109,10 @@ tech band.
 - **Materials reset every game.** Nothing carries over.
 - Recruitment is **unlimited, limited only by economy** (and the per-turn /
   per-hex limits in [06](06-strategic-layer.md#recruitment)).
-- Income sources include region bonuses and supply lines
+- Income sources include the **HQ itself: +100 Materials/turn** (draft
+  number; locked 2026-12-23 that the HQ produces income — each player has
+  one HQ in a region, [06](06-strategic-layer.md#buildings)), region bonuses
+  and supply lines
   ([02](02-worlds-regions-persistence.md#region-bonuses-and-supply-lines))
   and buildings such as the Supply Depot (draft: 150 cost, +25/turn, maximum
   two per player).

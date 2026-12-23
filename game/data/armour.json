@@ -25,7 +25,7 @@
       "upkeep_modifier": 0,
       "effect_text": "+2 HP",
       "image": "arm-inf-med.webp",
-      "tech_gate": null
+      "tech_gate": "bodyarmour"
     },
     {
       "id": "inf_heavy",
@@ -38,7 +38,7 @@
       "upkeep_modifier": 1,
       "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
       "image": "arm-inf-heavy.webp",
-      "tech_gate": null
+      "tech_gate": "heavybodyarmour"
     },
     {
       "id": "veh_light",
@@ -64,7 +64,7 @@
       "upkeep_modifier": 0,
       "effect_text": "+2 HP",
       "image": "arm-veh-med.webp",
-      "tech_gate": null
+      "tech_gate": "uparmour"
     },
     {
       "id": "veh_heavy",
@@ -77,7 +77,7 @@
       "upkeep_modifier": 1,
       "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
       "image": "arm-veh-heavy.webp",
-      "tech_gate": null
+      "tech_gate": "heavyveharmour"
     },
     {
       "id": "air_light",
@@ -103,7 +103,7 @@
       "upkeep_modifier": 0,
       "effect_text": "+2 HP",
       "image": "arm-air-med.webp",
-      "tech_gate": null
+      "tech_gate": "counterfit"
     },
     {
       "id": "air_heavy",
@@ -116,7 +116,7 @@
       "upkeep_modifier": 1,
       "effect_text": "+4 HP · Battle Move −1 · +30 Materials · +1 upkeep",
       "image": "arm-air-heavy.webp",
-      "tech_gate": null
+      "tech_gate": "armouredfit"
     }
   ]
 }

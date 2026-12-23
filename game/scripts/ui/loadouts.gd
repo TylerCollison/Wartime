@@ -35,11 +35,10 @@ func _ready() -> void:
 	scroll_v.add_child(UI.telemetry("WEAPON", 15, UI.BRASS))
 	for wid in unit.get("weapons", []):
 		scroll_v.add_child(_option(f, inst, "weapon_id", str(wid)))
-	if not Data.armour.is_empty() and str(unit.get("category_code", "")) == "inf":
+	if not unit.get("armour_options", []).is_empty():
 		scroll_v.add_child(UI.telemetry("ARMOUR", 15, UI.BRASS))
-		for a in Data.armour:
-			if str(a.get("unit_category", "")) == str(unit.get("category_code", "")):
-				scroll_v.add_child(_option(f, inst, "armour_id", str(a["id"])))
+		for aid in unit.get("armour_options", []):
+			scroll_v.add_child(_option(f, inst, "armour_id", str(aid)))
 	scroll_v.add_child(UI.telemetry("SKILL", 15, UI.BRASS))
 	for sid in unit.get("skills", []):
 		scroll_v.add_child(_option(f, inst, "skill_id", str(sid)))
@@ -91,8 +90,12 @@ func _option(f: Dictionary, inst: Dictionary, key: String, id: String) -> Contro
 	if effect != "":
 		text += " — " + effect
 	if locked:
-		text += "  ·  Requires " + str(Data.tech(gate).get("name", gate))
+		text += "  ·  Requires %s — %d Gold" % [
+			str(Data.tech(gate).get("name", gate)),
+			int(Data.tech(gate).get("gold_cost", 0))]
 	var b := UI.button(text, selected)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.clip_text = false
 	b.disabled = locked
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func():
@@ -107,8 +110,12 @@ func _attachment_option(f: Dictionary, inst: Dictionary, slot: String, a: Dictio
 	var selected: bool = str(inst.get("attachments", {}).get(slot, "")) == str(a["id"])
 	var text := "%s — %s" % [a.get("name", a["id"]), a.get("effect", a.get("effect_text", ""))]
 	if locked:
-		text += "  ·  Requires " + str(Data.tech(gate).get("name", gate))
+		text += "  ·  Requires %s — %d Gold" % [
+			str(Data.tech(gate).get("name", gate)),
+			int(Data.tech(gate).get("gold_cost", 0))]
 	var b := UI.button(text, selected)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.clip_text = false
 	b.disabled = locked
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func():

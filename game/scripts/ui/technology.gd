@@ -1,5 +1,5 @@
 extends Screen
-## Technology: prerequisite tree of 62 techs, buy with Gold (M0: renders
+## Technology: prerequisite tree of 68 techs, buy with Gold (M0: renders
 ## from authored data with owned/available/locked states; purchasing is
 ## wired to Gold + owned_techs since it is simple state, mechanics M2).
 ## Only reachable from the Faction Editor (router-enforced).

@@ -1,0 +1,142 @@
+{
+  "armour_gates": {
+    "air_heavy": "armouredfit",
+    "air_med": "counterfit",
+    "inf_heavy": "heavybodyarmour",
+    "inf_med": "bodyarmour",
+    "veh_heavy": "heavyveharmour",
+    "veh_med": "uparmour"
+  },
+  "armour_techs": [
+    {
+      "category": "Armour",
+      "column": 1,
+      "description": "Plate carriers with medium plates for infantry: +2 HP at no mobility cost.",
+      "gold_cost": 40,
+      "icon": "⛨",
+      "id": "bodyarmour",
+      "image": "arm-inf-med.webp",
+      "name": "Medium Body Armour",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "inf_med",
+        "kind": "armour"
+      },
+      "unlocks_text": "Medium plates option in infantry Loadouts.",
+      "why_text": "Issued light kit first; plates are the first protection upgrade."
+    },
+    {
+      "category": "Armour",
+      "column": 2,
+      "description": "Heavy plates for infantry: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "gold_cost": 70,
+      "icon": "⛨",
+      "id": "heavybodyarmour",
+      "image": "arm-inf-heavy.webp",
+      "name": "Heavy Body Armour",
+      "prerequisites": [
+        "bodyarmour"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "inf_heavy",
+        "kind": "armour"
+      },
+      "unlocks_text": "Heavy plates option in infantry Loadouts.",
+      "why_text": "Heavy plates build on the medium plate programme already in service."
+    },
+    {
+      "category": "Armour",
+      "column": 3,
+      "description": "Up-armoured package for vehicles: +2 HP at no mobility cost.",
+      "gold_cost": 50,
+      "icon": "⛨",
+      "id": "uparmour",
+      "image": "arm-veh-med.webp",
+      "name": "Vehicle Up-Armouring",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "veh_med",
+        "kind": "armour"
+      },
+      "unlocks_text": "Up-armoured option in vehicle Loadouts.",
+      "why_text": "Add-on vehicle armour needs a vehicle factory to fit it."
+    },
+    {
+      "category": "Armour",
+      "column": 4,
+      "description": "Heavy armour package for vehicles: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "gold_cost": 90,
+      "icon": "⛨",
+      "id": "heavyveharmour",
+      "image": "arm-veh-heavy.webp",
+      "name": "Heavy Vehicle Armour",
+      "prerequisites": [
+        "uparmour"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "veh_heavy",
+        "kind": "armour"
+      },
+      "unlocks_text": "Heavy package option in vehicle Loadouts.",
+      "why_text": "The heavy package extends the up-armouring programme."
+    },
+    {
+      "category": "Armour",
+      "column": 3,
+      "description": "Countermeasures fit for aircraft: +2 HP at no mobility cost.",
+      "gold_cost": 50,
+      "icon": "⛨",
+      "id": "counterfit",
+      "image": "arm-air-med.webp",
+      "name": "Aircraft Countermeasures Fit",
+      "prerequisites": [
+        "airfield"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "air_med",
+        "kind": "armour"
+      },
+      "unlocks_text": "Countermeasures fit option in aircraft Loadouts.",
+      "why_text": "Aircraft protection fits are installed at an airfield."
+    },
+    {
+      "category": "Armour",
+      "column": 4,
+      "description": "Armoured fit for aircraft: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "gold_cost": 90,
+      "icon": "⛨",
+      "id": "armouredfit",
+      "image": "arm-air-heavy.webp",
+      "name": "Armoured Aircraft Fit",
+      "prerequisites": [
+        "counterfit"
+      ],
+      "starting": false,
+      "unlock": {
+        "id": "air_heavy",
+        "kind": "armour"
+      },
+      "unlocks_text": "Armoured fit option in aircraft Loadouts.",
+      "why_text": "The armoured fit builds on the countermeasures fit."
+    }
+  ],
+  "building_overrides": {
+    "hq": {
+      "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · Each player has one HQ in a region; losing it eliminates that player.",
+      "materials_income_per_turn": 100
+    },
+    "supply_depot": {
+      "materials_income_per_turn": 25
+    }
+  },
+  "comment": "Authored data not present in the mockup, merged by tools/extract_mockup_data.py on every run so re-extraction never wipes it. Decisions: Tyler 2026-12-23 — armour locked behind techs; HQ produces income, one HQ per player per region."
+}

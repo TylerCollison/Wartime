@@ -2,7 +2,7 @@
 """Audit game/data/*.json (extracted by tools/extract_mockup_data.py).
 
 Asserts the balance/design invariants the data must keep:
-- counts: 11 units, 17 skills, 62 techs, 10 regions (others reported)
+- counts: 11 units, 17 skills, 68 techs, 10 regions (others reported)
 - every cross-reference resolves (weapons/skills/armour/buildings/tech
   gates/unlock targets/region adjacency/special buildings), and tech
   unlocks are consistent in both directions with the gated item
@@ -10,6 +10,9 @@ Asserts the balance/design invariants the data must keep:
   Arms Doctrine, which unlocks Barracks + the 3 starting units + their
   starting weapons
 - prerequisite graph: targets exist, acyclic, starting tech has none
+- armour: light/standard tier of each category is starting (ungated),
+  medium/heavy tiers are tech-gated (Tyler 2026-12-23); skills ungated
+- HQ: +100 Materials/turn income (draft), singular elimination text
 - every attachment has a tradeoff (a negative flat modifier OR a
   conditional downside) and a Materials cost > 0, and is tech-gated
   (no attachments at game start)
@@ -97,7 +100,7 @@ def main() -> int:
     # ---- counts
     check(len(units) == 11, f"units count {len(units)} != 11")
     check(len(skills) == 17, f"skills count {len(skills)} != 17")
-    check(len(techs) == 62, f"techs count {len(techs)} != 62")
+    check(len(techs) == 68, f"techs count {len(techs)} != 68")
     check(len(regions) == 10, f"regions count {len(regions)} != 10")
 
     # ---- cross-references
@@ -121,7 +124,7 @@ def main() -> int:
         check(u["starting"] == (u["tech_gate"] is None),
               f"unit {u['id']}: starting flag inconsistent with tech_gate")
     for kind, items in (("weapons", weapons), ("attachments", attachments),
-                        ("buildings", buildings)):
+                        ("armour", armour), ("buildings", buildings)):
         for item in items:
             gate = item.get("tech_gate")
             check(gate is None or gate in by_id["techs"],
@@ -155,6 +158,7 @@ def main() -> int:
     # ---- techs: one unlock each (doctrine excepted), prereq graph
     kind_to_items = {"unit": by_id["units"], "weapon": by_id["weapons"],
                       "attachment": by_id["attachments"],
+                      "armour": by_id["armour"],
                       "building": by_id["buildings"]}
     starting_techs = [t for t in techs if t["starting"]]
     check(len(starting_techs) == 1, f"{len(starting_techs)} starting techs != 1")
@@ -202,6 +206,24 @@ def main() -> int:
     for t in techs:
         if state.get(t["id"], 0) == 0:
             visit(t["id"], [t["id"]])
+
+    # ---- armour gating + skills ungated + HQ income (Tyler 2026-12-23)
+    for a in armour:
+        if a["tier"] == "light":
+            check(a["tech_gate"] is None,
+                  f"armour {a['id']}: starting tier must be ungated")
+        else:
+            check(a["tech_gate"] is not None,
+                  f"armour {a['id']}: {a['tier']} tier must be tech-gated")
+    for s_ in skills:
+        check(s_["tech_gate"] is None, f"skill {s_['id']}: skills stay ungated")
+    hq = by_id["buildings"]["hq"]
+    check(hq.get("materials_income_per_turn") == 100,
+          "HQ materials_income_per_turn != 100 (draft)")
+    check("all their HQs" not in hq["effect_text"],
+          "HQ effect_text still says 'all their HQs' (one HQ per region)")
+    check("+100 Materials/turn" in hq["effect_text"],
+          "HQ effect_text missing +100 Materials/turn income")
 
     # ---- attachments: tradeoff + cost + gated
     for a in attachments:

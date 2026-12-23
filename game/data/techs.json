@@ -1648,6 +1648,162 @@
       "icon": "⌁",
       "image": "att-ewsuite.webp",
       "starting": false
+    },
+    {
+      "id": "bodyarmour",
+      "name": "Medium Body Armour",
+      "category": "Armour",
+      "description": "Plate carriers with medium plates for infantry: +2 HP at no mobility cost.",
+      "prerequisites": [
+        "doctrine"
+      ],
+      "gold_cost": 40,
+      "unlock": {
+        "kind": "armour",
+        "id": "inf_med"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "inf_med"
+        }
+      ],
+      "unlocks_text": "Medium plates option in infantry Loadouts.",
+      "why_text": "Issued light kit first; plates are the first protection upgrade.",
+      "column": 1,
+      "icon": "⛨",
+      "image": "arm-inf-med.webp",
+      "starting": false
+    },
+    {
+      "id": "heavybodyarmour",
+      "name": "Heavy Body Armour",
+      "category": "Armour",
+      "description": "Heavy plates for infantry: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "prerequisites": [
+        "bodyarmour"
+      ],
+      "gold_cost": 70,
+      "unlock": {
+        "kind": "armour",
+        "id": "inf_heavy"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "inf_heavy"
+        }
+      ],
+      "unlocks_text": "Heavy plates option in infantry Loadouts.",
+      "why_text": "Heavy plates build on the medium plate programme already in service.",
+      "column": 2,
+      "icon": "⛨",
+      "image": "arm-inf-heavy.webp",
+      "starting": false
+    },
+    {
+      "id": "uparmour",
+      "name": "Vehicle Up-Armouring",
+      "category": "Armour",
+      "description": "Up-armoured package for vehicles: +2 HP at no mobility cost.",
+      "prerequisites": [
+        "vehfactory"
+      ],
+      "gold_cost": 50,
+      "unlock": {
+        "kind": "armour",
+        "id": "veh_med"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "veh_med"
+        }
+      ],
+      "unlocks_text": "Up-armoured option in vehicle Loadouts.",
+      "why_text": "Add-on vehicle armour needs a vehicle factory to fit it.",
+      "column": 3,
+      "icon": "⛨",
+      "image": "arm-veh-med.webp",
+      "starting": false
+    },
+    {
+      "id": "heavyveharmour",
+      "name": "Heavy Vehicle Armour",
+      "category": "Armour",
+      "description": "Heavy armour package for vehicles: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "prerequisites": [
+        "uparmour"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "armour",
+        "id": "veh_heavy"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "veh_heavy"
+        }
+      ],
+      "unlocks_text": "Heavy package option in vehicle Loadouts.",
+      "why_text": "The heavy package extends the up-armouring programme.",
+      "column": 4,
+      "icon": "⛨",
+      "image": "arm-veh-heavy.webp",
+      "starting": false
+    },
+    {
+      "id": "counterfit",
+      "name": "Aircraft Countermeasures Fit",
+      "category": "Armour",
+      "description": "Countermeasures fit for aircraft: +2 HP at no mobility cost.",
+      "prerequisites": [
+        "airfield"
+      ],
+      "gold_cost": 50,
+      "unlock": {
+        "kind": "armour",
+        "id": "air_med"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "air_med"
+        }
+      ],
+      "unlocks_text": "Countermeasures fit option in aircraft Loadouts.",
+      "why_text": "Aircraft protection fits are installed at an airfield.",
+      "column": 3,
+      "icon": "⛨",
+      "image": "arm-air-med.webp",
+      "starting": false
+    },
+    {
+      "id": "armouredfit",
+      "name": "Armoured Aircraft Fit",
+      "category": "Armour",
+      "description": "Armoured fit for aircraft: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+      "prerequisites": [
+        "counterfit"
+      ],
+      "gold_cost": 90,
+      "unlock": {
+        "kind": "armour",
+        "id": "air_heavy"
+      },
+      "unlocks": [
+        {
+          "kind": "armour",
+          "id": "air_heavy"
+        }
+      ],
+      "unlocks_text": "Armoured fit option in aircraft Loadouts.",
+      "why_text": "The armoured fit builds on the countermeasures fit.",
+      "column": 4,
+      "icon": "⛨",
+      "image": "arm-air-heavy.webp",
+      "starting": false
     }
   ]
 }

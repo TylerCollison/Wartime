@@ -40,7 +40,7 @@ principles behind it, so future tuning keeps the intent.
   dominant.
 - Example-faction consistency: example factions' owned techs and balances
   were made consistent with their win/loss records (the example faction owns
-  19 of 62 techs against an 18W–11L record).
+  19 of 62 techs at that stage (tree since grown to 68 with armour techs, 2026-12-23) against an 18W–11L record).
 
 ## Accuracy: no cap, 90% maximum by design
 

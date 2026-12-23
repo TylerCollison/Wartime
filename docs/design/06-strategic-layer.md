@@ -40,7 +40,7 @@ Approved building list:
 
 | Building | Notes |
 | --- | --- |
-| HQ | **Pre-placed** at game start at the **far edges of the hex map, maximising distance from the other HQs** (locked 2026-12-23); **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. Losing your HQ means immediate elimination (see Elimination below); the game ends when only one HQ is left standing ([01](01-overview.md#victory)). |
+| HQ | **Pre-placed** at game start at the **far edges of the hex map, maximising distance from the other HQs** (locked 2026-12-23); **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. **Produces +100 Materials/turn income** (draft number; locked 2026-12-23). **Each player has one HQ in a region.** Losing your HQ means immediate elimination (see Elimination below); the game ends when only one HQ is left standing ([01](01-overview.md#victory)). |
 | Barracks | In starting technology ([05](05-technology-economy.md#starting-state)). Recruits squads. |
 | Vehicle Factory | Tech-gated. Required to field vehicle units. **Vehicle Factory is the correct name** (locked 2026-12-23) — there is no separate vehicle depot building; vehicle squads gate on the Vehicle Factory. |
 | Airfield | Tech-gated. Required to field air units. |

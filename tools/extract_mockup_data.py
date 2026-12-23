@@ -35,8 +35,13 @@ Representation choices / assumptions (also see tools/audit_data.py):
 - A weapon with no tech gate on a tech-gated unit (e.g. the Tank's APFSDS)
   is that unit's default weapon: tech_gate = null, starting = false,
   default_for_units lists the unit(s). Only M4 and AT4 are `starting`.
-- Armour has no tech gate in the mockup (all 9 category/tier options are
-  available from the start); skills likewise have no tech gate.
+- Armour has no tech gate in the mockup; per Tyler 2026-12-23 armour is
+  locked behind techs, so tools/authored_overlay.json (authored data not
+  in the mockup) gates the medium/heavy tier of each category behind one
+  new tech each (light/standard tier stays starting) and is merged on
+  every extraction run. Skills remain ungated. The overlay also carries
+  the HQ override (Tyler 2026-12-23: HQ produces +100 Materials/turn
+  draft income; one HQ per player per region, losing it eliminates).
 - Special buildings: only the four pre-placed Midwest facilities exist in
   the mockup (HEX_BUILDINGS + buildingEffect). The other regions get an
   empty special_buildings list; the 45-facility research catalog is NOT
@@ -427,6 +432,12 @@ def main() -> int:
                 "tech_gate": None,
             })
 
+    # ---- authored overlay (decisions not in the mockup; see file header)
+    overlay = json.loads((REPO / "tools" / "authored_overlay.json")
+                         .read_text(encoding="utf-8"))
+    for a in armour:
+        a["tech_gate"] = overlay["armour_gates"].get(a["id"])
+
     # ---- buildings (BUILD_MENU + pre-placed HQ)
     buildings = []
     for name, cost, icon, photo, tech in raw["BUILD_MENU"]:
@@ -460,6 +471,9 @@ def main() -> int:
         "pictogram": "hq",
         "image": raw["BUILDING_PHOTOS"]["HQ"] + ".webp",
     })
+    for b in buildings:
+        b["materials_income_per_turn"] = 0
+        b.update(overlay["building_overrides"].get(b["id"], {}))
     building_id = {b["name"]: b["id"] for b in buildings}
 
     # ---- special buildings (mockup's four Midwest facilities)
@@ -534,6 +548,7 @@ def main() -> int:
     unlock_by_tech = {}
     for kind, items in (("unit", units), ("weapon", list(weapons.values())),
                         ("attachment", list(attachments.values())),
+                        ("armour", armour),
                         ("building", buildings)):
         for item in items:
             gate = item.get("tech_gate")
@@ -541,7 +556,13 @@ def main() -> int:
                 unlock_by_tech.setdefault(gate, []).append(
                     {"kind": kind, "id": item["id"]})
     techs = []
-    for t in raw["TECHS"]:
+    raw_techs = list(raw["TECHS"]) + [
+        {**t, "cat": t["category"], "desc": t["description"],
+         "prereq": t["prerequisites"], "cost": t["gold_cost"],
+         "unlocks": t["unlocks_text"], "why": t["why_text"],
+         "col": t["column"], "img": t["image"].removesuffix(".webp")}
+        for t in overlay["armour_techs"]]
+    for t in raw_techs:
         starting = t["id"] == "doctrine"
         if starting:
             unlocks = (

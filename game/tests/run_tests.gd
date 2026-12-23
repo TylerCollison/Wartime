@@ -8,9 +8,13 @@ static func run(main: Control) -> bool:
 	var ok := true
 	ok = _check("data units == 11", Data.units.size() == 11) and ok
 	ok = _check("data skills == 17", Data.skills.size() == 17) and ok
-	ok = _check("data techs == 62", Data.techs.size() == 62) and ok
+	ok = _check("data techs == 68", Data.techs.size() == 68) and ok
 	ok = _check("data regions == 10", Data.regions.size() == 10) and ok
 	ok = _check("starting doctrine present", not Data.starting_tech_ids().is_empty()) and ok
+	ok = _check("light armour starting", str(Data.armour_def("inf_light").get("tech_gate", "")) == "") and ok
+	ok = _check("medium armour gated", str(Data.armour_def("inf_med").get("tech_gate", "")) == "bodyarmour") and ok
+	ok = _check("heavy vehicle armour gated", str(Data.armour_def("veh_heavy").get("tech_gate", "")) == "heavyveharmour") and ok
+	ok = _check("HQ income 100", int(Data.building("hq").get("materials_income_per_turn", 0)) == 100) and ok
 
 	# Save/load round-trip via a scratch faction/world.
 	var f := Store.create_faction("Test Faction", "Round trip")

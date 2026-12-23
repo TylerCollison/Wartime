@@ -26,7 +26,7 @@ mentioned only to prevent it being rebuilt by accident.
 3. [Factions](03-factions.md) — customisation, flags, Gold and record.
 4. [Squads, units & loadouts](04-squads-units-loadouts.md) — squad building,
    the unit roster, weapons, attachments, armour, skills.
-5. [Technology & economy](05-technology-economy.md) — the 62-tech tree, Gold,
+5. [Technology & economy](05-technology-economy.md) — the 68-tech tree, Gold,
    Materials.
 6. [Strategic hex layer](06-strategic-layer.md) — the hex board, buildings,
    special buildings, construction, recruitment, movement.

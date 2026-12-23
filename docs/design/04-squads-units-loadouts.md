@@ -142,3 +142,7 @@ ones. Concretely:
 - Armour trades protection against mobility: lightest +1 Battle Move, medium
   +0, heavy −1 (draft).
 - Armour choices cost Materials, folded into squad totals.
+- **Armour is tech-gated** (locked 2026-12-23): light/standard tier per
+  category is starting; medium and heavy tiers each require their armour
+  tech ([05](05-technology-economy.md#starting-state)). Locked tiers show
+  disabled in Loadouts with the tech name and Gold cost.

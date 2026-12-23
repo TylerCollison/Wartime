@@ -35,12 +35,26 @@ allowed ([06](06-strategic-layer.md#hex-interaction)); drag panning stays
 ([06](06-strategic-layer.md#the-board)); factions and worlds carry UUIDs,
 and a transferred faction/world whose UUID matches an existing one
 replaces it — no merge, no duplicate
-([02](02-worlds-regions-persistence.md#cross-device-transfer-lan)); every
+([02](02-worlds-regions-persistence.md#cross-device-transfer-lan)); armour is locked behind techs (medium/heavy tiers, 6 techs, tree now 68)
+and the HQ produces +100 Materials/turn draft income with one HQ per
+player per region ([05](05-technology-economy.md#starting-state),
+[06](06-strategic-layer.md#buildings)); every
 implementation milestone ends with an executable Windows + Android product
 increment for user testing, with export presets and Android device
 testing pulled forward to M0 (M4 keeps deeper LAN transfer testing, M5
 final export polish)
 ([implementation plan](../implementation-plan.md#milestones)).
+
+## Accepted for now (2026-12-23, revisit when tuning)
+
+- **Authored unit upkeep values stand** even where they are not exactly the
+  locked 5% of unit cost (6 units off by 1–3 Materials; audit warnings).
+  Tyler: "That's fine for now."
+- **Advanced unit techs at 180–260 Gold** stand, above the 80–95 basic
+  band. Tyler: "This is fine for now."
+- **Special buildings:** only the 4 Midwest facilities are authored; the
+  list for the other regions is with Tyler for approval — nothing imported
+  until he approves it.
 
 ## Gold formula
 

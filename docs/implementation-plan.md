@@ -70,8 +70,10 @@ scripts). Either way, one definition per entity with stable string IDs:
 - `ArmourDef`, `SkillDef` (17 skills; numeric effect text generated from the
   same fields that drive mechanics, so Unit Details and Loadout cards can
   never disagree with the rules).
-- `TechDef` — 62 techs: prerequisites, Gold cost, exactly one unlock
-  (unit/building/weapon/attachment), starting-tech flag (Combined Arms
+- `TechDef` — 68 techs: prerequisites, Gold cost, exactly one unlock
+  (unit/building/weapon/attachment/armour; 6 armour techs added 2026-12-23
+  via `tools/authored_overlay.json`, merged by the extractor since armour
+  gates are not in the mockup), starting-tech flag (Combined Arms
   Doctrine incl. Barracks).
 - `BuildingDef` — cost, effects, tech gate, recruit capability,
   destructibility (HQ and special buildings indestructible).

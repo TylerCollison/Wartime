@@ -15,7 +15,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "barracks",
-      "image": "bld-barracks.webp"
+      "image": "bld-barracks.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "vehicle_factory",
@@ -31,7 +32,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "vehicle-factory",
-      "image": "bld-vehicle-factory.webp"
+      "image": "bld-vehicle-factory.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "airfield",
@@ -47,7 +49,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "airfield",
-      "image": "bld-airfield.webp"
+      "image": "bld-airfield.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "supply_depot",
@@ -61,7 +64,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "supply-depot",
-      "image": "bld-supply-depot.webp"
+      "image": "bld-supply-depot.webp",
+      "materials_income_per_turn": 25
     },
     {
       "id": "radar",
@@ -75,7 +79,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "radar",
-      "image": "bld-radar.webp"
+      "image": "bld-radar.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "fortification",
@@ -89,7 +94,8 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "fortification",
-      "image": "bld-fortification.webp"
+      "image": "bld-fortification.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "fortification_mk_ii",
@@ -103,13 +109,14 @@
       "destructible": true,
       "pre_placed": false,
       "pictogram": "fortification",
-      "image": "bld-fortification.webp"
+      "image": "bld-fortification.webp",
+      "materials_income_per_turn": 0
     },
     {
       "id": "hq",
       "name": "HQ",
       "materials_cost": null,
-      "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · If a player loses all their HQs they are eliminated.",
+      "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · Each player has one HQ in a region; losing it eliminates that player.",
       "sight": 2,
       "tech_gate": null,
       "can_recruit_squads": true,
@@ -117,7 +124,8 @@
       "destructible": false,
       "pre_placed": true,
       "pictogram": "hq",
-      "image": "tech-networked.webp"
+      "image": "tech-networked.webp",
+      "materials_income_per_turn": 100
     }
   ]
 }
