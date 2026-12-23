@@ -162,10 +162,12 @@ Proposed approach (implementation choice, not design-locked):
   with placeholder data, authored data files extracted from the mockup,
   save/load of factions and worlds. Navigation rules enforced.
 - **M1 — Strategic loop:** hex board rendering (region map + tinted hexes),
-  ownership, construction, recruitment with all gates, Materials economy,
-  squad movement, End Turn/pass-device, fog of war, HQ-capture elimination
-  / last-HQ-standing victory,
-  region ownership flip, Game Results + Gold award.
+  ownership, construction, recruitment with all gates, Materials economy
+  (per-turn upkeep at 5% of unit cost, negative balance blocking Materials
+  purchases until paid off, disbanding squads), squad movement, End
+  Turn/pass-device, fog of war, HQ-capture elimination / last-HQ-standing
+  victory, region ownership flip, Game Results + Gold award (paid at a
+  player's elimination or at game end, whichever comes first).
 - **M2 — Combat stats & balance:** effective-stats model, loadout editing
   with costs/tradeoffs, tech tree purchasing, auto-resolve simulation +
   projection pop-up, balance harness (below).
@@ -228,11 +230,11 @@ the largest implementation impact:
   (HQ capture itself is settled: losing your HQ is immediate elimination
   with all units and buildings removed, and the game ends when only one HQ
   remains.)
-- **Upkeep cadence/currency detail** (5% of unit cost is locked;
-  per-turn Materials is the working assumption) and **Gold
-  formula/timing** — shapes economy code and
-  data; keep both data-driven so numbers/mechanic can change without a
-  rewrite.
+- **Gold formula numbers** — still a draft proposal, never explicitly
+  approved; shapes economy code and data, so keep the formula data-driven.
+  (Upkeep is settled: 5% of unit cost per turn in Materials, negative
+  balance blocks Materials purchases until paid off, squads can be
+  disbanded; Gold is paid at elimination or game end, whichever first.)
 - **LAN conflict rules** and Android local-network behaviour — M4 risk;
   prototype discovery early if transfer is a priority.
 - **Image credits** — release risk only, not a build blocker; tracked in

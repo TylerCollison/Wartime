@@ -33,8 +33,9 @@
 3. **Play a regional game** — expand across the hex map, build, recruit
    squads with Materials, and fight for territory and the other players'
    HQs ([06](06-strategic-layer.md)).
-4. **Earn Gold from the result** — performance-based, paid after the game;
-   spend it on technology and go again
+4. **Earn Gold from the result** — performance-based, paid at elimination
+   or at game end, whichever comes first; spend it on technology and go
+   again
    ([05](05-technology-economy.md#gold--the-meta-currency)).
 
 ## Victory
@@ -51,9 +52,10 @@ dropped).
 Whether there is also a hard turn limit as a safety valve, and how
 concession works, is [open](13-open-questions.md#game-structure) — the
 draft Gold formula already assumes a concession placement exists
-([05](05-technology-economy.md#gold--the-meta-currency)). When an
-eliminated player is paid their performance Gold is likewise open
-([13](13-open-questions.md#gold-payment-timing-and-formula)).
+([05](05-technology-economy.md#gold--the-meta-currency)). Gold payout
+timing is locked (2026-12-23): **a player's Gold is paid at their
+elimination or when the game ends, whichever comes first**
+([05](05-technology-economy.md#gold--the-meta-currency)).
 
 ## Game configuration
 

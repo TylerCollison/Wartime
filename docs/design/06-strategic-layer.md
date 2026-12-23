@@ -104,6 +104,9 @@ those hexes hold no building.
 - Each player can build **at most one building per turn**.
 - Construction enforces technology gates (Vehicle Factory / Airfield /
   Radar / Fortification must be researched first).
+- A player whose Materials balance is **negative cannot purchase anything
+  with Materials** — construction included — until the negative balance is
+  paid off ([05](05-technology-economy.md#materials--the-in-game-currency)).
 
 ## Recruitment
 
@@ -114,11 +117,24 @@ those hexes hold no building.
   Airfield). Requirements are shown as bubbles on the recruitment overlay,
   not prose.
 - Recruitment is **blocked when the player lacks enough Materials**, the same
-  as a missing building.
+  as a missing building. This includes while the player's Materials balance
+  is **negative** from unpaid upkeep: no Materials purchases until the
+  negative balance is paid off
+  ([05](05-technology-economy.md#materials--the-in-game-currency)).
 - A squad **cannot be recruited on a hex that already has a squad** — the
   existing squad must move first.
 - Recruitment is otherwise unlimited: limited only by economy and the
   per-turn limits above.
+
+## Disbanding squads
+
+**Locked (2026-12-23): a player can disband their squads**, stopping the
+squad's per-turn upkeep from accumulating further. This is the relief valve
+for a negative Materials balance from unpaid upkeep, which blocks all
+Materials purchases until paid off
+([05](05-technology-economy.md#materials--the-in-game-currency)). Whether
+disbanding refunds anything, and any timing restrictions on disbanding,
+are unspecified ([13](13-open-questions.md#disbanding-detail)).
 
 ## Squad movement on the hex map
 

@@ -4,8 +4,9 @@ Two currencies, deliberately separated:
 
 - **Materials** — in-game only. Earned and spent during a game; resets every
   game.
-- **Gold** — meta currency. Never collected during a game; awarded after a
-  game based on performance; spent on technology outside a game.
+- **Gold** — meta currency. Never collected during a game; awarded based
+  on performance, paid at a player's elimination or at game end, whichever
+  comes first; spent on technology outside a game.
 
 ## Technology tree
 
@@ -58,7 +59,9 @@ a single rifle line.
 
 **Locked decisions:**
 
-- Gold is **not collected during a game** and is awarded **after** a game.
+- Gold is **not collected during a game**. **Payout timing (locked
+  2026-12-23): a player's Gold is paid at their elimination or when the
+  game ends, whichever comes first.**
 - **Performance-based**, not winner-only: placement, territory,
   destruction, and special-building capture all contribute. (This superseded
   a flat winner-only reward; losers earn something, the winner earns most.)
@@ -83,10 +86,8 @@ destruction cap was lowered; a **concession placement** was added. Under the
 rescaled draft, a winner takes about **+88 Gold** — matching the 80–95 basic
 tech band.
 
-**Open:** whether a player eliminated by HQ capture (or who concedes) is
-paid at that point or at game end;
-final formula numbers. See
-[13](13-open-questions.md#gold-payment-timing-and-formula).
+**Open:** final formula numbers. See
+[13](13-open-questions.md#gold-formula).
 
 ## Materials — the in-game currency
 
@@ -102,7 +103,11 @@ final formula numbers. See
   and buildings such as the Supply Depot (draft: 150 cost, +25/turn, maximum
   two per player).
 
-**Locked (2026-12-23):** there is **unit upkeep of 5% of unit cost**.
-Working assumption, not designer-confirmed: upkeep is charged per turn in
-Materials. Cadence/currency detail beyond the 5% figure is
-[open](13-open-questions.md#unit-upkeep-detail).
+**Locked (2026-12-23): unit upkeep is 5% of unit cost, charged per turn
+in Materials.** If a player cannot pay, they **accumulate a negative
+Materials balance**, and **while the balance is negative they cannot
+purchase anything with Materials until the negative balance is paid off**.
+To help with this, a player **can disband squads to stop accumulating
+their upkeep cost** ([06](06-strategic-layer.md#disbanding-squads)).
+Whether disbanding refunds anything is unspecified
+([13](13-open-questions.md#disbanding-detail)).

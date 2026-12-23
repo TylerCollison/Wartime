@@ -6,7 +6,9 @@ fixes (2026-12-22), directed by the designer. There has been **no
 playtesting** yet; expect tuning.
 
 The audit found the skeleton sound — upkeep around 5% of recruit cost
-(confirmed as a mechanic at 5% of unit cost, 2026-12-23;
+(confirmed 2026-12-23 at 5% of unit cost per turn in Materials, with a
+negative balance blocking Materials purchases until paid off and disbanding
+squads as the relief valve;
 [05](05-technology-economy.md#materials--the-in-game-currency)), squad
 cost tracking Materials, performance-based Gold — and flagged the issues the
 pass then addressed. This document records the resulting state and the
