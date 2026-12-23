@@ -2,7 +2,13 @@
 """Audit game/data/*.json (extracted by tools/extract_mockup_data.py).
 
 Asserts the balance/design invariants the data must keep:
-- counts: 11 units, 17 skills, 68 techs, 10 regions (others reported)
+- counts: 11 units, 17 skills, 68 techs, 10 regions, 45 special
+  buildings with region counts 4/4/3/4/6/4/6/4/6/4 (Tyler approved the
+  list 2026-12-23, Fort Knox KY + Oak Ridge TN in the Midwest)
+- special buildings: location + structured effects + numeric effect
+  text, pre-placed and indestructible, pictogram file exists; accuracy
+  bonuses are auras under the highest-accuracy-aura-only rule and are
+  included in the max-accuracy stack below
 - every cross-reference resolves (weapons/skills/armour/buildings/tech
   gates/unlock targets/region adjacency/special buildings), and tech
   unlocks are consistent in both directions with the gated item
@@ -40,6 +46,9 @@ UNIT_CATALOG, which is the authored statement of the stack rules):
     Spotter +6 / Commander +4 / Forward Observer +8 (indirect only) /
     Laser Designator mark +8 (indirect only)
     => +6 for direct fire, +8 for indirect fire.
+  Special-building accuracy bonuses (+4 draft) are auras under the same
+  highest-aura-only rule: the stack takes max(skill aura, best applicable
+  special-building aura), never their sum.
 Assumptions: the aura source is present and its condition met; the
 target is of the stated type and (for conditional attachments) in the
 favourable condition; cover/terrain/fortification penalties are not
@@ -102,6 +111,30 @@ def main() -> int:
     check(len(skills) == 17, f"skills count {len(skills)} != 17")
     check(len(techs) == 68, f"techs count {len(techs)} != 68")
     check(len(regions) == 10, f"regions count {len(regions)} != 10")
+    check(len(specials) == 45, f"special buildings count {len(specials)} != 45")
+    expected_region_counts = {"alaska": 4, "western_canada": 4,
+                              "eastern_canada": 3, "pacific_northwest": 4,
+                              "california_southwest": 6, "great_plains": 4,
+                              "midwest": 6, "northeast": 4, "southeast": 6,
+                              "mexico_central_america": 4}
+    for r in regions:
+        check(len(r["special_buildings"]) == expected_region_counts[r["id"]],
+              f"region {r['id']}: {len(r['special_buildings'])} special "
+              f"buildings != {expected_region_counts[r['id']]}")
+    for sb in specials:
+        check(bool(sb.get("location")), f"special {sb['id']}: no location")
+        check(bool(sb.get("effects")), f"special {sb['id']}: no structured effects")
+        check(any(c.isdigit() for c in sb["effect_text"]),
+              f"special {sb['id']}: effect_text states no number")
+        check(sb["pre_placed"] and not sb["destructible"],
+              f"special {sb['id']}: must be pre-placed and indestructible")
+        pic = REPO / "game" / "assets" / "pictograms" / f"{sb['pictogram']}.svg"
+        check(pic.exists(), f"special {sb['id']}: pictogram {pic.name} missing")
+        for fx in sb.get("effects", []):
+            if fx["type"] == "accuracy_aura":
+                check(fx.get("aura_rule") == "highest_accuracy_aura_only",
+                      f"special {sb['id']}: accuracy bonus is not an "
+                      f"highest-aura-only aura")
 
     # ---- cross-references
     for u in units:
@@ -279,6 +312,25 @@ def main() -> int:
             acc += fx.get("accuracy_vs_ground", 0)
         return acc
 
+    # Special-building accuracy bonuses are auras (highest aura only), so
+    # the stack takes max(skill aura, best applicable special aura) --
+    # they never add on top of Spotter/Forward Observer.
+    def special_aura_applies(scope, u):
+        return {
+            "all_units": True,
+            "fighter": u["id"] == "fighter",
+            "aircraft": u["category_code"] == "air",
+            "infantry": u["category_code"] == "inf",
+            "infantry_armour": u["category_code"] in ("inf", "veh"),
+            "artillery_missile": u["id"] in ("artillery", "antitank", "mortar"),
+        }.get(scope, False)
+
+    def best_special_aura(u):
+        return max([0] + [fx["accuracy"] for sb in specials
+                          for fx in sb.get("effects", [])
+                          if fx["type"] == "accuracy_aura"
+                          and special_aura_applies(fx["scope"], u)])
+
     max_by_target = {t: (0, None) for t in TARGETS}
     rows = []
     for u in units:
@@ -293,7 +345,7 @@ def main() -> int:
             w = by_id["weapons"][wid]
             if w["unarmed"]:
                 continue
-            aura = 8 if w["indirect"] else 6
+            aura = max(8 if w["indirect"] else 6, best_special_aura(u))
             for target in TARGETS:
                 if w["damage"][target] is None:
                     continue

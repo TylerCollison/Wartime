@@ -42,11 +42,13 @@ setting that controls **coarser/finer hex detail over the same region** —
 not a smaller or larger slice of it. There is no separate game-length
 setting ([01](01-overview.md#game-configuration)).
 
-Research catalogued 45 verified special buildings across these 10 regions,
-plus 15 starter examples across other continents (South America, Europe,
-Africa, Asia, Oceania) — see `research/` and
-[06](06-strategic-layer.md#special-buildings). A few borderline placements are
-flagged in [13](13-open-questions.md#special-building-region-placements).
+The 45 verified North America special buildings across these 10 regions
+were **approved by Tyler 2026-12-23** and are authored in game data, with
+Fort Knox (Kentucky) and Oak Ridge (Tennessee) placed in the Midwest —
+see [06](06-strategic-layer.md#special-buildings). The 15 starter
+examples across other continents (South America, Europe, Africa, Asia,
+Oceania) in `research/` are not authored yet; Itaipu/Suez placement
+remains [open](13-open-questions.md#special-building-region-placements).
 
 ## Region bonuses and supply lines
 

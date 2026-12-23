@@ -10,6 +10,9 @@ static func run(main: Control) -> bool:
 	ok = _check("data skills == 17", Data.skills.size() == 17) and ok
 	ok = _check("data techs == 68", Data.techs.size() == 68) and ok
 	ok = _check("data regions == 10", Data.regions.size() == 10) and ok
+	ok = _check("data special buildings == 45", Data.special_buildings.size() == 45) and ok
+	ok = _check("midwest specials == 6 (incl. Fort Knox + Oak Ridge)",
+		Data.by_id("midwest").get("special_buildings", []).size() == 6) and ok
 	ok = _check("starting doctrine present", not Data.starting_tech_ids().is_empty()) and ok
 	ok = _check("light armour starting", str(Data.armour_def("inf_light").get("tech_gate", "")) == "") and ok
 	ok = _check("medium armour gated", str(Data.armour_def("inf_med").get("tech_gate", "")) == "bodyarmour") and ok

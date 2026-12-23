@@ -42,10 +42,13 @@ Representation choices / assumptions (also see tools/audit_data.py):
   every extraction run. Skills remain ungated. The overlay also carries
   the HQ override (Tyler 2026-12-23: HQ produces +100 Materials/turn
   draft income; one HQ per player per region, losing it eliminates).
-- Special buildings: only the four pre-placed Midwest facilities exist in
-  the mockup (HEX_BUILDINGS + buildingEffect). The other regions get an
-  empty special_buildings list; the 45-facility research catalog is NOT
-  authored game data and is deliberately not imported here.
+- Special buildings: the four pre-placed Midwest facilities in the mockup
+  (HEX_BUILDINGS + buildingEffect) plus the 41 further facilities Tyler
+  approved 2026-12-23 from the research catalog (45 North America total;
+  Fort Knox KY and Oak Ridge TN placed in the Midwest), authored in
+  tools/authored_overlay.json and merged on every run. The mockup four keep
+  their authored effect_text; the overlay's special_building_overrides add
+  their location and structured effects fields.
 - Unit sight is not a per-unit stat in the mockup; squad sight is 3 if the
   squad contains a Recon Scout or Drone, else 2 (recruitment code). That
   is recorded as stats.squad_sight with its basis, not invented per unit.
@@ -493,6 +496,9 @@ def main() -> int:
             "pictogram": b["icon"],
             "pictogram_note": "Brass drawn pictogram on the hex board; no photo asset in the mockup.",
         })
+    for s in specials:
+        s.update(overlay["special_building_overrides"].get(s["id"], {}))
+    specials += overlay["special_buildings"]
 
     # ---- regions
     regions = []

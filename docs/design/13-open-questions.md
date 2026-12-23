@@ -52,9 +52,10 @@ final export polish)
   Tyler: "That's fine for now."
 - **Advanced unit techs at 180–260 Gold** stand, above the 80–95 basic
   band. Tyler: "This is fine for now."
-- **Special buildings:** only the 4 Midwest facilities are authored; the
-  list for the other regions is with Tyler for approval — nothing imported
-  until he approves it.
+- **Special buildings:** the 45-facility North America list was approved
+  by Tyler 2026-12-23 (Fort Knox + Oak Ridge in the Midwest) and is
+  authored with draft numbers; category pictograms stand in for
+  facility-specific art. Other-continent starters not yet authored.
 
 ## Gold formula
 
@@ -77,10 +78,10 @@ final export polish)
 
 ## Special-building region placements
 
-Borderline placements to confirm once region boundaries are drawn:
+North America placements are settled (Tyler, 2026-12-23: U.S. Bullion
+Depository/Fort Knox and Oak Ridge are in the Midwest). Still open for
+other continents, once those regions exist:
 
-- **U.S. Bullion Depository** (Fort Knox) — Midwest vs Southeast.
-- **Oak Ridge** — Midwest vs Southeast.
 - **Itaipu Dam** — region placement.
 - **Suez Canal** — region placement.
 

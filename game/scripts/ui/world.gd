@@ -6,6 +6,9 @@ extends Screen
 var _selected_region := "midwest"
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--region="):  # screenshot/debug hook
+			_selected_region = arg.trim_prefix("--region=")
 	bg()
 	var w := world()
 	var root := UI.screen_root()
@@ -57,14 +60,17 @@ func _ready() -> void:
 	var right := UI.vbox()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.add_child(right)
-	right.add_child(UI.photo("res://assets/theatre-map.png", Vector2(0, 300)))
+	right.add_child(UI.photo("res://assets/theatre-map.png", Vector2(0, 185)))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
-	right.add_child(UI.scroll(grid))
+	var grid_scroll := UI.scroll(grid)
+	grid_scroll.custom_minimum_size = Vector2(0, 150)
+	right.add_child(grid_scroll)
 	for region in Data.regions:
 		grid.add_child(_region_button(w, region))
+	right.add_child(_region_detail())
 	var start := UI.button("Start New Game", true)
 	start.pressed.connect(_new_game_popup)
 	right.add_child(start)
@@ -81,6 +87,28 @@ func _region_button(w: Dictionary, region: Dictionary) -> Control:
 		_selected_region = region["id"]
 		goto("world", params))
 	return b
+
+func _region_detail() -> Control:
+	var region := Data.by_id(_selected_region)
+	var panel := UI.panel()
+	var v := UI.vbox(4)
+	panel.add_child(v)
+	var bonus: Dictionary = region.get("bonus", {})
+	v.add_child(UI.telemetry("%s — %s: %s" % [str(region.get("name", "")).to_upper(),
+		str(bonus.get("name", "")), str(bonus.get("effect_text", ""))], 14, UI.BRASS))
+	var lines := UI.vbox(2)
+	for sb_id in region.get("special_buildings", []):
+		var sb := Data.by_id(sb_id)
+		var effect := str(sb.get("effect_text", ""))
+		effect = effect.get_slice("Effect: ", 1).get_slice(" Pre-placed:", 0)
+		var line := UI.label("%s (%s) — %s" % [sb.get("name", sb_id),
+			sb.get("location", ""), effect], 16, UI.MUTED)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lines.add_child(line)
+	var scroll := UI.scroll(lines)
+	scroll.custom_minimum_size = Vector2(0, 125)
+	v.add_child(scroll)
+	return panel
 
 func _add_faction_picker() -> void:
 	var w := world()

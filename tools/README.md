@@ -51,7 +51,8 @@ func _capture(path: String) -> void:
 - `extract_mockup_data.py` — extracts authored game data from
   `mockup/index.html` into `game/data/*.json` (single source of truth),
   merging `authored_overlay.json` (decisions not in the mockup: armour
-  tech gates/techs and the HQ income override, Tyler 2026-12-23) so
+  tech gates/techs, the HQ income override, and the 41 approved special
+  buildings beyond the mockup's four, Tyler 2026-12-23) so
   re-extraction never wipes them.
 - `audit_data.py` — static audits over `game/data/`: counts, tech graph,
   attachment tradeoffs/costs, max accuracy ≤90% per target type.

@@ -12,7 +12,12 @@
         "western_canada"
       ],
       "map_image": "maps/alaska.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "joint_base_elmendorf_richardson",
+        "eielson_afb",
+        "valdez_marine_terminal",
+        "fort_wainwright"
+      ]
     },
     {
       "id": "western_canada",
@@ -28,7 +33,12 @@
         "great_plains"
       ],
       "map_image": "maps/western-canada.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "cfb_esquimalt",
+        "cfb_cold_lake",
+        "port_of_vancouver",
+        "syncrude_mildred_lake"
+      ]
     },
     {
       "id": "eastern_canada",
@@ -43,7 +53,11 @@
         "northeast"
       ],
       "map_image": "maps/eastern-canada.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "cfb_halifax",
+        "cfb_trenton",
+        "cfb_bagotville"
+      ]
     },
     {
       "id": "pacific_northwest",
@@ -58,7 +72,12 @@
         "california_southwest"
       ],
       "map_image": "maps/pacific-northwest.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "boeing_everett_factory",
+        "naval_base_kitsap",
+        "grand_coulee_dam",
+        "joint_base_lewis_mcchord"
+      ]
     },
     {
       "id": "great_plains",
@@ -75,7 +94,12 @@
         "mexico_central_america"
       ],
       "map_image": "maps/great-plains.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "offutt_afb",
+        "minot_afb",
+        "tinker_afb",
+        "fort_riley"
+      ]
     },
     {
       "id": "midwest",
@@ -95,7 +119,9 @@
         "rock_island_arsenal",
         "wright_patterson_afb",
         "whiteman_afb",
-        "scott_afb"
+        "scott_afb",
+        "us_bullion_depository",
+        "oak_ridge_national_laboratory"
       ]
     },
     {
@@ -111,7 +137,12 @@
         "southeast"
       ],
       "map_image": "maps/northeast.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "west_point",
+        "portsmouth_naval_shipyard",
+        "picatinny_arsenal",
+        "naval_submarine_base_new_london"
+      ]
     },
     {
       "id": "california_southwest",
@@ -126,7 +157,14 @@
         "mexico_central_america"
       ],
       "map_image": "maps/california-southwest.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "naval_base_san_diego",
+        "hoover_dam",
+        "edwards_afb",
+        "los_alamos_national_laboratory",
+        "white_sands_missile_range",
+        "nellis_afb"
+      ]
     },
     {
       "id": "southeast",
@@ -141,7 +179,14 @@
         "mexico_central_america"
       ],
       "map_image": "maps/southeast.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "fort_bragg",
+        "naval_station_norfolk",
+        "kennedy_space_center",
+        "fort_benning",
+        "redstone_arsenal",
+        "eglin_afb"
+      ]
     },
     {
       "id": "mexico_central_america",
@@ -156,7 +201,12 @@
         "southeast"
       ],
       "map_image": "maps/mexico-central-america.webp",
-      "special_buildings": []
+      "special_buildings": [
+        "miraflores_locks",
+        "olmeca_refinery",
+        "santa_lucia_afb",
+        "soto_cano_air_base"
+      ]
     }
   ]
 }

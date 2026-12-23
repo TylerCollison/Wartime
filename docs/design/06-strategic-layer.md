@@ -68,10 +68,29 @@ those hexes hold no building.
 - They **cannot be built and cannot be destroyed**; they grant a bonus while
   controlled, grounded in the facility's real function (an aircraft plant
   discounts aircraft; a bullion depository boosts income, etc.).
-- Effects were quantified in the balance pass (draft numbers).
-- Research verified 45 facilities across the 10 North America regions plus
-  15 starters on other continents (`research/`). Borderline placements are
-  [open](13-open-questions.md#special-building-region-placements).
+- **Approved list (Tyler, 2026-12-23):** 45 North America facilities
+  authored in `game/data/special_buildings.json` (Alaska 4, Western Canada
+  4, Eastern Canada 3, Pacific Northwest 4, California/Southwest 6, Great
+  Plains 4, Midwest 6, Northeast 4, Southeast 6, Mexico/Central America
+  4). The U.S. Bullion Depository (Fort Knox, Kentucky) and Oak Ridge
+  National Laboratory (Tennessee) are placed in the **Midwest**. The 15
+  other-continent starters in `research/` are not authored yet.
+- **Draft effect numbers** (normalised against region bonus ≈ +30/turn,
+  supply +20/adjacent capped +40, Supply Depot +25/turn, HQ +100/turn):
+  income specials **+25 Materials/turn** (Scott AFB keeps its authored
+  +30); recruit discounts **−10%** (−20% for the single-unit Fort Bragg
+  and Picatinny loadout discounts), saving capped at 40 Materials/turn
+  (20 for Picatinny); upkeep discounts **−20%**, capped 20/turn; accuracy
+  bonuses **+4% as an aura under the highest-accuracy-aura-only rule**
+  (never stacks with Spotter/Forward Observer, so the designed 90%
+  maximum holds — audited in `tools/audit_data.py`); damage bonuses
+  **+1**; sight **+1**; Hex Move **+1** (Soto Cano: squads containing air
+  units); Los Alamos and Oak Ridge **+10 Gold at game results if held at
+  game end**. Fort Bragg's mechanism is the Special Forces Operator
+  recruit discount. All numbers draft.
+- Pictograms: the 4 original Midwest facilities keep theirs; the other 41
+  use draft category pictograms (airbase/port/dam/lab/…) pending
+  facility-specific art.
 
 ## Hex interaction
 

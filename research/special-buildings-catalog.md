@@ -2,6 +2,15 @@
 
 Research for Tyler's Godot turn-based strategy game (modern military, Civ-style grand strategy + XCOM-like tactical battles, hex map, single resource: funds).
 
+
+> **Status 2026-12-23:** Tyler approved the 45 North America facilities
+> for the game, with the U.S. Bullion Depository (Fort Knox, Kentucky)
+> and Oak Ridge National Laboratory (Tennessee) placed in the Midwest
+> (catalogue below lists them under Southeast). Authored data with draft
+> effect numbers: `game/data/special_buildings.json`; see
+> `docs/design/06-strategic-layer.md`. Other-continent starters remain
+> unauthored.
+
 ## How this catalog is meant to be used
 
 - **Special buildings are pre-placed, cannot be built, and grant a bonus while controlled.** Every entry below is a specific, real facility actually located in the region it is listed under — not a generic type such as "oil field" or "port."
