@@ -12,9 +12,9 @@ text is functional-only.
 | **Main Menu** | HQ briefing wall: status strip with Zulu clock, theatre map, ISR inset, briefing panel, ticker with real campaign state. Buttons only: **Worlds** (brass primary), **Factions**, **Settings** (disabled in mockup). |
 | **Worlds** | List of persistent worlds + Create New World. **Receive-world button lives here**, not on the individual World screen. |
 | **World** | One persistent world: ownership-tinted real-geography map, summary of all players in the world (no Gold), Add Faction (with confirmation), region selection from the map only, Continue/Start game, Last Game Results. |
-| **New Game pop-up** | A pop-up over the World screen, not a standalone screen. Players selected from the world's joined factions; map size, game length, fog On/Off, battle mode Fight / Auto-Resolve. Back button: "Back to World". |
+| **New Game pop-up** | A pop-up over the World screen, not a standalone screen. Players selected from the world's joined factions; map size (coarser/finer hex detail — no game-length setting), fog On/Off, battle mode Fight / Auto-Resolve. Back button: "Back to World". |
 | **Strategic** | The hex board: full-screen region map, hexes, action buttons, Materials counter, End Turn. Overlays: Construction, Destroy Building confirmation, Recruit Squad, Hex Details (Inspect), turn-economy, pass-device, Contact prompt, auto-resolve confirmation. |
-| **Deployment** | Attacker-only unit selection manifest before a tactical battle (interpretation unconfirmed — [08](08-tactical-battles-deployment.md#deployment)). Absent in Auto-Resolve games. |
+| **Deployment** | Attacker-only unit selection manifest before a tactical battle ([08](08-tactical-battles-deployment.md#deployment)). Absent in Auto-Resolve games. |
 | **Tactical Battle** | Square-grid (draft) squad battle: 2 AP, cover, overwatch, photographic unit counters on aerial terrain. |
 | **Factions** | List of factions (name + motto cards) + Create New Faction. **Receive Faction button lives here**, not in the Faction Editor. |
 | **Faction Editor** | Edit name/motto/flag (two free colours, no player #). Gateway to Squads and Technology. |

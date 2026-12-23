@@ -37,6 +37,11 @@ Alaska · Western Canada · Eastern Canada · Pacific Northwest ·
 California/Southwest · Great Plains · Midwest · Northeast · Southeast ·
 Mexico/Central America.
 
+**Map size (locked 2026-12-23):** Small / Medium / Large is a per-game
+setting that controls **coarser/finer hex detail over the same region** —
+not a smaller or larger slice of it. There is no separate game-length
+setting ([01](01-overview.md#game-configuration)).
+
 Research catalogued 45 verified special buildings across these 10 regions,
 plus 15 starter examples across other continents (South America, Europe,
 Africa, Asia, Oceania) — see `research/` and

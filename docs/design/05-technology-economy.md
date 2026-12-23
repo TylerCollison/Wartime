@@ -83,7 +83,8 @@ destruction cap was lowered; a **concession placement** was added. Under the
 rescaled draft, a winner takes about **+88 Gold** — matching the 80–95 basic
 tech band.
 
-**Open:** whether an eliminated player is paid at elimination or at game end;
+**Open:** whether a player whose HQ is captured (or who concedes) is paid
+at that point or at game end;
 final formula numbers. See
 [13](13-open-questions.md#gold-payment-timing-and-formula).
 
@@ -101,6 +102,7 @@ final formula numbers. See
   and buildings such as the Supply Depot (draft: 150 cost, +25/turn, maximum
   two per player).
 
-**Open:** unit **upkeep** — draft numbers assume upkeep around 5% of recruit
-cost, and some attachments carry upkeep, but upkeep as a mechanic was never
-explicitly confirmed. See [13](13-open-questions.md#unit-upkeep).
+**Locked (2026-12-23):** there is **unit upkeep of 5% of unit cost**.
+Working assumption, not designer-confirmed: upkeep is charged per turn in
+Materials. Cadence/currency detail beyond the 5% figure is
+[open](13-open-questions.md#unit-upkeep-detail).

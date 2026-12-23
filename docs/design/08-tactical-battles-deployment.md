@@ -47,16 +47,11 @@ approved and should be kept consistent with Fight mode.
 
 ## Deployment
 
-**Current mockup behaviour:**
+**Locked (confirmed by the designer 2026-12-23):**
 
 - **Deployment is a separate step before the tactical battle**, in which
   units are selected for the battle. It is presented as a unit manifest.
-- Deployment is shown **only to the attacker**. The defender goes straight
-  to the battle.
+- Deployment is shown **only to the attacker** — the attacker selects which
+  units to commit. The defender fights with the squad as it stands and goes
+  straight to the battle.
 - Flat-stat loadout effects fold into Deployment totals.
-
-> **Unconfirmed interpretation:** the designer's instruction on this point
-> was truncated mid-sentence ("only the attacker gets to choo—"). "Only the
-> attacker selects units; the defender goes straight to battle" is the
-> interpretation built into the mockup, but it has **not been confirmed**.
-> See [13](13-open-questions.md#deployment-interpretation).

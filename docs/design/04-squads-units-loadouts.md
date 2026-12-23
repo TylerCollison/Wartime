@@ -62,7 +62,9 @@ The current roster is **11 unit types**:
 - Damage is stated **against target type** (infantry / armour / air) on every
   weapon, and anti-air capability is explicit — only air-capable weapons can
   hit air units ([11](11-balance.md#anti-air-and-damage-vs-type)).
-- **Air units cannot capture or hold hexes.**
+- **Air units cannot capture or hold hexes** — a hex is captured when a
+  non-air unit moves into it (locked 2026-12-23,
+  [06](06-strategic-layer.md#squad-movement-on-the-hex-map)).
 
 The research catalogs in `research/` (110 candidate units) are background
 research, not the roster and not final data.

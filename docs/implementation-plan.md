@@ -92,7 +92,7 @@ Runtime/persistent state (separate from authored data):
   loadouts).
 - `World` — id, name, region ownership, joined faction ids, in-progress
   games, last game results.
-- `Game` — region, configuration (map size, game length, fog, battle mode),
+- `Game` — region, configuration (map size, fog, battle mode),
   players, turn state, per-player Materials, hex ownership/buildings,
   deployed squads with unit HP, per-player fog state, Gold-tracking stats
   (peak/final territory, destruction, special-building captures, placement).
@@ -163,14 +163,14 @@ Proposed approach (implementation choice, not design-locked):
   save/load of factions and worlds. Navigation rules enforced.
 - **M1 — Strategic loop:** hex board rendering (region map + tinted hexes),
   ownership, construction, recruitment with all gates, Materials economy,
-  squad movement, End Turn/pass-device, fog of war, elimination victory,
+  squad movement, End Turn/pass-device, fog of war, HQ-capture victory,
   region ownership flip, Game Results + Gold award.
 - **M2 — Combat stats & balance:** effective-stats model, loadout editing
   with costs/tradeoffs, tech tree purchasing, auto-resolve simulation +
   projection pop-up, balance harness (below).
 - **M3 — Tactical battle + Deployment:** square-grid battle (2 AP, cover,
-  overwatch, indirect-fire rules), Deployment step (pending confirmation of
-  the attacker-only interpretation), HP carry-over to the hex map.
+  overwatch, indirect-fire rules), Deployment step (attacker-only unit
+  selection), HP carry-over to the hex map.
 - **M4 — Persistence & transfer:** multiple worlds/factions polish, LAN
   discovery + transfer for factions and worlds, Android device testing.
 - **M5 — Polish & export:** Situation Room motion/imagery pass, performance
@@ -223,13 +223,12 @@ Design-open items that block or shape implementation are collected in
 [design/13-open-questions.md](design/13-open-questions.md). The ones with
 the largest implementation impact:
 
-- **Map-size meaning** (hex resolution vs region slice) — shapes region data
-  authoring; decide before authoring all 10 regions.
-- **Deployment interpretation** (attacker-only selection unconfirmed) —
-  shapes M3.
-- **Hex capture, starting deployment, HQ placement, turn limit** — shapes
-  M1 game setup.
-- **Upkeep on/off** and **Gold formula/timing** — shapes economy code and
+- **3–4 player HQ-capture form** (all other HQs / last-HQ-standing, and
+  the captured player's fate) and **turn limit / concession** — shapes M1
+  game setup and end-of-game flow.
+- **Upkeep cadence/currency detail** (5% of unit cost is locked;
+  per-turn Materials is the working assumption) and **Gold
+  formula/timing** — shapes economy code and
   data; keep both data-driven so numbers/mechanic can change without a
   rewrite.
 - **LAN conflict rules** and Android local-network behaviour — M4 risk;

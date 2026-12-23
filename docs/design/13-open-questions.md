@@ -1,68 +1,59 @@
 # Open questions
 
-Everything explicitly undecided as of 2026-12-22. **Do not fill these with
+Everything explicitly undecided as of 2026-12-23. **Do not fill these with
 defaults** — each needs a designer decision. Draft values that exist in the
 mockup are noted where relevant; a draft value is not a decision.
 
-## Map size meaning
+Resolved 2026-12-23 (recorded in the design docs, no longer open): no
+game-length setting, map size only, and map size means coarser/finer hex
+detail over the same region ([01](01-overview.md#game-configuration),
+[02](02-worlds-regions-persistence.md#regions-draft)); unit upkeep exists at
+5% of unit cost ([05](05-technology-economy.md#materials--the-in-game-currency));
+no explicit new-faction catch-up mechanism
+([03](03-factions.md#gold-and-record)); a hex is captured when a non-air
+unit moves into it
+([06](06-strategic-layer.md#squad-movement-on-the-hex-map)); each player
+starts with only their pre-placed HQ, HQs pre-placed at the far edges of
+the hex map maximising distance from one another
+([06](06-strategic-layer.md#starting-state)); victory by capturing the
+other player's HQ ([01](01-overview.md#victory)); the Deployment
+interpretation (attacker-only unit selection, defender fights with the
+squad as it stands) is correct
+([08](08-tactical-battles-deployment.md#deployment)); Vehicle Factory is
+the correct name, with no separate vehicle depot
+([06](06-strategic-layer.md#buildings)); inspection of enemy hexes is
+allowed ([06](06-strategic-layer.md#hex-interaction)); drag panning stays
+([06](06-strategic-layer.md#the-board)).
 
-What do **Small / Medium / Large** mean for a real region: the same region at
-coarser/finer hex detail, or a smaller slice of it? (Open since 2026-12-02;
-the New Game pop-up offers the choice with no "coarse"/"fine" wording.)
+## Unit upkeep detail
 
-## Unit upkeep
-
-Is there **unit upkeep** at all? Draft numbers assume upkeep around 5% of
-recruit cost and some attachments carry upkeep, but the mechanic itself was
-never explicitly confirmed.
+Unit upkeep is locked at **5% of unit cost** (2026-12-23). Still open:
+the **cadence and currency** — per-turn Materials is the working
+assumption, not designer-confirmed — and what happens if a player cannot
+pay.
 
 ## Gold payment timing and formula
 
-- Is an **eliminated player paid at elimination or at game end**? Raised,
-  not decided.
+- Is a player whose HQ is captured (or who concedes) **paid at that point
+  or at game end**? Raised, not decided.
 - The **performance-Gold formula numbers** (placement / territory /
   destruction / special-building values, caps, scaling) are a draft proposal
   implemented in the mockup, never explicitly approved. See
   [05](05-technology-economy.md#gold--the-meta-currency).
 
-## New-faction catch-up
-
-New factions start at **0 Gold** with only the starting tech floor. What
-**catch-up mechanism**, if any, lets a new faction compete with established
-ones in a persistent world? (The Barracks deadlock is fixed; the broader
-progression gap is not addressed.)
-
 ## Game structure
 
-- **Hex capture / ownership-change detail**: exactly how and when a hex
-  changes owner.
-- **Starting deployment**: what each player starts a regional game with, and
-  where.
-- **HQ placement** and **first-player advantage**: how starting HQ spots are
-  chosen and whether turn order needs compensation.
-- **Turn limit**: elimination is the only victory condition, but whether a
-  hard turn limit exists as a safety valve (and what happens then) is open.
+- **3–4 player HQ capture:** victory is capturing the other player's HQ,
+  but in a 3–4 player game does victory require capturing **all** other
+  HQs / last-HQ-standing? And what happens to a player whose HQ is
+  captured — immediate elimination, and are their units/buildings removed?
+- **First-player advantage:** whether turn order needs compensation.
+- **Turn limit:** HQ capture is the victory condition, but whether a hard
+  turn limit exists as a safety valve (and what happens then) is open.
   Concession mechanics likewise.
-
-## Deployment interpretation
-
-The instruction defining Deployment was **truncated mid-sentence** ("only
-the attacker gets to choo—"). The mockup interprets it as: Deployment is
-attacker-only unit selection, separated from the Tactical Battle, and the
-defender goes straight to battle. **This interpretation is unconfirmed.**
-See [08](08-tactical-battles-deployment.md#deployment).
-
-## "Vehicle depot" naming
-
-Early design text says a tank squad "requires the player to have a **vehicle
-depot** first", while the approved building list says **Vehicle Factory**.
-Confirm the building's name (and that they are the same building).
 
 ## Hex-map interaction details
 
-- **Inspect on enemy hexes:** view-only Inspect currently appears on
-  enemy-controlled hexes; should enemy hexes show nothing at all?
-- **Drag-panning:** keep or disable map drag-to-pan?
 - Fog sight numbers and concealment rules are a draft awaiting refinement
   ([07](07-fog-of-war.md)).
 

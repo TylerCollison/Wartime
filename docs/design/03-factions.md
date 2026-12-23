@@ -34,9 +34,11 @@
 - Gold is a faction stat, never a world stat — it does not appear in world
   summaries ([02](02-worlds-regions-persistence.md)).
 
-How a brand-new 0-Gold faction catches up with established factions is
-[open](13-open-questions.md#new-faction-catch-up); the starting-technology
-floor that prevents a hard deadlock is in
+**No catch-up mechanism (locked 2026-12-23):** there is no explicit
+mechanism to bring a brand-new 0-Gold faction level with established
+factions. New factions get stronger through superior tactics and by
+fighting factions of similar strength. The starting-technology floor that
+prevents a hard deadlock is in
 [05](05-technology-economy.md#starting-state).
 
 ## Editing flow

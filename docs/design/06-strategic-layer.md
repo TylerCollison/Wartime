@@ -5,8 +5,7 @@
 **Locked / current mockup:**
 
 - The map **fills the entire screen**, with UI laid over it at top and
-  bottom. The map is draggable to pan (whether drag-panning stays is
-  [open](13-open-questions.md#hex-map-interaction-details)).
+  bottom. The map is **draggable to pan** (locked 2026-12-23).
 - One continuous **satellite-graded tactical map per region** (graded in
   satellite style, not true satellite photography), with borders and city
   labels retained, behind **contiguous, gapless, semi-transparent hexes
@@ -28,15 +27,22 @@ hexes**, in the faction's primary colour — gapless hexes share edges, so a
 coloured hex border cannot work. (Supersedes an earlier border-colour
 approach.)
 
+## Starting state
+
+**Locked (2026-12-23):** at the start of a game, **each player has only
+their pre-placed HQ** — no starting squads or other buildings. HQs are
+explicitly pre-placed at the **far edges of the hex map, maximising
+distance from one another**.
+
 ## Buildings
 
 Approved building list:
 
 | Building | Notes |
 | --- | --- |
-| HQ | **Pre-placed** at game start; **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. |
+| HQ | **Pre-placed** at game start at the **far edges of the hex map, maximising distance from the other HQs** (locked 2026-12-23); **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. Capturing another player's HQ wins the game ([01](01-overview.md#victory)). |
 | Barracks | In starting technology ([05](05-technology-economy.md#starting-state)). Recruits squads. |
-| Vehicle Factory | Tech-gated. Required to field vehicle units. (Naming: see open question on "vehicle depot".) |
+| Vehicle Factory | Tech-gated. Required to field vehicle units. **Vehicle Factory is the correct name** (locked 2026-12-23) — there is no separate vehicle depot building; vehicle squads gate on the Vehicle Factory. |
 | Airfield | Tech-gated. Required to field air units. |
 | Supply Depot | Draft: 150 Materials, +25/turn, max two per player. |
 | Radar | Tech-gated. Extends sight / detects concealed squads ([07](07-fog-of-war.md)). |
@@ -73,10 +79,10 @@ tree, [05](05-technology-economy.md)).
   - **Inspect** — opens the Hex Details overlay: hex type, ownership,
     building with effects, squad with unit information and stats.
   Each button opens its overlay.
-- **Hex action buttons never appear for enemy-controlled hexes.** Whether
-  view-only Inspect should appear on enemy hexes is
-  [open](13-open-questions.md#hex-map-interaction-details) (it currently
-  does).
+- **Hex action buttons never appear for enemy-controlled hexes**, except
+  view-only **Inspect, which is allowed on enemy hexes** (locked
+  2026-12-23), subject to fog visibility
+  ([07](07-fog-of-war.md#interaction-with-play)).
 - Clicking the **Materials counter** at the top opens a turn-economy
   overlay.
 - **End Turn** is always at the bottom of the hex map. With fog on, ending
@@ -122,5 +128,7 @@ tree, [05](05-technology-economy.md)).
 - Movement into fog can reveal a hidden enemy squad and stop with a Contact
   prompt ([07](07-fog-of-war.md)).
 
-Hex capture/ownership-change detail, starting deployment, and HQ placement
-are [open](13-open-questions.md#game-structure).
+**Hex capture (locked 2026-12-23): a hex is captured when a non-air unit
+moves into it.** Air units cannot capture or hold hexes (above).
+First-player advantage / turn-order compensation remains
+[open](13-open-questions.md#game-structure).

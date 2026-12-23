@@ -43,7 +43,8 @@ Modifiers exist in skills (draft: Scout gives its squad +1 hex-map sight).
 - **Movement reveals** hexes as a squad moves, and **stops with a Contact
   prompt** when it runs into a hidden enemy squad.
 - Inspect and hex actions **respect visibility** — you cannot inspect what
-  you cannot see beyond the explored/last-seen state.
+  you cannot see beyond the explored/last-seen state. Within that,
+  **inspection of enemy hexes is allowed** (locked 2026-12-23).
 - A sight-range reference is available in-game (via the region chip in the
   mockup). There is **no fog legend on the hex map** and no explanatory text
   on the pass-device screen

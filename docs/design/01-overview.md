@@ -31,22 +31,24 @@
 2. **Pick a world and a region** — worlds persist; regional ownership carries
    between games ([02](02-worlds-regions-persistence.md)).
 3. **Play a regional game** — expand across the hex map, build, recruit
-   squads with Materials, fight for territory until everyone else is
-   eliminated ([06](06-strategic-layer.md)).
+   squads with Materials, and fight for territory and the other players'
+   HQs ([06](06-strategic-layer.md)).
 4. **Earn Gold from the result** — performance-based, paid after the game;
    spend it on technology and go again
    ([05](05-technology-economy.md#gold--the-meta-currency)).
 
 ## Victory
 
-**Locked:** **elimination is the only victory condition.** There is no
-turn-limit/score victory and no research victory (an earlier Research Lab
-building was dropped). A game ends when one player remains.
+**Locked (2026-12-23):** **victory is achieved when one player captures the
+other player's HQ.** There is no turn-limit/score victory and no research
+victory (an earlier Research Lab building was dropped).
 
-Whether there is also a hard turn limit as a safety valve, and how concession
-interacts with elimination, is [open](13-open-questions.md#game-structure) —
-the draft Gold formula already assumes a concession placement exists
-([05](05-technology-economy.md#gold--the-meta-currency)).
+How this extends to 3–4 player games — whether victory requires capturing
+all other HQs / last-HQ-standing, and what happens to a player whose HQ is
+captured — is [open](13-open-questions.md#game-structure). Whether there is
+also a hard turn limit as a safety valve, and how concession works, is open
+there too — the draft Gold formula already assumes a concession placement
+exists ([05](05-technology-economy.md#gold--the-meta-currency)).
 
 ## Game configuration
 
@@ -56,9 +58,9 @@ Chosen when a game is created in a region (New Game pop-up,
 | Setting | State |
 | --- | --- |
 | Players | Locked: 2–4, selected specifically from the factions that have joined the world — not chosen by count. If a region is held by a player, a new game in that region **must include that region's owner**. |
-| Map size | Locked as a setting (Small / Medium / Large); what it means for a real region is [open](13-open-questions.md#map-size-meaning). |
-| Game length | Locked as a configurable setting; exact meaning/values draft. |
+| Map size | Locked (2026-12-23): Small / Medium / Large controls **coarser/finer hex detail over the same region** — the region does not change, only the hex granularity. |
 | Fog of war | Locked: On/Off per game ([07](07-fog-of-war.md)). |
 | Battle mode | Locked: **Fight** (tactical battles) or **Auto-Resolve**, chosen per game before it starts. |
 
-Configuration is fixed once the game starts.
+There is **no game-length setting** (locked 2026-12-23) — map size is the
+only scale setting. Configuration is fixed once the game starts.
