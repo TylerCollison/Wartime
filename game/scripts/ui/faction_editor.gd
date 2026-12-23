@@ -153,12 +153,21 @@ func _refresh_preview() -> void:
 	left.size_flags_stretch_ratio = 1.2
 	_preview.add_child(left)
 	var centre := ColorRect.new()
+	centre.name = "FlagCentre"
 	centre.color = Color(0.914, 0.902, 0.867)
 	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	centre.size_flags_stretch_ratio = 0.5
 	_preview.add_child(centre)
+	# Star centred in the bone stripe. PRESET_CENTER anchors with
+	# zero offsets put the label's top-left at the stripe centre
+	# (Tyler M0.2: star not centred) — use full-rect + centred
+	# alignment, like the mockup flex centring.
 	var star := UI.label("★", 30, UI.SIGNAL_INK, UI.display_bold_font())
-	star.set_anchors_preset(Control.PRESET_CENTER)
+	star.name = "FlagStar"
+	star.set_anchors_preset(Control.PRESET_FULL_RECT)
+	star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	centre.add_child(star)
 	var right := ColorRect.new()
 	right.color = _color2.color

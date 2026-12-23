@@ -28,6 +28,13 @@ func _init(text_value: String = "", is_primary: bool = false) -> void:
 		sb.content_margin_left = 17
 		sb.content_margin_right = 17
 		add_theme_stylebox_override(state, sb)
+	# Children (labels, photos, chips inside card buttons) must never
+	# eat the press: with mouse_filter STOP a tap landing on a child
+	# could fail to reach the button, depending on finger position
+	# (M0.3 press-reliability fix). The button owns its whole rect.
+	child_entered_tree.connect(func(n: Node):
+		if n is Control and not n is BaseButton:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE)
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	button_down.connect(queue_redraw)

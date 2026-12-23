@@ -48,6 +48,10 @@ static func run(main: Control) -> bool:
 	Store.load_state(true)
 	ok = _check("seed-demo provides factions/worlds",
 		Store.factions.size() == 3 and Store.worlds.size() == 3) and ok
+	main.get_window().size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(Vector2i(1280, 720))
+	for i in 4:
+		await main.get_tree().process_frame
 	var fid: String = Store.factions[0]["id"]
 	var wid: String = Store.worlds[0]["id"]
 	var squad_id: String = Store.factions[0]["squads"][0]["id"]
@@ -296,6 +300,172 @@ static func run(main: Control) -> bool:
 			ok = _check("bought tech persists after reload",
 				"rds" in Store.faction_by_id(fid)["owned_techs"]) and ok
 
+
+	# --- M0.3: press-reliability matrix (native press, cancel-on-drag).
+	# Clean tap on a card inside a scroll area navigates.
+	main._show("factions", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	var card := _biggest_button(main)
+	ok = _check("faction card found", card != null) and ok
+	if card != null:
+		await _touch_tap(main, card.get_global_rect().get_center())
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("clean tap on faction card opens editor",
+			main.current == "faction_editor") and ok
+	# Flag star centred in the bone stripe (Tyler M0.2).
+	var star := main.find_child("FlagStar", true, false) as Control
+	var centre_stripe := main.find_child("FlagCentre", true, false) as Control
+	ok = _check("flag star + centre stripe present",
+		star != null and centre_stripe != null) and ok
+	if star != null and centre_stripe != null:
+		var delta: Vector2 = star.get_global_rect().get_center() \
+			- centre_stripe.get_global_rect().get_center()
+		ok = _check("flag star centred in stripe", delta.length() < 2.0) and ok
+	# Tap with small finger jitter (under deadzone) still activates.
+	main._show("worlds", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	card = _biggest_button(main)
+	if card != null:
+		var at: Vector2 = card.get_global_rect().get_center()
+		await _touch_tap_jitter(main, at, Vector2(7, 5))
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("jitter tap on world card opens world",
+			main.current == "world") and ok
+	# Region map: real tap selects; drag on map scrolls, no select.
+	main._show("world", {"world_id": wid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var rmap := _find_region_map(main)
+	if rmap != null:
+		# Map sits below the fold at phone height: scroll to it first,
+		# as a player would, then tap.
+		var pre_scroll := _find_scrollable(main)
+		if pre_scroll != null:
+			pre_scroll.scroll_vertical = 640
+			for i in 4:
+				await main.get_tree().process_frame
+		var fit: Dictionary = rmap._fit()
+		var alaska_global: Vector2 = rmap.global_position + fit["offset"] \
+			+ Vector2(82, 136) * fit["scale"]
+		await _touch_tap(main, alaska_global)
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("region map tap selects alaska",
+			rmap.selected_id == "alaska") and ok
+		var wscroll := _find_scrollable(main)
+		if wscroll != null:
+			wscroll.scroll_vertical = 0
+			await main.get_tree().process_frame
+			await _touch_drag(main, alaska_global, alaska_global + Vector2(0, -280))
+			for i in 3:
+				await main.get_tree().process_frame
+			ok = _check("drag on region map scrolls, keeps selection",
+				wscroll.scroll_vertical > 40 and rmap.selected_id == "alaska") and ok
+	# Overlay/panel buttons: Add Faction panel opens and closes by tap.
+	main._show("world", {"world_id": wid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var add_btn := _button_with_text(main, "ADD FACTION")
+	ok = _check("add faction button found", add_btn != null) and ok
+	if add_btn != null:
+		await _touch_tap(main, add_btn.get_global_rect().get_center())
+		for i in 4:
+			await main.get_tree().process_frame
+		var close_btn := _button_with_text(main, "CLOSE")
+		ok = _check("add faction panel opened by tap", close_btn != null) and ok
+		if close_btn != null:
+			await _touch_tap(main, close_btn.get_global_rect().get_center())
+			for i in 4:
+				await main.get_tree().process_frame
+			ok = _check("panel close button tap closes panel",
+				_button_with_text(main, "CLOSE") == null
+				and main.current == "world") and ok
+	# Drag starting on a card scrolls without navigating (overflow).
+	var extra2 := []
+	for i in 9:
+		extra2.append(Store.create_faction("Press Overflow %d" % i, "x")["id"])
+	main._show("factions", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	card = _biggest_button(main)
+	var fscroll := _find_scrollable(main)
+	if card != null and fscroll != null:
+		fscroll.scroll_vertical = 0
+		await main.get_tree().process_frame
+		var cp: Vector2 = card.get_global_rect().get_center()
+		await _touch_drag(main, cp, cp + Vector2(0, -300))
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("drag on faction card scrolls, does not open editor",
+			fscroll.scroll_vertical > 50 and main.current == "factions") and ok
+		# Tap immediately after the fling (inertia): press stops the
+		# scroll, tap lands on stationary content and activates.
+		await main.get_tree().process_frame
+		card = _biggest_button(main)
+		if card != null:
+			# Lower part of the card: still fully on-screen while the
+			# fling settles; press zeroes inertia before dispatch.
+			var tap_at: Vector2 = card.get_global_rect().get_center() + Vector2(0, 90)
+			await _touch_tap(main, tap_at)
+			for i in 3:
+				await main.get_tree().process_frame
+			ok = _check("tap right after scroll fling activates card",
+				main.current == "faction_editor") and ok
+	for extra_id in extra2:
+		Store.delete_faction(extra_id)
+	# Fast repeated taps: two emblem picks in quick succession.
+	main._show("squads", {"faction_id": fid}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	picker = _picker_buttons(main)
+	if picker.size() >= 24:
+		var seen := []
+		for idx in [2, 3]:
+			picker = _picker_buttons(main)  # screen rebuilds on pick
+			await _touch_tap(main, picker[idx].get_global_rect().get_center())
+			await main.get_tree().process_frame
+			seen.append(str(Store.factions[0]["squads"][0].get("emblem", "")))
+		ok = _check("fast repeated emblem taps both register",
+			seen[0] != "" and seen[1] != "" and seen[0] != seen[1]) and ok
+	# Mouse click (desktop path) on a card navigates.
+	main._show("factions", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	card = _biggest_button(main)
+	if card != null:
+		await _mouse_tap(main, card.get_global_rect().get_center())
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("mouse click on faction card opens editor",
+			main.current == "faction_editor") and ok
+	# Tech node drag pans without opening detail (cancel-on-drag).
+	main._show("technology", {"faction_id": fid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var tech_screen: Control = main._container.get_child(main._container.get_child_count() - 1)
+	var node_btn: Button = tech_screen._node_buttons["doctrine"]
+	var np: Vector2 = node_btn.get_global_rect().get_center()
+	await _touch_drag(main, np, np + Vector2(-220, -200))
+	for i in 3:
+		await main.get_tree().process_frame
+	ok = _check("drag on tech node pans, does not open detail",
+		not tech_screen._detail_sheet.visible) and ok
+	# Catalog card tap -> unit details.
+	main._show("unit_catalog", {"faction_id": fid, "squad_id": squad_id}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	card = _biggest_button(main)
+	if card != null:
+		await _touch_tap(main, card.get_global_rect().get_center())
+		for i in 3:
+			await main.get_tree().process_frame
+		ok = _check("tap on catalog card opens unit details",
+			main.current == "unit_details") and ok
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))
@@ -385,11 +555,13 @@ static func _picker_buttons(main: Control) -> Array:
 	return out
 
 static func _press_back(main: Control, name: String, expected: String) -> bool:
+	# Real touch tap through the input path (M0.3: no pressed.emit,
+	# so back navigation is proven the way a finger does it).
 	await main.get_tree().process_frame
 	var button := main.find_child("BackButton", true, false) as Button
 	if button == null:
 		return _check(name + " (BackButton exists)", false)
-	button.pressed.emit()
+	await _touch_tap(main, button.get_global_rect().get_center())
 	await main.get_tree().process_frame
 	await main.get_tree().process_frame
 	return _check(name, main.current == expected)
@@ -403,3 +575,62 @@ static func _find_region_map(main: Control) -> Control:
 static func _check(name: String, cond: bool) -> bool:
 	print(("PASS " if cond else "FAIL ") + name)
 	return cond
+
+static func _biggest_button(main: Control) -> Button:
+	var best: Button = null
+	var best_area := 0.0
+	for node in main.find_children("*", "Button", true, false):
+		var b := node as Button
+		if not b.is_visible_in_tree() or b.disabled:
+			continue
+		var r := b.get_global_rect()
+		if r.position.y < 0.0 or r.end.y > 720.0:
+			continue
+		var area := r.size.x * r.size.y
+		if area > best_area:
+			best_area = area
+			best = b
+	return best
+
+static func _button_with_text(main: Control, needle: String) -> Button:
+	for node in main.find_children("*", "Button", true, false):
+		var b := node as Button
+		if b.is_visible_in_tree() and needle in b.text.to_upper():
+			return b
+	return null
+
+static func _touch_tap_jitter(main: Control, at: Vector2, jitter: Vector2) -> void:
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.pressed = true
+	press.position = at
+	Input.parse_input_event(press)
+	await main.get_tree().process_frame
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = at + jitter
+	drag.relative = jitter
+	Input.parse_input_event(drag)
+	await main.get_tree().process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.pressed = false
+	release.position = at + jitter
+	Input.parse_input_event(release)
+	await main.get_tree().process_frame
+
+static func _mouse_tap(main: Control, at: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	Input.parse_input_event(press)
+	await main.get_tree().process_frame
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = at
+	Input.parse_input_event(release)
+	await main.get_tree().process_frame
+
+

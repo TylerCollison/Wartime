@@ -59,28 +59,30 @@ func region_at(pos: Vector2) -> String:
 			best = str(region["id"])
 	return best
 
-var _press_pos := Vector2.ZERO
+var _press_global := Vector2.ZERO
 var _pressing := false
 
 func _gui_input(event: InputEvent) -> void:
-	# Pick on release (tap), not press: a drag that starts on the map
-	# scrolls the page (drag_scroll cancels the press) instead of
-	# selecting whatever region the finger landed on.
+	# Pick on release (tap), not press. Distance is measured in
+	# GLOBAL coordinates: if the page drag-scrolls, this map moves
+	# with the finger, so local press/release positions stay nearly
+	# identical even after a long drag — global distance is what
+	# separates a tap from a scroll (M0.3 native-press input).
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_press_pos = event.position
+			_press_global = event.position + global_position
 			_pressing = true
 		elif _pressing:
 			_pressing = false
-			if event.position.distance_to(_press_pos) < 14.0:
+			if (event.position + global_position).distance_to(_press_global) < 14.0:
 				_pick(event.position)
 	elif event is InputEventScreenTouch:
 		if event.pressed:
-			_press_pos = event.position
+			_press_global = event.position + global_position
 			_pressing = true
 		elif _pressing:
 			_pressing = false
-			if event.position.distance_to(_press_pos) < 14.0:
+			if (event.position + global_position).distance_to(_press_global) < 14.0:
 				_pick(event.position)
 	elif event is InputEventMouseMotion:
 		var id := region_at(event.position)

@@ -190,6 +190,38 @@ static func scroll(child: Control) -> ScrollContainer:
 	s.add_child(child)
 	return s
 
+## Topmost visible STOP/PASS control at a global position, searching
+## the whole tree in draw order (later siblings on top). Used by
+## drag_scroll / tech_tree to tell whether a press belongs to them
+## or to an overlay above them.
+static func topmost_control_at(root: Node, pos: Vector2) -> Control:
+	var best: Control = null
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		var kids := node.get_children()
+		for i in range(kids.size() - 1, -1, -1):
+			stack.push_back(kids[i])
+		if node is Control:
+			var c := node as Control
+			if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE \
+					and c.get_global_rect().has_point(pos):
+				best = c
+	return best
+
+## The BaseButton a press at pos would activate inside ancestor:
+## the topmost control there, or its nearest BaseButton ancestor
+## (labels/photos inside card buttons). Null if none.
+static func base_button_at(ancestor: Control, pos: Vector2) -> BaseButton:
+	var node: Node = topmost_control_at(ancestor.get_tree().root, pos)
+	while node != null and node != ancestor.get_parent():
+		if node is BaseButton and (node == ancestor or ancestor.is_ancestor_of(node)):
+			return node as BaseButton
+		if node == ancestor:
+			break
+		node = node.get_parent()
+	return null
+
 static func photo(path: String, min_size: Vector2) -> TextureRect:
 	var t := TextureRect.new()
 	t.custom_minimum_size = min_size
@@ -213,16 +245,27 @@ static func emblem(path: String, min_size: Vector2 = Vector2.ZERO) -> TextureRec
 		t.texture = load(path)
 	return t
 
+## Mockup flag composition: colour 1 stripe (flex 1.2), bone centre
+## stripe (flex .5), colour 2 stripe (flex 1.2), hairline border.
+## The star lives only on the Faction Editor preview (mockup
+## #flagPreview), centred in the bone stripe.
 static func flag(colors: Array, size: Vector2 = Vector2(44, 28)) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 0)
 	h.custom_minimum_size = size
 	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for c in colors:
+	var stripes: Array = []
+	if colors.size() >= 2:
+		stripes = [[colors[0], 1.2], ["#E9E6DD", 0.5], [colors[1], 1.2]]
+	else:
+		for c in colors:
+			stripes.append([c, 1.0])
+	for spec in stripes:
 		var r := ColorRect.new()
-		r.color = Color.html(str(c)) if str(c).begins_with("#") else MUTED
+		r.color = Color.html(str(spec[0])) if str(spec[0]).begins_with("#") else MUTED
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.custom_minimum_size = Vector2(size.x / max(colors.size(), 1), size.y)
+		r.size_flags_stretch_ratio = float(spec[1])
+		r.custom_minimum_size = Vector2(0, size.y)
 		h.add_child(r)
 	return h
 

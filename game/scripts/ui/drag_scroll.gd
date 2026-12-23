@@ -1,25 +1,34 @@
 extends ScrollContainer
-## ScrollContainer with working touch/mouse drag scrolling.
+## ScrollContainer with working touch/mouse drag scrolling AND
+## reliable button presses.
 ##
-## Root cause of the M0.1 "can't scroll anywhere" report: Godot's
-## ScrollContainer only drag-scrolls when the press lands on the
-## container itself. Every screen here is wall-to-wall buttons, panels
-## and labels (mouse_filter STOP), so the child under the finger
-## consumed the press/drag and the container never saw it; only the
-## scrollbar and (on desktop) the wheel worked.
+## History: Godot's ScrollContainer only drag-scrolls when the press
+## lands on the container itself; wall-to-wall buttons/panels consumed
+## the gesture, so M0.1 could not scroll on touch. M0.2 consumed the
+## press in _input and replayed taps as synthetic press+release —
+## scrolling worked, but on a real device button presses became
+## inconsistent (Tyler, M0.2): a tap whose natural finger jitter
+## crossed the small deadzone was classified as a drag and eaten, and
+## the synthetic replay could land off the intended control after
+## layout/scroll shifts.
 ##
-## Fix: watch input at _input level (before GUI dispatch). A press
-## inside this container starts tracking; once movement passes the
-## deadzone we take over and move the scroll offset with the
-## finger/mouse. The press itself is consumed before GUI dispatch
-## (a synthetic release outside does not cancel a touch-pressed
-## button), and a tap that never passes the deadzone is replayed
-## as a synthetic press+release, so buttons inside scroll areas
-## still activate normally and drags never fire them. Wheel events over the
-## container scroll it directly. Presses that land on an overlay
-## above the container (dialogs) or on a LineEdit are ignored.
+## M0.3 mechanism — a tap is a real tap, delivered exactly once:
+## the press and release are NEVER consumed or synthesized. They go
+## through normal GUI dispatch to the control under the finger. This
+## container only watches the gesture in _input. If movement crosses
+## the deadzone, the gesture becomes a scroll: content follows the
+## finger and the BaseButton under the original press (if any) is
+## disabled until after the release has been dispatched, which
+## cancels its activation (verified by probe: a synthetic release
+## outside does NOT cancel a touch/mouse-pressed button in Godot 4.8,
+## disabling mid-press does). On release the button is re-enabled
+## deferred, so the next tap works immediately. A new press also
+## zeroes scroll inertia, so a tap right after a fling lands on
+## stationary content. Wheel events over the container scroll it.
+## Presses on overlays above the container, LineEdits/TextEdits,
+## scrollbars and other Range controls are left entirely alone.
 
-const DEADZONE := 12.0
+const DEADZONE := 16.0
 const WHEEL_STEP := 72.0
 
 var _tracking := false
@@ -29,6 +38,7 @@ var _last_pos := Vector2.ZERO
 var _touch_index := -1  # -1 = mouse, >=0 = touch index
 var _velocity := Vector2.ZERO
 var _last_msec := 0
+var _cancelled: BaseButton = null
 
 func _ready() -> void:
 	# Visible, grabbable scrollbar as a fallback affordance.
@@ -47,28 +57,10 @@ func _apply_scroll(amount: Vector2) -> void:
 	if horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
 		scroll_horizontal = int(scroll_horizontal + amount.x)
 
-func _topmost_at(pos: Vector2) -> Control:
-	# Topmost visible STOP/PASS control at pos, searching the whole
-	# tree in draw order (later siblings on top). Used to tell whether
-	# a press belongs to this container or to an overlay above it.
-	var best: Control = null
-	var stack: Array = [get_tree().root]
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		var kids := node.get_children()
-		for i in range(kids.size() - 1, -1, -1):
-			stack.push_back(kids[i])
-		if node is Control:
-			var c := node as Control
-			if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE \
-					and c.get_global_rect().has_point(pos):
-				best = c
-	return best
-
 func _press_belongs_here(pos: Vector2) -> bool:
 	if not is_visible_in_tree() or not get_global_rect().has_point(pos):
 		return false
-	var top := _topmost_at(pos)
+	var top := UI.topmost_control_at(get_tree().root, pos)
 	if top == null:
 		return true
 	if top is LineEdit or top is TextEdit or top is ScrollBar or top is Range:
@@ -81,7 +73,7 @@ func _begin(pos: Vector2, touch_index: int) -> void:
 	_press_pos = pos
 	_last_pos = pos
 	_touch_index = touch_index
-	_velocity = Vector2.ZERO
+	_velocity = Vector2.ZERO  # tap after a fling: content holds still
 	_last_msec = Time.get_ticks_msec()
 
 func _move(pos: Vector2) -> void:
@@ -91,8 +83,9 @@ func _move(pos: Vector2) -> void:
 	_last_pos = pos
 	if not _dragging:
 		if pos.distance_to(_press_pos) < DEADZONE:
-			return
+			return  # still a tap; GUI dispatch owns it
 		_dragging = true
+		_cancel_pressed_button()
 		# Apply the full travel from the press point so content
 		# follows the finger from where it started.
 		_apply_scroll(-(pos - _press_pos))
@@ -101,47 +94,34 @@ func _move(pos: Vector2) -> void:
 	var now := Time.get_ticks_msec()
 	var dt := maxf(float(now - _last_msec) / 1000.0, 0.001)
 	_last_msec = now
-	_velocity = _velocity.lerp(delta / dt, 0.5)
+	_velocity = _velocity.lerp(delta / dt, 0.5).limit_length(2400.0)
 	get_viewport().set_input_as_handled()
 
-func _end(pos: Vector2) -> void:
-	# The press was consumed in _input (before GUI dispatch) so a
-	# drag can never activate the button under the finger. A tap
-	# (never passed the deadzone) is replayed as a synthetic tap.
-	get_viewport().set_input_as_handled()
-	if not _dragging:
-		_velocity = Vector2.ZERO
-		_synthesize_tap(pos)
+func _end() -> void:
+	# Release is not consumed: it dispatches to the control under the
+	# finger normally. If this was a drag, that button is disabled
+	# (cancelled) at dispatch time and restored deferred afterwards.
+	_restore_cancelled()
 	_tracking = false
 	_dragging = false
 	_touch_index = -1
 
-func _synthesize_tap(pos: Vector2) -> void:
-	# Press was consumed to allow drag disambiguation; replay it as a
-	# tap so the button/control under the finger activates normally.
-	# device=-99 marks our synthetic events so we ignore them.
-	if _touch_index >= 0:
-		for pressed in [true, false]:
-			var t := InputEventScreenTouch.new()
-			t.index = _touch_index
-			t.pressed = pressed
-			t.position = pos
-			t.device = -99
-			Input.parse_input_event(t)
-	else:
-		for pressed in [true, false]:
-			var m := InputEventMouseButton.new()
-			m.button_index = MOUSE_BUTTON_LEFT
-			m.pressed = pressed
-			m.position = pos
-			m.device = -99
-			Input.parse_input_event(m)
+func _cancel_pressed_button() -> void:
+	var b := UI.base_button_at(self, _press_pos)
+	if b != null and not b.disabled:
+		_cancelled = b
+		b.disabled = true
+
+func _restore_cancelled() -> void:
+	if _cancelled != null and is_instance_valid(_cancelled):
+		# Deferred: runs at idle, after this release has been
+		# dispatched to the (disabled) button.
+		_cancelled.set_deferred("disabled", false)
+	_cancelled = null
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.device == -99:
-			return  # our synthetic tap
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN \
 				or mb.button_index == MOUSE_BUTTON_WHEEL_LEFT or mb.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
 			if mb.pressed and _press_belongs_here(mb.position):
@@ -157,26 +137,23 @@ func _input(event: InputEvent) -> void:
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mb.pressed:
-			if _press_belongs_here(mb.position):
-				_begin(mb.position, -1)
-				get_viewport().set_input_as_handled()
+			if not _tracking and _press_belongs_here(mb.position):
+				_begin(mb.position, -1)  # watch only; do not consume
 		elif _tracking and _touch_index == -1:
-			_end(mb.position)
+			_end()
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if _tracking and _touch_index == -1 and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT):
 			_move(mm.position)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.device == -99:
-			return
 		if st.pressed:
 			if not _tracking and _press_belongs_here(st.position):
-				_begin(st.position, st.index)
-				get_viewport().set_input_as_handled()
+				_begin(st.position, st.index)  # watch only
 		elif _tracking and st.index == _touch_index:
-			_end(st.position)
+			_end()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
 		if _tracking and sd.index == _touch_index:
 			_move(sd.position)
+

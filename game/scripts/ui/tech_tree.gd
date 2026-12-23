@@ -8,7 +8,7 @@ extends Control
 ## Default zoom fits the full tree width so names/costs are legible
 ## at phone width; zooming in makes them large.
 
-const DEADZONE := 10.0
+const DEADZONE := 14.0
 const MIN_ZOOM := 0.35
 const MAX_ZOOM := 2.2
 
@@ -24,6 +24,7 @@ var _last_pos := Vector2.ZERO
 var _touch_index := -1
 var _touches := {}  # index -> position, for pinch
 var _pinch_dist := 0.0
+var _cancelled: BaseButton = null  # node button cancelled by a pan/pinch
 
 func _init() -> void:
 	clip_contents = true
@@ -95,18 +96,7 @@ func _press_belongs_here(pos: Vector2) -> bool:
 	if not is_visible_in_tree() or not get_global_rect().has_point(pos):
 		return false
 	# Ignore presses on overlays above the tree (detail sheet).
-	var best: Control = null
-	var stack: Array = [get_tree().root]
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		var kids := node.get_children()
-		for i in range(kids.size() - 1, -1, -1):
-			stack.push_back(kids[i])
-		if node is Control:
-			var c := node as Control
-			if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE \
-					and c.get_global_rect().has_point(pos):
-				best = c
+	var best := UI.topmost_control_at(get_tree().root, pos)
 	return best == null or best == self or is_ancestor_of(best)
 
 func _begin(pos: Vector2, touch_index: int) -> void:
@@ -125,42 +115,33 @@ func _move(pos: Vector2) -> void:
 		if pos.distance_to(_press_pos) < DEADZONE:
 			return
 		_dragging = true
+		_cancel_pressed_button()
 		view_offset += pos - _press_pos
 	else:
 		view_offset += delta
 	_apply()
 	get_viewport().set_input_as_handled()
 
-func _end(pos: Vector2) -> void:
-	# Press consumed in _input; tap replayed so node buttons fire,
-	# pan drags never select the node under the finger.
-	get_viewport().set_input_as_handled()
-	if not _dragging:
-		_synthesize_tap(pos)
+func _end() -> void:
+	# M0.3: press/release are never consumed or replayed as synthetic
+	# taps (M0.2 replay made device presses inconsistent). A tap
+	# reaches the node button through normal GUI dispatch exactly
+	# once; a pan cancels it by disabling it until after release.
+	_restore_cancelled()
 	_tracking = false
 	_dragging = false
 	_touch_index = -1
 
-func _synthesize_tap(pos: Vector2) -> void:
-	# Press was consumed to allow drag disambiguation; replay it as a
-	# tap so the button/control under the finger activates normally.
-	# device=-99 marks our synthetic events so we ignore them.
-	if _touch_index >= 0:
-		for pressed in [true, false]:
-			var t := InputEventScreenTouch.new()
-			t.index = _touch_index
-			t.pressed = pressed
-			t.position = pos
-			t.device = -99
-			Input.parse_input_event(t)
-	else:
-		for pressed in [true, false]:
-			var m := InputEventMouseButton.new()
-			m.button_index = MOUSE_BUTTON_LEFT
-			m.pressed = pressed
-			m.position = pos
-			m.device = -99
-			Input.parse_input_event(m)
+func _cancel_pressed_button() -> void:
+	var b := UI.base_button_at(self, _press_pos)
+	if b != null and not b.disabled:
+		_cancelled = b
+		b.disabled = true
+
+func _restore_cancelled() -> void:
+	if _cancelled != null and is_instance_valid(_cancelled):
+		_cancelled.set_deferred("disabled", false)
+	_cancelled = null
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
@@ -171,8 +152,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.device == -99:
-			return
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			if mb.pressed and _press_belongs_here(mb.position):
 				zoom_by(1.12 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12,
@@ -182,35 +161,37 @@ func _input(event: InputEvent) -> void:
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mb.pressed:
-			if _press_belongs_here(mb.position):
-				_begin(mb.position, -1)
-				get_viewport().set_input_as_handled()
+			if not _tracking and _press_belongs_here(mb.position):
+				_begin(mb.position, -1)  # watch only; do not consume
 		elif _tracking and _touch_index == -1:
-			_end(mb.position)
+			_end()
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if _tracking and _touch_index == -1 and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT):
 			_move(mm.position)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.device == -99:
-			return
 		if st.pressed:
 			if _press_belongs_here(st.position):
 				_touches[st.index] = st.position
 				if _touches.size() == 2:
 					var pts := _touches.values()
 					_pinch_dist = pts[0].distance_to(pts[1])
-					if _tracking and not _dragging:
-									_tracking = false
-					_dragging = false
+					if _tracking:
+						# Pinch supersedes tap/pan: cancel any node
+						# button under the first finger.
+						_cancel_pressed_button()
+						_tracking = false
+						_dragging = false
+						_touch_index = -1
 				elif not _tracking:
-					_begin(st.position, st.index)
-					get_viewport().set_input_as_handled()
+					_begin(st.position, st.index)  # watch only
 		else:
 			_touches.erase(st.index)
 			if _tracking and st.index == _touch_index:
-				_end(st.position)
+				_end()
+			elif _touches.is_empty():
+				_restore_cancelled()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
 		if _touches.has(sd.index):
