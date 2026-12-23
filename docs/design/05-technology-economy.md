@@ -83,8 +83,8 @@ destruction cap was lowered; a **concession placement** was added. Under the
 rescaled draft, a winner takes about **+88 Gold** — matching the 80–95 basic
 tech band.
 
-**Open:** whether a player whose HQ is captured (or who concedes) is paid
-at that point or at game end;
+**Open:** whether a player eliminated by HQ capture (or who concedes) is
+paid at that point or at game end;
 final formula numbers. See
 [13](13-open-questions.md#gold-payment-timing-and-formula).
 

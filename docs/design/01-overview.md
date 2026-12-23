@@ -40,15 +40,20 @@
 ## Victory
 
 **Locked (2026-12-23):** **victory is achieved when one player captures the
-other player's HQ.** There is no turn-limit/score victory and no research
-victory (an earlier Research Lab building was dropped).
+other player's HQ.** A player who loses their HQ is **immediately
+eliminated — all of their units and buildings are removed** — and the game
+goes until **only one HQ is left standing**; that player wins. This covers
+3–4 player games the same way: each HQ capture eliminates that player, and
+play continues until a single HQ remains. There is no turn-limit/score
+victory and no research victory (an earlier Research Lab building was
+dropped).
 
-How this extends to 3–4 player games — whether victory requires capturing
-all other HQs / last-HQ-standing, and what happens to a player whose HQ is
-captured — is [open](13-open-questions.md#game-structure). Whether there is
-also a hard turn limit as a safety valve, and how concession works, is open
-there too — the draft Gold formula already assumes a concession placement
-exists ([05](05-technology-economy.md#gold--the-meta-currency)).
+Whether there is also a hard turn limit as a safety valve, and how
+concession works, is [open](13-open-questions.md#game-structure) — the
+draft Gold formula already assumes a concession placement exists
+([05](05-technology-economy.md#gold--the-meta-currency)). When an
+eliminated player is paid their performance Gold is likewise open
+([13](13-open-questions.md#gold-payment-timing-and-formula)).
 
 ## Game configuration
 

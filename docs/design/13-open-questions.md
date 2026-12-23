@@ -16,7 +16,9 @@ unit moves into it
 starts with only their pre-placed HQ, HQs pre-placed at the far edges of
 the hex map maximising distance from one another
 ([06](06-strategic-layer.md#starting-state)); victory by capturing the
-other player's HQ ([01](01-overview.md#victory)); the Deployment
+other player's HQ; a player who loses their HQ is immediately eliminated
+(all their units and buildings removed) and the game ends when only one
+HQ is left standing ([01](01-overview.md#victory)); the Deployment
 interpretation (attacker-only unit selection, defender fights with the
 squad as it stands) is correct
 ([08](08-tactical-battles-deployment.md#deployment)); Vehicle Factory is
@@ -43,10 +45,6 @@ pay.
 
 ## Game structure
 
-- **3–4 player HQ capture:** victory is capturing the other player's HQ,
-  but in a 3–4 player game does victory require capturing **all** other
-  HQs / last-HQ-standing? And what happens to a player whose HQ is
-  captured — immediate elimination, and are their units/buildings removed?
 - **First-player advantage:** whether turn order needs compensation.
 - **Turn limit:** HQ capture is the victory condition, but whether a hard
   turn limit exists as a safety valve (and what happens then) is open.

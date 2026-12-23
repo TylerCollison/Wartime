@@ -40,7 +40,7 @@ Approved building list:
 
 | Building | Notes |
 | --- | --- |
-| HQ | **Pre-placed** at game start at the **far edges of the hex map, maximising distance from the other HQs** (locked 2026-12-23); **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. Capturing another player's HQ wins the game ([01](01-overview.md#victory)). |
+| HQ | **Pre-placed** at game start at the **far edges of the hex map, maximising distance from the other HQs** (locked 2026-12-23); **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. Losing your HQ means immediate elimination (see Elimination below); the game ends when only one HQ is left standing ([01](01-overview.md#victory)). |
 | Barracks | In starting technology ([05](05-technology-economy.md#starting-state)). Recruits squads. |
 | Vehicle Factory | Tech-gated. Required to field vehicle units. **Vehicle Factory is the correct name** (locked 2026-12-23) — there is no separate vehicle depot building; vehicle squads gate on the Vehicle Factory. |
 | Airfield | Tech-gated. Required to field air units. |
@@ -51,6 +51,14 @@ Approved building list:
 
 There is **no Research Lab** (dropped; research is the between-games tech
 tree, [05](05-technology-economy.md)).
+
+### Elimination
+
+**Locked (2026-12-23):** a player who loses their HQ is **immediately
+eliminated — all of their units and buildings are removed**. The game goes
+until **only one HQ is left standing** ([01](01-overview.md#victory)). The
+eliminated player's hexes become unowned, and with their buildings removed
+those hexes hold no building.
 
 ### Special buildings
 
