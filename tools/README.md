@@ -1,0 +1,46 @@
+# Tools
+
+Development tooling for Wartime. See
+[`docs/development-environment.md`](../docs/development-environment.md) for
+the full environment setup this assumes.
+
+## `screenshot.sh` — UI screenshot harness
+
+Renders a Godot project under Xvfb with Mesa software OpenGL (Compatibility
+renderer) and captures PNGs, so UI layout can be verified visually without a
+display or a device.
+
+```sh
+tools/screenshot.sh <project_dir> <output_dir> [WxH ...]
+# default resolutions: 1280x720 (phone landscape) and 1920x1080 (desktop)
+tools/screenshot.sh . screenshots 1280x720 1920x1080
+```
+
+The project must implement the capture hook: when a user arg
+`--shot=<absolute-path>` is present (args after `--`), wait a few frames for
+layout/rendering to settle, save the viewport texture as a PNG, and quit.
+Extra user args can be injected with `SHOT_ARGS`, e.g. to open a specific
+screen:
+
+```sh
+SHOT_ARGS="--screen=technology" tools/screenshot.sh . screenshots
+```
+
+Reference hook (GDScript, in the main scene or an autoload):
+
+```gdscript
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shot="):
+			_capture(arg.trim_prefix("--shot="))
+
+func _capture(path: String) -> void:
+	for i in 5:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var err := get_viewport().get_texture().get_image().save_png(path)
+	get_tree().quit(0 if err == OK else 1)
+```
+
+`GODOT` env var overrides the Godot binary path
+(default `~/workspace/toolchain/godot/godot`).

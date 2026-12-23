@@ -30,6 +30,8 @@ single game do not.
 | `README.md` | This file. |
 | [`docs/design/`](docs/design/) | The full design documentation — every locked decision, draft value, and open question. Start at [`docs/design/README.md`](docs/design/README.md). |
 | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Godot 4 architecture, milestones, testing and balance-simulation approach. |
+| [`docs/development-environment.md`](docs/development-environment.md) | Toolchain setup (Godot, JDK, Android SDK), headless build/test/screenshot commands, verified export proof. |
+| [`tools/`](tools/) | Development tooling, including the UI screenshot harness. |
 | `mockup/` | Interactive HTML design mockup (all screens and overlays). |
 | `assets/` | Images used by the mockup, plus the image credits file. |
 | `research/` | Background research catalogs (units, weapons/attachments, special buildings, visual design). Research, not final game data. |
