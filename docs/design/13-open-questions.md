@@ -32,7 +32,13 @@ squad as it stands) is correct
 the correct name, with no separate vehicle depot
 ([06](06-strategic-layer.md#buildings)); inspection of enemy hexes is
 allowed ([06](06-strategic-layer.md#hex-interaction)); drag panning stays
-([06](06-strategic-layer.md#the-board)).
+([06](06-strategic-layer.md#the-board)); factions and worlds carry UUIDs,
+and a transferred faction/world whose UUID matches an existing one
+replaces it — no merge, no duplicate
+([02](02-worlds-regions-persistence.md#cross-device-transfer-lan)); every
+implementation milestone ends with an executable Windows + Android product
+increment for user testing
+([implementation plan](../implementation-plan.md#milestones)).
 
 ## Gold formula
 

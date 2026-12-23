@@ -77,6 +77,12 @@ pass, [11](11-balance.md)):
   [12](12-screens-flow.md).
 - Purpose: a faction customised on one device can be brought to hotseat play
   on another; a world can move to the device the group is playing on.
+- **Identity and collision rule (locked 2026-12-23):** every faction and
+  every world carries a **UUID** (chosen to make ID collisions between
+  independently created factions/worlds unlikely). Receiving a transferred
+  faction or world whose UUID matches one already on the device **replaces
+  the existing copy** — no merge, no duplicate. A transfer with a new UUID
+  simply adds the faction/world alongside the existing ones.
 
 The transfer protocol itself is an implementation choice — see
 [implementation plan](../implementation-plan.md#lan-transfer).

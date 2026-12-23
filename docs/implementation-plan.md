@@ -87,11 +87,11 @@ scripts). Either way, one definition per entity with stable string IDs:
 
 Runtime/persistent state (separate from authored data):
 
-- `Faction` — id, name, motto, two flag colours, Gold, record, owned techs,
-  squads (each: name, emblem, up to 6 unit instances with per-instance
-  loadouts).
-- `World` — id, name, region ownership, joined faction ids, in-progress
-  games, last game results.
+- `Faction` — UUID id, name, motto, two flag colours, Gold, record, owned
+  techs, squads (each: name, emblem, up to 6 unit instances with
+  per-instance loadouts).
+- `World` — UUID id, name, region ownership, joined faction UUIDs,
+  in-progress games, last game results.
 - `Game` — region, configuration (map size, fog, battle mode),
   players, turn state, per-player Materials, hex ownership/buildings,
   deployed squads with unit HP, per-player fog state, Gold-tracking stats
@@ -120,11 +120,14 @@ Proposed approach (implementation choice, not design-locked):
 - **Transfer:** direct TCP connection (Godot `StreamPeerTCP` / `TCPServer`)
   or a minimal HTTP exchange on the local network; payload is the same
   versioned JSON as the save format, with length + checksum framing.
-- **Conflict rules to decide at implementation time** (flagged, not locked):
-  receiving a faction/world whose ID already exists (replace vs keep both),
-  and version mismatch handling. Earlier file-transfer drafts used
-  replace-same-ID for factions and overwrite-not-merge for worlds; confirm
-  before building.
+- **Collision rule (design-locked 2026-12-23):** factions and worlds carry
+  UUIDs; receiving a faction/world whose UUID already exists on the device
+  **replaces the existing copy** — no merge, no duplicate
+  ([design/02](design/02-worlds-regions-persistence.md#cross-device-transfer-lan)).
+  Version mismatch handling (payload `schema_version` newer/older than the
+  receiving build) remains unspecified — decide before building M4; do not
+  invent conflict-resolution UI or timestamp comparison beyond the
+  replace-on-same-UUID rule.
 - Android note: local-network permissions and broadcast behaviour differ per
   Android version — test on a real device early (M4).
 
@@ -158,9 +161,18 @@ Proposed approach (implementation choice, not design-locked):
 
 ## Milestones
 
+**Governing principle (locked 2026-12-23): every milestone ends with an
+executable product increment on both Windows and Android, handed over for
+user testing.** A milestone is not done when its code is written; it is done
+when runnable Windows and Android builds exist that exercise that
+milestone's scope. Each milestone below carries this as an explicit exit
+criterion.
+
 - **M0 — Skeleton:** Godot project, theme/components, all screens navigable
   with placeholder data, authored data files extracted from the mockup,
   save/load of factions and worlds. Navigation rules enforced.
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  the navigable skeleton running on both platforms.
 - **M1 — Strategic loop:** hex board rendering (region map + tinted hexes),
   ownership, construction, recruitment with all gates, Materials economy
   (per-turn upkeep at 5% of unit cost, negative balance blocking Materials
@@ -168,20 +180,40 @@ Proposed approach (implementation choice, not design-locked):
   Turn/pass-device, fog of war, HQ-capture elimination / last-HQ-standing
   victory, region ownership flip, Game Results + Gold award (paid at a
   player's elimination or at game end, whichever comes first).
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  a full strategic game playable start to finish on both platforms.
 - **M2 — Combat stats & balance:** effective-stats model, loadout editing
   with costs/tradeoffs, tech tree purchasing, auto-resolve simulation +
   projection pop-up, balance harness (below).
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  loadouts, tech purchasing, and auto-resolve playable on both platforms.
 - **M3 — Tactical battle + Deployment:** square-grid battle (2 AP, cover,
   overwatch, indirect-fire rules), Deployment step (attacker-only unit
   selection), HP carry-over to the hex map.
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  tactical battles playable on both platforms.
 - **M4 — Persistence & transfer:** multiple worlds/factions polish, LAN
   discovery + transfer for factions and worlds, Android device testing.
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  LAN transfer exercised between real devices on both platforms.
 - **M5 — Polish & export:** Situation Room motion/imagery pass, performance
   pass for ultra-light targets, Windows + Android export presets, credits
   screen, image-credit cleanup for any open-source release.
+  *Exit criterion:* executable Windows + Android builds for user testing —
+  the polished, release-shaped build on both platforms.
 
 Order note: M2's auto-resolve before M3's tactical battle gives a playable
 full loop earlier and a balance harness to tune numbers against.
+
+> **Flagged tension with the executable-increment principle (not silently
+> re-scoped):** as written, M5 is where "Windows + Android export presets"
+> appear and M4 is where "Android device testing" appears — but executable
+> Android builds from M0 onward require working export presets and a real
+> Android device in the loop from M0, not M4/M5. The milestone scopes above
+> are unchanged; in practice the export-preset setup and basic Android
+> device testing must be pulled forward to M0 (with M4/M5 keeping the
+> deeper transfer testing and final export polish), or the principle
+> cannot be met. Confirm the re-scoping before starting M0.
 
 ## Testing and balance simulation
 
@@ -235,7 +267,9 @@ the largest implementation impact:
   (Upkeep is settled: 5% of unit cost per turn in Materials, negative
   balance blocks Materials purchases until paid off, squads can be
   disbanded; Gold is paid at elimination or game end, whichever first.)
-- **LAN conflict rules** and Android local-network behaviour — M4 risk;
+- **LAN transfer** — collision handling is settled (UUIDs; same UUID
+  replaces, no merge/duplicate); remaining M4 risks are Android
+  local-network behaviour and version-mismatch handling (unspecified);
   prototype discovery early if transfer is a priority.
 - **Image credits** — release risk only, not a build blocker; tracked in
   the credits file.

@@ -15,6 +15,10 @@
   as a device-level limit.)
 - There is **no "player #" on a faction**. Player number is relevant to a
   world/game, not inherent to a faction.
+- Each faction has a **UUID identity**. On LAN transfer, receiving a faction
+  whose UUID matches an existing one replaces the existing copy (same rule
+  for worlds) — see
+  [02](02-worlds-regions-persistence.md#cross-device-transfer-lan).
 - **Flag:** any **two player-chosen colours**, freely picked — no quick
   presets. The faction's primary colour identifies its territory on the hex
   board ([06](06-strategic-layer.md#ownership-display)).
