@@ -466,6 +466,84 @@ static func run(main: Control) -> bool:
 		ok = _check("tap on catalog card opens unit details",
 			main.current == "unit_details") and ok
 
+	# --- M0.4: None card centred/enlarged; subject photos contain-fit.
+	main._show("loadouts", {"faction_id": fid, "squad_id": squad_id, "unit_index": 0}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var none_symbol := main.find_child("NoneSymbol", true, false) as Control
+	var none_box := main.find_child("NoneImageBox", true, false) as Control
+	var none_label := main.find_child("NoneLabel", true, false) as Control
+	ok = _check("none card parts present",
+		none_symbol != null and none_box != null and none_label != null) and ok
+	if none_symbol != null and none_box != null and none_label != null:
+		var sym_delta: Vector2 = none_symbol.get_global_rect().get_center() \
+			- none_box.get_global_rect().get_center()
+		ok = _check("none symbol centred in image box", sym_delta.length() < 2.0) and ok
+		ok = _check("none symbol comparably sized (>=70px tall)",
+			none_symbol.get_global_rect().size.y >= 70.0) and ok
+		ok = _check("none label centred under image box",
+			absf(none_label.get_global_rect().get_center().x
+				- none_box.get_global_rect().get_center().x) < 2.0) and ok
+	var subject := main.find_child("SubjectPhoto", true, false) as TextureRect
+	ok = _check("subject photos use contain fit (no crop)",
+		subject != null
+		and subject.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED) and ok
+
+	# --- M0.4: Add to Squad closes selection flow; no silent duplicates.
+	var add_faction := Store.create_faction("Add Flow Faction", "x")
+	var add_squad := Store.create_squad(add_faction["id"], "Add Flow Squad", "wolf")
+	main._show("main_menu", {}, true)
+	main.history.clear()
+	main.goto("factions")
+	main.goto("faction_editor", {"faction_id": add_faction["id"]})
+	main.goto("squads", {"faction_id": add_faction["id"]})
+	main.goto("unit_catalog", {"faction_id": add_faction["id"], "squad_id": add_squad["id"]})
+	main.goto("unit_details", {"faction_id": add_faction["id"],
+		"squad_id": add_squad["id"], "unit_id": "infantry"})
+	for i in 5:
+		await main.get_tree().process_frame
+	var add_unit_btn := main.find_child("AddToSquadButton", true, false) as Button
+	ok = _check("add to squad button present", add_unit_btn != null) and ok
+	if add_unit_btn != null:
+		var details_scroll := _find_scrollable(main)
+		if details_scroll != null:
+			details_scroll.scroll_vertical = int(details_scroll.get_v_scroll_bar().max_value)
+			for i in 4:
+				await main.get_tree().process_frame
+		await _touch_tap(main, add_unit_btn.get_global_rect().get_center())
+		# Stale-button double press during transition must not re-add.
+		if is_instance_valid(add_unit_btn):
+			add_unit_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		ok = _check("add to squad lands on squad editor",
+			main.current == "squads") and ok
+		ok = _check("unit added exactly once",
+			Store.squad_by_id(add_faction["id"], add_squad["id"])["units"].size() == 1) and ok
+	# Blocked add (locked unit): stays on details with error, no add.
+	main.goto("unit_catalog", {"faction_id": add_faction["id"], "squad_id": add_squad["id"]})
+	main.goto("unit_details", {"faction_id": add_faction["id"],
+		"squad_id": add_squad["id"], "unit_id": "tank"})
+	for i in 5:
+		await main.get_tree().process_frame
+	add_unit_btn = main.find_child("AddToSquadButton", true, false) as Button
+	if add_unit_btn != null:
+		var blocked_scroll := _find_scrollable(main)
+		if blocked_scroll != null:
+			blocked_scroll.scroll_vertical = int(blocked_scroll.get_v_scroll_bar().max_value)
+			for i in 4:
+				await main.get_tree().process_frame
+		await _touch_tap(main, add_unit_btn.get_global_rect().get_center())
+		for i in 4:
+			await main.get_tree().process_frame
+		var add_msg := main.find_child("AddToSquadMessage", true, false) as Label
+		ok = _check("blocked add stays on unit details with error",
+			main.current == "unit_details" and add_msg != null
+			and add_msg.text.begins_with("✗")) and ok
+		ok = _check("blocked add adds nothing",
+			Store.squad_by_id(add_faction["id"], add_squad["id"])["units"].size() == 1) and ok
+	Store.delete_faction(add_faction["id"])
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))

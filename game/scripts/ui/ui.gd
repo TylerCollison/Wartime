@@ -232,6 +232,31 @@ static func photo(path: String, min_size: Vector2) -> TextureRect:
 		t.texture = load(path)
 	return t
 
+## Subject photo (unit/weapon/attachment/armour/skill): the whole
+## subject stays visible — aspect-preserving fit letterboxed on the
+## mockup's dark image panel, never cover-cropped (Tyler M0.3: option
+## card images lost their top and bottom). Decorative/map imagery
+## keeps using photo()/backdrop() cover framing.
+static func subject_photo(path: String, min_size: Vector2) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = min_size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.0510, 0.0784, 0.1059)  # mockup .lo-opt-img #0D141B
+	s.border_color = Color(HAIRLINE, 0.86)
+	s.set_border_width_all(1)
+	s.set_content_margin_all(0)
+	p.add_theme_stylebox_override("panel", s)
+	var t := TextureRect.new()
+	t.name = "SubjectPhoto"
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if path != "" and ResourceLoader.exists(path):
+		t.texture = load(path)
+	p.add_child(t)
+	return p
+
 ## Emblem SVG centred in its rect (KEEP_ASPECT_CENTERED, never cropped
 ## or offset). The M0.1 picker used PRESET_CENTER anchors with zero
 ## offsets, which put the emblem's top-left corner at the button centre.
@@ -289,6 +314,7 @@ static func photo_frame(path: String, min_size: Vector2,
 	stack.custom_minimum_size = min_size
 	p.add_child(stack)
 	var tex := photo(path, Vector2.ZERO)
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stack.add_child(tex)
 	if caption != "":

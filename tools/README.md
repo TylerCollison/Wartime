@@ -56,6 +56,11 @@ func _capture(path: String) -> void:
   re-extraction never wipes them.
 - `audit_data.py` — static audits over `game/data/`: counts, tech graph,
   attachment tradeoffs/costs, max accuracy ≤90% per target type.
+- `generate_region_masks.py` — cleans baked region fills/hatching out
+  of `game/assets/theatre-map.png` into `theatre-map-clean.png` and
+  generates per-region land masks + outlines in
+  `game/assets/region-masks/` so World-screen region sections align
+  tightly with the geography.
 - `upload_wartime.py` — publishes the staging tree to
   TylerCollison/Wartime via the Git Data API (modes preserved, unchanged
   blobs reused, `EXPECT_BASE` base assertion, `--verify --full` read-back).

@@ -111,7 +111,7 @@ func _section_head(text: String, image: String) -> Control:
 	var v := UI.vbox(6)
 	var row := UI.hbox(10)
 	if image != "":
-		row.add_child(UI.photo("res://assets/photos/" + image, Vector2(52, 34)))
+		row.add_child(UI.subject_photo("res://assets/photos/" + image, Vector2(52, 34)))
 	row.add_child(UI.title(text, 20))
 	v.add_child(row)
 	v.add_child(UI.hairline())
@@ -137,7 +137,7 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 	var gate := str(row.get("tech_gate", ""))
 	var locked: bool = gate != "" and gate not in f.get("owned_techs", [])
 	var b := UI.button("")
-	b.custom_minimum_size = Vector2(164, 210)
+	b.custom_minimum_size = Vector2(164, 252)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.disabled = locked
@@ -154,8 +154,8 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 	v.offset_bottom = -11
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	v.add_child(UI.photo("res://assets/photos/" + str(row.get("image", "")),
-		Vector2(0, 82)))
+	v.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
+		Vector2(0, 118)))
 	v.add_child(UI.wrap_label(str(row.get("name", "")), 15, UI.BONE))
 	v.add_child(UI.wrap_label(sub, 11, UI.MUTED))
 	if kind in ["weapon", "attachment"]:
@@ -179,7 +179,7 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 
 func _none_card(selected: bool, on_pick: Callable) -> Control:
 	var b := UI.button("")
-	b.custom_minimum_size = Vector2(164, 210)
+	b.custom_minimum_size = Vector2(164, 252)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if selected:
@@ -193,11 +193,33 @@ func _none_card(selected: bool, on_pick: Callable) -> Control:
 	v.offset_bottom = -11
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	var socket := UI.label("⊘", 40, UI.MUTED, UI.display_font())
-	socket.custom_minimum_size = Vector2(0, 82)
-	socket.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(socket)
-	v.add_child(UI.label("None", 15, UI.BONE, UI.text_medium_font()))
+	# Mockup .lo-none-sym: slashed-socket symbol centred in the same
+	# dark image box as the photo options, sized comparably (Tyler
+	# M0.3: symbol was really small, text/image off-centre).
+	var img_box := PanelContainer.new()
+	img_box.name = "NoneImageBox"
+	img_box.custom_minimum_size = Vector2(0, 118)
+	img_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = Color(0.0510, 0.0784, 0.1059)
+	bs.border_color = Color(UI.HAIRLINE, 0.86)
+	bs.set_border_width_all(1)
+	bs.set_content_margin_all(0)
+	img_box.add_theme_stylebox_override("panel", bs)
+	var socket := UI.emblem("res://assets/pictograms/none-socket.svg",
+		Vector2(84, 84))
+	socket.name = "NoneSymbol"
+	socket.set_anchors_preset(Control.PRESET_CENTER)
+	socket.offset_left = -42
+	socket.offset_right = 42
+	socket.offset_top = -42
+	socket.offset_bottom = 42
+	img_box.add_child(socket)
+	v.add_child(img_box)
+	var none_label := UI.label("None", 15, UI.BONE, UI.text_medium_font())
+	none_label.name = "NoneLabel"
+	none_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(none_label)
 	return b
 
 func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
@@ -346,8 +368,8 @@ func _equip_tile(category: String, row: Dictionary) -> Control:
 	p.add_theme_stylebox_override("panel", s)
 	var v := UI.vbox(4)
 	p.add_child(v)
-	v.add_child(UI.photo("res://assets/photos/" + str(row.get("image", "")),
-		Vector2(0, 64)))
+	v.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
+		Vector2(0, 108)))
 	v.add_child(UI.telemetry(category, 9, UI.MUTED))
 	v.add_child(UI.label(str(row.get("name", "—")), 13, UI.BONE))
 	return p

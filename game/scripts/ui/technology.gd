@@ -253,7 +253,7 @@ func _node(f: Dictionary, tech: Dictionary) -> Control:
 	row.offset_top = 10
 	row.offset_bottom = -10
 	b.add_child(row)
-	row.add_child(UI.photo("res://assets/photos/" + str(tech.get("image", "")),
+	row.add_child(UI.subject_photo("res://assets/photos/" + str(tech.get("image", "")),
 		Vector2(56, 56)))
 	var info := UI.vbox(3)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

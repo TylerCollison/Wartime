@@ -115,6 +115,18 @@ func go_back(fallback: String = "", fallback_params: Dictionary = {}) -> bool:
 		return _show(fallback, fallback_params, true)
 	return false
 
+## Unwind history to an earlier screen (e.g. Unit Details -> Squad
+## Editor after adding a unit, closing Catalog + Details). Forward
+## rules don't apply: this is a return trip, like go_back, but
+## skipping intermediate screens. Falls back to a direct show.
+func return_to(screen: String, p: Dictionary = {}) -> bool:
+	for i in range(history.size() - 1, -1, -1):
+		if str(history[i].get("screen", "")) == screen:
+			history.resize(i)
+			return _show(screen, p, true)
+	history.clear()
+	return _show(screen, p, true)
+
 func _notification(what: int) -> void:
 	# Android system back button / Esc: navigate back; quit only at root.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:

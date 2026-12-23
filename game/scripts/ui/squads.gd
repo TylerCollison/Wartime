@@ -163,7 +163,7 @@ func _unit_row(f: Dictionary, squad: Dictionary, index: int) -> Control:
 	panel.add_theme_stylebox_override("panel", s)
 	var row := UI.hbox(12)
 	panel.add_child(row)
-	row.add_child(UI.photo("res://assets/photos/" + str(unit.get("image", "")),
+	row.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
 		Vector2(86, 50)))
 	var info := UI.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

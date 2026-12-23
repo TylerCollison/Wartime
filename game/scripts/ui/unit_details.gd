@@ -62,7 +62,7 @@ func _ready() -> void:
 	for skill_id in unit.get("skill_options", []):
 		var skill := Data.skill(str(skill_id))
 		var row := UI.hbox(11)
-		row.add_child(UI.photo("res://assets/photos/" + str(skill.get("image", "")),
+		row.add_child(UI.subject_photo("res://assets/photos/" + str(skill.get("image", "")),
 			Vector2(64, 42)))
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,7 +99,7 @@ func _slot_label(slot: String) -> String:
 
 func _option_row(row: Dictionary, gate_text: String) -> Control:
 	var h := UI.hbox(11)
-	h.add_child(UI.photo("res://assets/photos/" + str(row.get("image", "")),
+	h.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
 		Vector2(64, 42)))
 	var label := UI.wrap_label("%s · %s" % [row.get("name", ""), gate_text], 13, UI.BONE)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -160,8 +160,13 @@ func _add_box(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	box.add_child(v)
 	var row := UI.hbox(9)
 	var add := UI.button("Add to Squad \"%s\"" % str(squad.get("name", "")), true)
+	add.name = "AddToSquadButton"
 	var msg := UI.muted_label("", 13)
+	msg.name = "AddToSquadMessage"
+	var added := [false]  # one successful add per visit; no duplicates
 	add.pressed.connect(func():
+		if added[0]:
+			return
 		var gate := str(unit.get("tech_gate", ""))
 		if gate != "" and gate not in f.get("owned_techs", []):
 			msg.text = "✗ Not researched yet — buy %s (%d Gold) on the Technology screen (via the Faction Editor) before this unit can be added. You can still view its details here." % [
@@ -177,8 +182,14 @@ func _add_box(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 			msg.text = "✗ Adding %s would take \"%s\" to %d / 20 — over the cap." % [
 				unit["name"], squad["name"], cost]
 			return
+		added[0] = true
+		add.disabled = true
 		Store.add_unit_to_squad(f["id"], squad["id"], unit["id"])
-		goto("squads", {"faction_id": f["id"]}))
+		# Close the selection flow (Catalog + Details) and land back
+		# on the Squad Editor showing the new unit. Plain goto() here
+		# was silently blocked by the "Squads only from Faction
+		# Editor" forward rule — Tyler's silent-duplicate report.
+		router.return_to("squads", {"faction_id": f["id"]}))
 	row.add_child(add)
 	v.add_child(row)
 	v.add_child(msg)

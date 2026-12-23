@@ -67,7 +67,7 @@ func _deploy_row(entry: Dictionary, index: int) -> Control:
 	panel.add_theme_stylebox_override("panel", s)
 	var row := UI.hbox(12)
 	panel.add_child(row)
-	row.add_child(UI.photo("res://assets/photos/" + str(unit.get("image", "")),
+	row.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
 		Vector2(86, 50)))
 	var check := CheckBox.new()
 	check.button_pressed = true
