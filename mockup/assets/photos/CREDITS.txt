@@ -1,0 +1,459 @@
+Image credits — all game imagery
+================================
+Units, weapons and attachments show the subject alone. Wikimedia Commons
+files keep their stated licence (public domain / CC — attribution as
+listed). Other images were sourced from the web for this personal,
+non-commercial project; check the source page before any wider
+redistribution (e.g. an open-source release).
+
+unit-infantry.webp — Rifleman
+  File:Romania Best Squad - Day 2 (22172910039).jpg | CC BY 2.0 | 7th Army  Training Command from Grafenwoehr, Germany
+  https://commons.wikimedia.org/wiki/File:Romania_Best_Squad_-_Day_2_(22172910039).jpg
+
+unit-recon.webp — Recon Scout
+  Source page: https://media.defense.gov/2023/Dec/06/2003352850/-1/-1/0/231205-A-VO222-1008C.JPG
+
+unit-antitank.webp — Anti-Tank Gunner (Javelin)
+  Source page: https://armyinform.com.ua/2021/06/22/upershe-operatory-ptrk-dzhavelin-yaki-navchalysya-u-shkoli-protytankovoyi-artyleriyi-zdijsnyly-bojovi-pusky-raket/?utm_source=mainnews&utm_medium=article&utm_campaign=traficsource
+
+unit-mortar.webp — Mortarman
+  File:Defense.gov News Photo 081026-M-8774P-089.jpg | Public domain | Lance Cpl. Chad J. Pulliam, U.S. Marine Corps
+  https://commons.wikimedia.org/wiki/File:USMC_mortarmen_in_Helmand_province_Afghanistan1.jpg
+
+unit-ifv.webp — IFV (M2 Bradley)
+  File:M2A4E1 Bradley with Trophy.jpg | Public domain | U.S. Army
+  https://commons.wikimedia.org/wiki/File:M2A4E1_Bradley_with_Trophy.jpg
+
+unit-tank.webp — Tank (M1A2 Abrams)
+  Source page: https://vehicleaura.com/leopard-2-vs-m1-abrams/
+
+unit-artillery.webp — Artillery (M109)
+  File:M109A7 Self-propelled Howitzer.jpg | Public domain | US Army, Yuma Proving Ground
+  https://commons.wikimedia.org/wiki/File:M109A7_Self-propelled_Howitzer.jpg
+
+unit-apache.webp — Attack Helicopter (AH-64E Apache)
+  File:AH-64E Apache-Guardian-0006.jpg | Public domain | US Army
+  https://commons.wikimedia.org/wiki/File:AH-64E_Apache-Guardian-0006.jpg
+
+unit-drone.webp — Drone (MQ-9 Reaper)
+  File:First MQ-9 Reaper at Creech AFB 2007.jpg | Public domain | United States Air Force photo by Senior Airman Larry E. Reid Jr.
+  https://commons.wikimedia.org/wiki/File:First_MQ-9_Reaper_at_Creech_AFB_2007.jpg
+
+unit-sf.webp — Special Forces Operator
+  Source page: https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/uk-special-forces-reserve/21-23-special-air-service-sas/
+
+unit-fighter.webp — Fighter (F-16)
+  File:F-16 CJ Fighting Falcon.jpg | Public domain | Staff Sergeant Jason Gamble
+  https://commons.wikimedia.org/wiki/File:F-16_CJ_Fighting_Falcon.jpg
+
+wpn-m4.webp — M4 Carbine
+  File:Coltm4a1.jpeg | CC BY-SA 3.0 | Jackolmos
+  https://commons.wikimedia.org/wiki/File:Coltm4a1.jpeg
+
+wpn-ak47.webp — AK-47
+  File:AK-47 type II noBG.png | CC BY-SA 4.0 | User:Nemo5576
+  https://commons.wikimedia.org/wiki/File:AK-47_type_II_noBG.png
+
+wpn-m16.webp — M16A4
+  Source page: https://smeshnie-foto.ru/photo/a16-a4/
+
+wpn-ak74.webp — AK-74
+  File:Ak-74-withmagazine.jpg | CC0 | RussianTrooper
+  https://commons.wikimedia.org/wiki/File:Ak-74-withmagazine.jpg
+
+wpn-qbz.webp — QBZ-95
+  File:QBZ95 automatic rifle mod noBG.png | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/User:Tyg728
+  https://commons.wikimedia.org/wiki/File:QBZ95_automatic_rifle_mod_noBG.png
+
+wpn-dmr.webp — DMR (M110 SASS)
+  File:PEO M110 SASS Profile.jpg | Public domain | Photo Courtesy of PEO Soldier
+  https://commons.wikimedia.org/wiki/File:PEO_M110_SASS_Profile.jpg
+
+wpn-honeybadger.webp — AAC Honey Badger
+  Source page: https://arsenalis.org/arsenal
+
+wpn-javelin.webp — FGM-148 Javelin
+  Source page: https://kurator.biz/index.htm
+
+wpn-at4.webp — AT4
+  Source page: https://www.ima-usa.com/products/original-u-s-m163-at-4-recoilless-smoothbore-84mm-anti-tank-launcher-with-sling-inert-22
+
+wpn-m81.webp — 81mm Mortar (M252)
+  Source page: https://447bg.org/artillery/m252-81mm-mortar/
+
+wpn-m120.webp — 120mm Mortar (M120)
+  File:160808-F-VH066-018.jpg | Public domain | USAF
+  https://commons.wikimedia.org/wiki/File:160808-F-VH066-018.jpg
+
+wpn-bush.webp — 25mm Bushmaster (M242, Bradley turret)
+  Source page: https://www.ien.com/operations/news/20845621/aerospacedefense-firm-plans-expansion-project-in-arizona
+
+wpn-tow.webp — BGM-71 TOW launcher
+  File:BGM-71 TOW, exhibited in the War Remnants Museum in Ho Chi Minh City.jpg | CC BY 4.0 | Photographer: Mosbatho 
+
+  https://commons.wikimedia.org/wiki/File:BGM-71_TOW,_exhibited_in_the_War_Remnants_Museum_in_Ho_Chi_Minh_City.jpg
+
+wpn-ap.webp — 120mm APFSDS (M829A2)
+  File:120mm M829A2 APFSDS-T.jpg | Public domain | US Army
+  https://commons.wikimedia.org/wiki/File:120mm_M829A2_APFSDS-T.jpg
+
+wpn-heat.webp — 120mm HEAT-MP-T / MPAT (M830A1 cutaway)
+  Source page: https://turdef.com/article/israel-urgently-buys-13-981-units-of-120mm-mpat
+
+wpn-how.webp — 155mm shell (M107)
+  File:M107 Shell.JPEG | Public domain | This work is in the public domain in the United States because it is a work prepared by an officer or employee of the United States Federal Government as part o
+  https://commons.wikimedia.org/wiki/File:M107_Shell.JPEG
+
+wpn-guided.webp — 155mm guided shell (M982 Excalibur)
+  Source page: https://thewaratlas.com/en/m777-howitzer/
+
+wpn-hell.webp — Hellfire load (AGM-114 rack)
+  File:Balad AH1 Cobra 1.jpg | Public domain | Looper5920 at English Wikipedia
+  https://commons.wikimedia.org/wiki/File:Balad_AH1_Cobra_1.jpg
+
+wpn-helllite.webp — Hellfire (AGM-114, single)
+  File:Lockheed Martin Longbow Hellfire.jpg | CC BY-SA 3.0 | 
+  https://commons.wikimedia.org/wiki/File:Lockheed_Martin_Longbow_Hellfire.jpg
+
+wpn-rocket.webp — Hydra 70 rocket pod (M261)
+  File:Hydra 70 M261.jpeg | CC BY-SA 2.5 nl | User:Dammit
+  https://commons.wikimedia.org/wiki/File:Hydra_70_M261.jpeg
+
+wpn-sensor.webp — Sensor pod (MQ-9 MTS turret)
+  Source page: https://hackread.com/pentagon-expand-drone-surveillance/
+
+wpn-aam.webp — Air-to-air missile (AIM-120 AMRAAM)
+  File:20180328 AIM-120 Udvar-Hazy.jpg | CC0 | Balon Greyjoy
+  https://commons.wikimedia.org/wiki/File:20180328_AIM-120_Udvar-Hazy.jpg
+
+wpn-strike.webp — Strike bomb (GBU-12 Paveway II)
+  File:GBU-12 profile view picture.jpg | Public domain | 
+  https://commons.wikimedia.org/wiki/File:GBU-12_profile_view_picture.jpg
+
+att-acog.webp — ACOG (Trijicon)
+  Source page: https://reldantactical.com/product/trijicon-acog-2x20-cmpt-9mm-pcc-red/
+
+att-rds.webp — Red Dot Sight (Aimpoint Acro)
+  File:Aimpoint Acro C2 maximum dot viewing angle (side).jpg | CC BY-SA 4.0 | Sauer202
+  https://commons.wikimedia.org/wiki/File:Aimpoint_Acro_C2_maximum_dot_viewing_angle_(side).jpg
+
+att-thermal.webp — Thermal Sight
+  Source page: https://safariclub.org/how-to-best-pierce-the-darkness/
+
+att-supp.webp — Suppressor
+  Source page: https://res.cloudinary.com/tmh-trading-gmbh/private_images/s--pJyORGgC--/c_fit,h_980,w_1400/dpr_2/f_auto/q_auto/webshop/media/30/c5/e0/1773214275/127588060_1/pirate_arms_silencer_v5_195x30mm_14mm_ccw?_a=AAFIKBs
+
+att-comp.webp — Compensator / muzzle brake
+  Source page: https://res.cloudinary.com/tmh-trading-gmbh/private_images/s--VeR2ZjCh--/c_fit,h_980,w_1400/f_auto/q_auto/webshop/media/b9/90/ab/1769703993/125685000_2/pts_syndicate_pts_dead_air_keymo_muzzle_brake?_a=AAFIKBs
+
+att-flash.webp — Flash Hider
+  File:Vortex Flash Hider.jpg | CC BY-SA 3.0 | Ron Smith
+  https://commons.wikimedia.org/wiki/File:Vortex_Flash_Hider.jpg
+
+att-fore.webp — Foregrip
+  Source page: https://res.cloudinary.com/tmh-trading-gmbh/private_images/s--2YdSb7CX--/c_fit,h_980,w_1400/f_auto/q_auto/webshop/media/2a/1e/a6/1772546400/113630060_1/strike_industries_angled_vertical_picatinny_grip_with_cable_management_long?_a=AAFIKBs
+
+att-bipod.webp — Bipod
+  Source page: https://top2a.com/product-image/0990482713416-opt-0.jpg
+
+att-laser.webp — Laser Sight (AN/PEQ-15)
+  File:AN PEQ-15 large.jpg | Public domain | United States Army | Program Executive Office Soldier
+  https://commons.wikimedia.org/wiki/File:AN_PEQ-15_large.jpg
+
+att-advanced.webp — Advanced Optics (commander thermal viewer station)
+  Source page: https://kubaxzcggihqtbfl.3k6tgvgz61y5.quest/russian/features-64407586
+
+att-thermalv.webp — Thermal Imager
+  Source page: https://www.cloudwingdefense.com/news-18.html
+
+att-close.webp — Close-Range Sight (driver vision device)
+  Source page: https://cdn.sanity.io/images/8jt7x1sz/production/497b449f447f146579f050c5d951763b81c56f0c-900x594.jpg
+
+att-stab.webp — Stabilizer (rate gyroscope unit)
+  Source page: https://baspartsales.com/501-1169-02-alt-6608438-2-bf-goodrich-rate-gyroscope-with-green-tag-core/?setCurrencyId=1&sku=HA-KX071525GL-04BS
+
+att-lrf.webp — Laser Rangefinder module
+  Source page: https://imall.com/product/20km-china-manufacturer-laser-rangefinder-measuring-instrument/Tools-Tool-Parts/aliexpress.com/1005004962879631/565-268246035/en
+
+att-tracker.webp — Target Tracker unit
+  Source page: https://www.delopt.co.in/land-electronics-solutions-delopt/
+
+att-smoke.webp — Smoke Launchers (launcher unit)
+  Source page: https://neroindustry.com/tr/nero-endustri-lazer-ikaz-ve-duman-havani-sistemini-ukraynaya-ihrac-etti/
+
+att-cage.webp — Cage Armour
+  File:D9R--Natan-Base-Independence-Day-2018-IZE-052.jpg | CC BY 4.0 | MathKnight and Dr. Zachi Evenor
+  https://commons.wikimedia.org/wiki/File:D9R--Natan-Base-Independence-Day-2018-IZE-052.jpg
+
+att-aps.webp — Soft-Kill APS (Shtora-1 infrared emitter)
+  Source page: https://commons.wikimedia.org/wiki/Category:Shtora-1
+
+att-pod.webp — Targeting Pod (ASELPOD on display)
+  Source page: https://www.savunmasanayist.com/hgk-82-ve-lgk-82-hedefleri-aselpod-rehberliginde-vurdu/
+
+att-designator.webp — Laser Designator (LPR-2)
+  File:MAKS Airshow 2013 (Ramenskoye Airport, Russia) (525-34).jpg | CC BY-SA 4.0 | Vitaly V. Kuzmin
+  https://commons.wikimedia.org/wiki/File:MAKS_Airshow_2013_(Ramenskoye_Airport,_Russia)_(525-34).jpg
+
+att-eots.webp — Electro-Optical Sensor (F-35 EOTS window)
+  Source page: https://www.aereo.jor.br/2017/03/14/f-35-eots-velho-bomba-nova/
+
+att-flare.webp — Flare / Chaff dispensers
+  File:C-130 Hercules flare and CHAFF dispensers.JPEG | Public domain | Staff Sergeant David W. Richards
+  https://commons.wikimedia.org/wiki/File:C-130_Hercules_flare_and_CHAFF_dispensers.JPEG
+
+att-ecm.webp — ECM Pod (AN/ALQ-131)
+  Source page: https://Www.Northropgrumman.com/what-we-do/mission-solutions/electronic-warfare/an-alq-131v-electronic-countermeasures-ecm-pod
+
+att-dircm.webp — DIRCM turret
+  File:C-17 missile countermeasures laser turret.jpg | CC BY-SA 2.0 | Greg Goebel
+  https://commons.wikimedia.org/wiki/File:C-17_missile_countermeasures_laser_turret.jpg
+
+att-terrain.webp — Terrain-Following Radar antenna (MC-130)
+  Source page: https://www.twz.com/31668/check-out-the-crazy-radar-that-lies-beneath-the-mc-130h-combat-talon-iis-gonzo-nose
+
+att-datalink.webp — Datalink (MIDS Link 16 terminal)
+  Source page: https://www.militaryaerospace.com/trusted-computing/article/14207046/secure-data-cryptography-link-16
+
+att-ewsuite.webp — EW Suite processor
+  Source page: https://theaviationist.com/2025/12/03/close-look-new-ew-system-us-f-16s/
+
+arm-air-light.webp — Air armour, standard fit (AH-64D)
+  File:AH-64D Apache Longbow.jpg | Public domain | "Photo Courtesy of U.S. Army" - by Tech. Sgt. Andy Dunaway
+  https://commons.wikimedia.org/wiki/File:AH-64D_Apache_Longbow.jpg
+
+arm-air-heavy.webp — Air armour, armoured fit (Mi-35)
+  File:Afghan Air Corps Mi-35 on Kandahar, 2009.jpg | Public domain | Photographer's Name: SSgt. Angelita Lawrence
+  https://commons.wikimedia.org/wiki/File:Afghan_Air_Corps_Mi-35_on_Kandahar,_2009.jpg
+
+arm-inf-light.webp — Infantry armour, light (plate carrier)
+  File:PC Gen III low profile.png | Public domain | Kenneth Kunze
+  https://commons.wikimedia.org/wiki/File:PC_Gen_III_low_profile.png
+
+arm-inf-med.webp — Infantry armour, medium plates
+  File:Afghan police grey OTV, front view.JPG | CC BY-SA 4.0 | Collectorofinsignia
+  https://commons.wikimedia.org/wiki/File:Afghan_police_grey_OTV,_front_view.JPG
+
+arm-inf-heavy.webp — Infantry armour, heavy plates
+  File:Granit ceramic plate for 6B45.jpg | CC BY-SA 4.0 | User:VitalyKuzmin
+  https://commons.wikimedia.org/wiki/File:Granit_ceramic_plate_for_6B45.jpg
+
+arm-veh-light.webp — Vehicle armour, standard (Bradley)
+  File:Bradley Advanced Running Gear.jpg | Public domain | Mark Schauer
+  https://commons.wikimedia.org/wiki/File:Bradley_Advanced_Running_Gear.jpg
+
+arm-veh-med.webp — Vehicle armour, up-armoured (Bradley)
+  File:M2A2 Bradley.jpg | CC BY-SA 4.0 | Matt Zalewski
+  https://commons.wikimedia.org/wiki/File:M2A2_Bradley.jpg
+
+arm-veh-heavy.webp — Vehicle armour, heavy package (Abrams)
+  File:Abrams in Tahrir.jpg | CC BY 3.0 | Sherif9282
+  https://commons.wikimedia.org/wiki/File:Abrams_in_Tahrir.jpg
+
+arm-air-med.webp — Air armour, countermeasures fit (flares)
+  File:RIAS 2014 Polish MiG-29 01.jpg | CC BY-SA 3.0 | Oren Rozen
+  https://commons.wikimedia.org/wiki/File:RIAS_2014_Polish_MiG-29_01.jpg
+
+skill-marksman.webp — Skill Marksman
+  File:Barrett M82A1.jpg | Public domain | US ARMY
+  https://commons.wikimedia.org/wiki/File:Barrett_M82A1.jpg
+
+skill-medic.webp — Skill Medic
+  File:Norwegian medics.JPG | CC BY-SA 2.5 | Kjetil Ree
+  https://commons.wikimedia.org/wiki/File:Norwegian_medics.JPG
+
+skill-breacher.webp — Skill Breacher
+  File:Stanovená záloha státu MV 301 Hardtask 2026 Simmunition Active Shooter Elimination.jpg | CC BY-SA 4.0 | Cimmerian praetor
+  https://commons.wikimedia.org/wiki/File:Stanoven%C3%A1_z%C3%A1loha_st%C3%A1tu_MV_301_Hardtask_2026_Simmunition_Active_Shooter_Elimination.jpg
+
+skill-scout.webp — Skill Scout
+  File:JGSDF reconnaissance bicycle (Kawasaki KLX250) 20140429-01.JPG | CC0 | Los688
+  https://commons.wikimedia.org/wiki/File:JGSDF_reconnaissance_bicycle_(Kawasaki_KLX250)_20140429-01.JPG
+
+skill-pathfinder.webp — Skill Pathfinder
+  File:U.S. Air Force Combat Controller in Haiti 2010.jpg | Public domain | U.S. Air Force photo by Tech. Sgt. Dennis J. Henry Jr.
+  https://commons.wikimedia.org/wiki/File:U.S._Air_Force_Combat_Controller_in_Haiti_2010.jpg
+
+skill-spotter.webp — Skill Spotter
+  File:061019-A-7603F-151.jpg | Public domain | Cpl. Bertha Flores, U.S. Army
+  https://commons.wikimedia.org/wiki/File:061019-A-7603F-151.jpg
+
+skill-anti-armour.webp — Skill Anti Armour
+  File:LWCLU.png | Public domain | Tad Browning
+  https://commons.wikimedia.org/wiki/File:LWCLU.png
+
+skill-forward-observer.webp — Skill Forward Observer
+  File:Coalition team makes impact during RIMPAC fire support exercise 140725-F-AD344-430.jpg | Public domain | Staff Sgt. Chris Hubenthal
+  https://commons.wikimedia.org/wiki/File:Coalition_team_makes_impact_during_RIMPAC_fire_support_exercise_140725-F-AD344-430.jpg
+
+skill-loader.webp — Skill Loader
+  File:M109BREECH.JPG | CC BY-SA 3.0 | uploaded by KristoferM
+  https://commons.wikimedia.org/wiki/File:M109BREECH.JPG
+
+skill-gunner.webp — Skill Gunner
+  File:M2A3 Bradley Thermal Sight.jpg | Public domain | Spc. David Poleski
+  https://commons.wikimedia.org/wiki/File:M2A3_Bradley_Thermal_Sight.jpg
+
+skill-driver-mechanic.webp — Skill Driver Mechanic
+  File:Leclerc-IMG 1717.jpg | CC BY-SA 2.0 fr | Rama
+  https://commons.wikimedia.org/wiki/File:Leclerc-IMG_1717.jpg
+
+skill-reactive-armour.webp — Skill Reactive Armour
+  File:T72 Georgia.jpg | Public domain | 1st Lt. Justin Colvin, Marine Forces Europe
+  https://commons.wikimedia.org/wiki/File:T72_Georgia.jpg
+
+skill-commander.webp — Skill Commander
+  File:M1A1 Abrams with Integrated Management System new Tank Urban Survivability Kit Dec. 2007.jpg | Public domain | Staff Sergeant Jason T. Bailey (U.S. Air Force)
+  https://commons.wikimedia.org/wiki/File:M1A1_Abrams_with_Integrated_Management_System_new_Tank_Urban_Survivability_Kit_Dec._2007.jpg
+
+skill-cas.webp — Skill Cas
+  File:Calling in fire support 140424-A-QU939-197.jpg | Public domain | Sgt. Richard Jones
+  https://commons.wikimedia.org/wiki/File:Calling_in_fire_support_140424-A-QU939-197.jpg
+
+skill-ew.webp — Skill Ew
+  File:Krasukha-2 (Красуха-2) Unloaded.jpg | CC BY-SA 3.0 | Vitaly V. Kuzmin
+  https://commons.wikimedia.org/wiki/File:Krasukha-2_(%D0%9A%D1%80%D0%B0%D1%81%D1%83%D1%85%D0%B0-2)_Unloaded.jpg
+
+skill-sensor-operator.webp — Skill Sensor Operator
+  File:MQ-1 Predator controls 2007-08-07.jpg | Public domain | United States Air Force photo by Master Sergeant Steve Horton
+  https://commons.wikimedia.org/wiki/File:MQ-1_Predator_controls_2007-08-07.jpg
+
+skill-interceptor.webp — Skill Interceptor
+  File:200526-N-NO901-011 (49942128332).jpg | Public domain | Official U.S. Navy Page from United States of America
+
+U.S. Navy photo/U.S. Navy
+  https://commons.wikimedia.org/wiki/File:200526-N-NO901-011_(49942128332).jpg
+
+tech-doctrine.webp — Tech Doctrine
+  File:2013.2.27 육군 26사단 장갑하차전투훈련 Republic of Korea Army 26th Division (11918611034).jpg | CC BY-SA 2.0 | 대한민국 국군 Republic of Korea Armed Forces
+  https://commons.wikimedia.org/wiki/File:2013.2.27_%EC%9C%A1%EA%B5%B0_26%EC%82%AC%EB%8B%A8_%EC%9E%A5%EA%B0%91%ED%95%98%EC%B0%A8%EC%A0%84%ED%88%AC%ED%9B%88%EB%A0%A8_Republic_of_Korea_Army_26th_Division_(11918611034).jpg
+
+tech-rifles.webp — Tech Rifles
+  File:Casing.jpg | Public domain | DoD photo by Staff Sgt. Suzanne M. Day, U.S. Air Force.
+  https://commons.wikimedia.org/wiki/File:Casing.jpg
+
+tech-core.webp — Tech Core
+  File:M2A2 Bradley on captured equipment exhibition in Moscow (front view).jpg | CC0 | Kirill Borisenko
+  https://commons.wikimedia.org/wiki/File:M2A2_Bradley_on_captured_equipment_exhibition_in_Moscow_(front_view).jpg
+
+tech-engineering.webp — Tech Engineering
+  File:Royal Engineers Preparing Site for Bridge Buidling in Afghanistan MOD 45153761.jpg | OGL v1.0 | Sgt Wes Calder RLC
+  https://commons.wikimedia.org/wiki/File:Royal_Engineers_Preparing_Site_for_Bridge_Buidling_in_Afghanistan_MOD_45153761.jpg
+
+tech-logistics.webp — Tech Logistics
+  File:Transporting S-300.jpg | CC BY 3.0 | Sergeev Pavel
+  https://commons.wikimedia.org/wiki/File:Transporting_S-300.jpg
+
+tech-optics.webp — Tech Optics
+  File:USMC-08814.jpg | Public domain | 
+  https://commons.wikimedia.org/wiki/File:USMC-08814.jpg
+
+tech-mechanized.webp — Tech Mechanized
+  File:US Army infantrymen unload from an M113, 1985.jpg | Public domain | 
+  https://commons.wikimedia.org/wiki/File:US_Army_infantrymen_unload_from_an_M113,_1985.jpg
+
+tech-rotary.webp — Tech Rotary
+  File:AH-64D Apache Longbow, Al Asad (2164914566).jpg | Public domain | SSGT SUZANNE M. JENKINS, USAF
+  https://commons.wikimedia.org/wiki/File:AH-64D_Apache_Longbow,_Al_Asad_(2164914566).jpg
+
+tech-radar.webp — Tech Radar
+  File:Q-53 Counterfire Target Acquisition Radar.jpg | Public domain | US ARMY
+  https://commons.wikimedia.org/wiki/File:Q-53_Counterfire_Target_Acquisition_Radar.jpg
+
+tech-special.webp — Tech Special
+  File:A joint special forces team moves together out of an Air Force CV-22 Osprey aircraft, Feb. 26, 2018.jpg | Public domain | U.S. Air Force photo by Senior Airman Clayton Cupit
+  https://commons.wikimedia.org/wiki/File:A_joint_special_forces_team_moves_together_out_of_an_Air_Force_CV-22_Osprey_aircraft,_Feb._26,_2018.jpg
+
+tech-precision.webp — Tech Precision
+  File:Ukrainian HIMARS in Zaporizhya oblast, early June 2022 (3).jpg | CC BY 4.0 | General Staff of the Armed Forces of Ukraine - Генеральний штаб ЗСУ
+  https://commons.wikimedia.org/wiki/File:Ukrainian_HIMARS_in_Zaporizhya_oblast,_early_June_2022_(3).jpg
+
+tech-fort2.webp — Tech Fort2
+  File:Porta john hescos.JPG | Public domain | Ultratone85 at English Wikipedia
+  https://commons.wikimedia.org/wiki/File:Porta_john_hescos.JPG
+
+tech-era.webp — Tech Era
+  File:M60A1-Patton-Blazer-latrun-2.jpg | CC BY 2.5 | No machine-readable author provided. Bukvoed assumed (based on copyright claims).
+  https://commons.wikimedia.org/wiki/File:M60A1-Patton-Blazer-latrun-2.jpg
+
+tech-fastjets.webp — Tech Fastjets
+  File:F-16C Block 50M de la Fuerza aerea de Chile.jpg | CC BY-SA 4.0 | TheReaper2033
+  https://commons.wikimedia.org/wiki/File:F-16C_Block_50M_de_la_Fuerza_aerea_de_Chile.jpg
+
+tech-networked.webp — Tech Networked
+  File:US Navy 040616-N-3725R-009 Joint Operations Center watch standers review the latest battle assessment.jpg | Public domain | U.S. Navy photo by Photographer's Mate 2nd Class Greg Roberts
+  https://commons.wikimedia.org/wiki/File:US_Navy_040616-N-3725R-009_Joint_Operations_Center_watch_standers_review_the_latest_battle_assessment.jpg
+
+tech-stealth.webp — Tech Stealth
+  File:AGM-158C flight testing begins on F-35C.jpg | Public domain | Dane Wiedmann
+  https://commons.wikimedia.org/wiki/File:AGM-158C_flight_testing_begins_on_F-35C.jpg
+
+bld-barracks.webp — Barracks (Norrbottens regemente, Boden)
+  File:Barracks-sweden.jpg | CC BY-SA 3.0 | User:Johan Elisson.
+  https://commons.wikimedia.org/wiki/File:Barracks-sweden.jpg
+
+bld-vehicle-factory.webp — Bld Vehicle Factory
+  File:President Trump Delivers Remarks at Lima Army Tank Plant (47434322921).jpg | Public domain | The White House from Washington, DC
+  https://commons.wikimedia.org/wiki/File:President_Trump_Delivers_Remarks_at_Lima_Army_Tank_Plant_(47434322921).jpg
+
+bld-airfield.webp — Bld Airfield
+  File:Aerial view of Paris-Charles de Gaulle airport.jpg | CC BY-SA 2.0 | Martin Abegglen
+  https://commons.wikimedia.org/wiki/File:Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg
+
+bld-supply-depot.webp — Bld Supply Depot
+  File:Saber Junction 15 150426-A-QC664-003.jpg | Public domain | Sgt. Gemma Iglesias
+  https://commons.wikimedia.org/wiki/File:Saber_Junction_15_150426-A-QC664-003.jpg
+
+bld-radar.webp — Bld Radar
+  File:PAVE PAWS Radar Clear AFS Alaska.jpg | Public domain | 
+  https://commons.wikimedia.org/wiki/File:PAVE_PAWS_Radar_Clear_AFS_Alaska.jpg
+
+bld-fortification.webp — Bld Fortification
+  File:Iraqi Hesco.JPG | Public domain | Ultratone85 at English Wikipedia
+  https://commons.wikimedia.org/wiki/File:Iraqi_Hesco.JPG
+
+terrain-forest.webp — Terrain Forest
+  File:Aerial view of the Amazon Rainforest.jpg | CC BY-SA 2.0 | lubasi
+  https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Amazon_Rainforest.jpg
+
+terrain-urban.webp — Terrain Urban
+  File:Adelaide DougBarber.jpg | CC BY-SA 3.0 | Photograph by Doug Barber
+  https://commons.wikimedia.org/wiki/File:Adelaide_DougBarber.jpg
+
+terrain-hills.webp — Terrain Hills
+  File:Bohol - Chocolate Hills.jpg | CC BY-SA 4.0 | Theglennpalacio
+  https://commons.wikimedia.org/wiki/File:Bohol_-_Chocolate_Hills.jpg
+
+terrain-water.webp — Terrain Water
+  File:Mississippi barge petroleum tanker.jpg | CC0 | Wikideas1
+  https://commons.wikimedia.org/wiki/File:Mississippi_barge_petroleum_tanker.jpg
+
+terrain-open.webp — Terrain Open
+  File:Nyplöjd åker - Öja mosse Ystad 2026.jpg | CC BY 4.0 | Foto: Jonn Leffmann
+  https://commons.wikimedia.org/wiki/File:Nypl%C3%B6jd_%C3%A5ker_-_%C3%96ja_mosse_Ystad_2026.jpg
+
+terrain-road.webp — Terrain Road
+  File:Autostrada A20 Torregrotta.jpg | CC BY-SA 3.0 | Alphacentauri2007
+  https://commons.wikimedia.org/wiki/File:Autostrada_A20_Torregrotta.jpg
+
+terrain-fog.webp — Terrain Fog
+  File:High Desert Fog.jpg | CC BY-SA 3.0 | Jessie Eastland
+  https://commons.wikimedia.org/wiki/File:High_Desert_Fog.jpg
+
+wpn-gustaf.webp — Carl Gustaf M4 recoilless rifle
+  Source page: https://history-computer.com/uncategorized/inside-the-green-berets-new-long-range-sniper-rifles/
+
+att-ballistic.webp — Mortar fire control / ballistic computer system
+  Source page: https://www.openpr.com/news/4086162/mortar-fire-control-computer-market-enhancing-precision
+
+att-pgmm.webp — XM395 precision-guided mortar munition
+  Source page: https://xn----7sbapesrl8aur.xn--p1ai/wp-content/uploads/xm395.jpg (image file; page in search results: the XM395 round, marked as such)
+
+att-smokeround.webp — 81mm smoke mortar round
+  Source page: http://www.dunarit.com/products/oskolochno-fugasnata-aviacionna-bomba-ofab-100-120/
+
+att-tandem.webp — Tandem HEAT warhead (Javelin cutaway diagram, precursor + main warhead)
+  Source page: https://engineerine.com/this-is-why-javelin-is-unstoppable/
+
+att-thermobaric.webp — Thermobaric warhead (RPO-A Shmel launcher and rocket)
+  Source page: http://www.platoon.co.kr/news/articleView.html?idxno=954

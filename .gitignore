@@ -1,0 +1,27 @@
+# Godot 4 (no project scaffolded yet — this is in place ahead of it)
+.godot/
+*.import
+export.cfg
+export_presets.cfg
+*.tmp
+
+# Export artifacts
+/build/
+/exports/
+*.exe
+*.pck
+*.apk
+*.aab
+*.x86_64
+*.arm64
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# Editor files
+.vscode/
+.idea/
+*.swp

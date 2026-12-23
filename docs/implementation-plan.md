@@ -1,0 +1,240 @@
+# Wartime — implementation plan
+
+Godot 4 implementation plan for the design in [`docs/design/`](design/).
+**Status: implementation not started; no Godot project scaffolded yet.**
+This plan is grounded in the design docs and does not invent locked
+decisions — where the design is open
+([design/13-open-questions.md](design/13-open-questions.md)), the plan flags
+it rather than choosing.
+
+## Targets and constraints
+
+- **Godot 4**, Windows + Android exports, ultra-light requirements.
+- 2D top-down, touch-first (phone/tablet/PC), hotseat only, no AI, no
+  account/server. LAN transfer between instances is the only networking.
+- The interactive mockup (`mockup/`) is the visual/flow reference; the
+  Situation Room language ([design/10](design/10-visual-design.md)) is to be
+  reproduced, including functional-only UI text.
+
+## Project structure
+
+Proposed layout once scaffolded (not created yet):
+
+```
+project.godot
+scenes/            one scene per screen (below), plus shared UI components
+scripts/
+  model/           pure data/logic: factions, worlds, games, combat, fog
+  ui/              screen controllers binding model -> scenes
+  net/             LAN discovery + transfer
+data/              authored game data (Resources or JSON, see below)
+assets/            photos, maps, emblems/pictograms, fonts, credits
+tests/             headless logic tests + balance harness
+```
+
+Keep the **model layer engine-light**: game rules (economy, movement, fog,
+combat, auto-resolve, Gold) in plain GDScript classes with no scene-tree
+dependency, so they can run headless for tests and balance simulation.
+
+## Scenes per screen
+
+One scene per mockup screen ([design/12](design/12-screens-flow.md)), with
+overlays as instanced panels:
+
+- `MainMenu`, `Worlds`, `World` (+ `NewGamePopup`), `Strategic` (+ overlays:
+  Construction, DestroyBuilding, RecruitSquad, HexDetails, TurnEconomy,
+  PassDevice, Contact, AutoResolveConfirm), `Deployment`, `TacticalBattle`,
+  `Factions`, `FactionEditor`, `Squads` (+ SquadEditor), `UnitCatalog`,
+  `UnitDetails`, `Technology`, `Loadouts`, `GameResults`.
+- Navigation rules are design-locked (Technology only from Faction Editor,
+  Loadouts only from a Squad Editor unit, Receive buttons on list screens);
+  encode them in a single navigation/router helper so they cannot drift.
+- Shared Situation Room components: graphite/bone/brass theme, hairline
+  panels, corner-bracket selection, chamfered primary buttons, telemetry
+  labels (IBM Plex Mono), status strip.
+
+## Data models
+
+Authored, static game data — candidates: Godot **Resources** (`.tres`,
+editor-friendly) or versioned **JSON** (diff-friendly, easy to audit with
+scripts). Either way, one definition per entity with stable string IDs:
+
+- `UnitDef` — roster of 11: base stats, Hex Move, Battle Move, squad cost,
+  Materials cost/upkeep, allowed weapon/attachment types, real-world
+  description, image.
+- `WeaponDef` — damage vs infantry/armour/air, range, accuracy (including
+  per-target-type accuracy where split, e.g. Fighter AIM-120 71% vs air /
+  69% vs ground), anti-air capability, indirect-fire flags.
+- `AttachmentDef` — type slot, stat modifiers **including the tradeoff**,
+  conditional effect descriptor, Materials/upkeep cost.
+- `ArmourDef`, `SkillDef` (17 skills; numeric effect text generated from the
+  same fields that drive mechanics, so Unit Details and Loadout cards can
+  never disagree with the rules).
+- `TechDef` — 62 techs: prerequisites, Gold cost, exactly one unlock
+  (unit/building/weapon/attachment), starting-tech flag (Combined Arms
+  Doctrine incl. Barracks).
+- `BuildingDef` — cost, effects, tech gate, recruit capability,
+  destructibility (HQ and special buildings indestructible).
+- `RegionDef` — map image, hex grid definition, terrain per hex (derived
+  from geography), special-building placements, region bonus, adjacency for
+  supply lines.
+- `SpecialBuildingDef` — real facility, region, effect.
+
+> Data gap to close first: the full 17-skill list, exact attachment table,
+> and tech tree currently live in the mockup's data. Extract them into the
+> authored data files as the single source of truth; do not retype numbers
+> from prose docs.
+
+Runtime/persistent state (separate from authored data):
+
+- `Faction` — id, name, motto, two flag colours, Gold, record, owned techs,
+  squads (each: name, emblem, up to 6 unit instances with per-instance
+  loadouts).
+- `World` — id, name, region ownership, joined faction ids, in-progress
+  games, last game results.
+- `Game` — region, configuration (map size, game length, fog, battle mode),
+  players, turn state, per-player Materials, hex ownership/buildings,
+  deployed squads with unit HP, per-player fog state, Gold-tracking stats
+  (peak/final territory, destruction, special-building captures, placement).
+
+## Save format
+
+- Local saves under `user://`: factions and worlds as versioned JSON (or
+  Godot binary via `ResourceSaver` if Resources win above), with a
+  `schema_version` field and migration path from day one.
+- Autosave on every state-changing action (hotseat on a phone must survive
+  the app being killed between turns).
+- No file import/export UI (design-locked); saves are internal, transfer is
+  LAN-only.
+
+## LAN transfer
+
+Design: factions and worlds move between game instances on the local
+network; no account/server ([design/02](design/02-worlds-regions-persistence.md#cross-device-transfer-lan)).
+
+Proposed approach (implementation choice, not design-locked):
+
+- **Discovery:** UDP broadcast/multicast beacon on the LAN advertising
+  "Wartime instance + what it offers to send", with a short pairing code
+  shown on both devices to confirm the right peer.
+- **Transfer:** direct TCP connection (Godot `StreamPeerTCP` / `TCPServer`)
+  or a minimal HTTP exchange on the local network; payload is the same
+  versioned JSON as the save format, with length + checksum framing.
+- **Conflict rules to decide at implementation time** (flagged, not locked):
+  receiving a faction/world whose ID already exists (replace vs keep both),
+  and version mismatch handling. Earlier file-transfer drafts used
+  replace-same-ID for factions and overwrite-not-merge for worlds; confirm
+  before building.
+- Android note: local-network permissions and broadcast behaviour differ per
+  Android version — test on a real device early (M4).
+
+## Fog and state model
+
+- Per-player fog as three-state per hex (Visible / Explored / Unexplored)
+  plus last-seen snapshot for Explored (building, ghost squad marker).
+- Visibility recomputed from sight sources (squads, buildings, HQ, Radar,
+  hills bonus, skill modifiers) whenever units move or buildings change;
+  concealment (forest/urban) applied as a detection filter on top.
+- The strategic view renders **only the active player's** fog state;
+  End Turn → pass-device screen → swap active player (skipped when fog is
+  off). No other player's state is ever rendered.
+- Movement pathing checks each entered hex for hidden enemy squads and
+  stops with the Contact prompt.
+
+## Combat and auto-resolve
+
+- One **effective-stats** computation: unit base + weapon + attachments +
+  armour + skill (flat modifiers, aura rule: highest accuracy aura only).
+  Tactical battle, Deployment totals, force value, and auto-resolve all
+  consume it.
+- Auto-resolve per [design/09](design/09-auto-resolve.md): round-by-round,
+  range order, expected-damage targeting, cover modifiers, conditional
+  effects, 50%/65% break-off, HP carry-over.
+- **Deterministic seeded RNG** for every simulation run: the Monte Carlo
+  projection (~500 runs) and the one real attack run take explicit seeds,
+  so any result is reproducible from (state, seed) for debugging and tests.
+- Force value: loadout-adjusted Materials value × HP fraction, defender
+  terrain/fortification bonus folded in; displayed as a bare number.
+
+## Milestones
+
+- **M0 — Skeleton:** Godot project, theme/components, all screens navigable
+  with placeholder data, authored data files extracted from the mockup,
+  save/load of factions and worlds. Navigation rules enforced.
+- **M1 — Strategic loop:** hex board rendering (region map + tinted hexes),
+  ownership, construction, recruitment with all gates, Materials economy,
+  squad movement, End Turn/pass-device, fog of war, elimination victory,
+  region ownership flip, Game Results + Gold award.
+- **M2 — Combat stats & balance:** effective-stats model, loadout editing
+  with costs/tradeoffs, tech tree purchasing, auto-resolve simulation +
+  projection pop-up, balance harness (below).
+- **M3 — Tactical battle + Deployment:** square-grid battle (2 AP, cover,
+  overwatch, indirect-fire rules), Deployment step (pending confirmation of
+  the attacker-only interpretation), HP carry-over to the hex map.
+- **M4 — Persistence & transfer:** multiple worlds/factions polish, LAN
+  discovery + transfer for factions and worlds, Android device testing.
+- **M5 — Polish & export:** Situation Room motion/imagery pass, performance
+  pass for ultra-light targets, Windows + Android export presets, credits
+  screen, image-credit cleanup for any open-source release.
+
+Order note: M2's auto-resolve before M3's tactical battle gives a playable
+full loop earlier and a balance harness to tune numbers against.
+
+## Testing and balance simulation
+
+- **Headless logic tests** for the model layer: economy gates, recruitment
+  rules, movement/transport exception, fog transitions, Gold formula, tech
+  prerequisites, save/load round-trip.
+- **Balance-simulation harness** reusing the auto-resolve code headlessly:
+  batch squad-vs-squad matchups across loadouts to find dominated options
+  and outliers before playtesting.
+- **Accuracy-stack audit script:** enumerate every unit/weapon/attachment/
+  skill/aura combination **per target type** (infantry/armour/air) and
+  assert max achievable accuracy ≤ 90%. (The 2026-12-22 Fighter vs-ground
+  92% stack is exactly the bug this catches; the audit must cover all target
+  types, not just the obvious one.)
+- Similar static audits: every attachment has a tradeoff + cost; every tech
+  unlocks exactly one thing; starting faction can recruit starting units;
+  region bonuses within normalised band.
+- Deterministic seeds make every simulated result reproducible in tests.
+
+## Asset pipeline
+
+- Photos: subject-only, subject-accurate images for units/weapons/
+  attachments ([design/10](design/10-visual-design.md#imagery-rules));
+  keep the credits file beside the assets and generate the in-game credits
+  from it. **Flagged web product shots must be checked/replaced before any
+  open-source release.**
+- Maps: satellite-graded region maps with borders/city labels; hex terrain
+  derived from geography — author terrain data per region alongside the map
+  image, with a visual check that tint matches geography.
+- Drawn symbology: building pictograms, 24 squad emblems, APP-6-style
+  markers, attachment "None" symbol — vector/source files kept in repo,
+  exported at needed resolutions.
+- **Fonts:** Barlow Condensed / Barlow / IBM Plex Mono — verify licences
+  permit embedding/redistribution in exported builds and any open-source
+  release before shipping.
+- Keep texture sizes modest for ultra-light targets and Android package
+  size; compress photos, use mipmaps where scaled.
+
+## Risks and open decisions
+
+Design-open items that block or shape implementation are collected in
+[design/13-open-questions.md](design/13-open-questions.md). The ones with
+the largest implementation impact:
+
+- **Map-size meaning** (hex resolution vs region slice) — shapes region data
+  authoring; decide before authoring all 10 regions.
+- **Deployment interpretation** (attacker-only selection unconfirmed) —
+  shapes M3.
+- **Hex capture, starting deployment, HQ placement, turn limit** — shapes
+  M1 game setup.
+- **Upkeep on/off** and **Gold formula/timing** — shapes economy code and
+  data; keep both data-driven so numbers/mechanic can change without a
+  rewrite.
+- **LAN conflict rules** and Android local-network behaviour — M4 risk;
+  prototype discovery early if transfer is a priority.
+- **Image credits** — release risk only, not a build blocker; tracked in
+  the credits file.
+- Solo/Godot-experience unknown — milestone sizing assumes learning time may
+  be needed; M0 is deliberately a thin vertical slice of navigation + data.

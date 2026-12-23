@@ -1,0 +1,126 @@
+# Strategic hex layer
+
+## The board
+
+**Locked / current mockup:**
+
+- The map **fills the entire screen**, with UI laid over it at top and
+  bottom. The map is draggable to pan (whether drag-panning stays is
+  [open](13-open-questions.md#hex-map-interaction-details)).
+- One continuous **satellite-graded tactical map per region** (graded in
+  satellite style, not true satellite photography), with borders and city
+  labels retained, behind **contiguous, gapless, semi-transparent hexes
+  tinted by terrain type**.
+- **Each hex's terrain is derived from the geography under it** — e.g. in the
+  Midwest, Lake Michigan hexes are water; Milwaukee/Chicago/Peoria hexes are
+  urban.
+- Hex tiles have **no names or labels**. Instead, large icons show the
+  building and/or squad on the hex: building pictograms and squad emblems
+  ([10](10-visual-design.md)).
+- **At most one building and one squad per hex.**
+- Fog dims explored hexes and shrouds unexplored geography
+  ([07](07-fog-of-war.md)).
+
+### Ownership display
+
+Ownership is shown as a **territory boundary inset inside each faction's
+hexes**, in the faction's primary colour — gapless hexes share edges, so a
+coloured hex border cannot work. (Supersedes an earlier border-colour
+approach.)
+
+## Buildings
+
+Approved building list:
+
+| Building | Notes |
+| --- | --- |
+| HQ | **Pre-placed** at game start; **indestructible**; a player can never place an HQ (no HQ option in Construction). Recruits squads. |
+| Barracks | In starting technology ([05](05-technology-economy.md#starting-state)). Recruits squads. |
+| Vehicle Factory | Tech-gated. Required to field vehicle units. (Naming: see open question on "vehicle depot".) |
+| Airfield | Tech-gated. Required to field air units. |
+| Supply Depot | Draft: 150 Materials, +25/turn, max two per player. |
+| Radar | Tech-gated. Extends sight / detects concealed squads ([07](07-fog-of-war.md)). |
+| Fortification | Tech-gated. Cover for defenders (draft −15% to attacker hit chance). |
+| Fortification Mk II | Stronger fortification (draft −25%). |
+
+There is **no Research Lab** (dropped; research is the between-games tech
+tree, [05](05-technology-economy.md)).
+
+### Special buildings
+
+- Special buildings are **specific, real, iconic facilities** pre-placed on
+  the map — not generic resource types. Strategic resources *are* special
+  buildings.
+- They **cannot be built and cannot be destroyed**; they grant a bonus while
+  controlled, grounded in the facility's real function (an aircraft plant
+  discounts aircraft; a bullion depository boosts income, etc.).
+- Effects were quantified in the balance pass (draft numbers).
+- Research verified 45 facilities across the 10 North America regions plus
+  15 starters on other continents (`research/`). Borderline placements are
+  [open](13-open-questions.md#special-building-region-placements).
+
+## Hex interaction
+
+**Locked / current mockup:**
+
+- Tapping an already-selected hex **with a squad** highlights every hex the
+  squad could move to or attack, based on its movement value.
+- Tapping an already-selected hex shows **action buttons at the bottom of
+  the map** (no large detail pane, no text at the bottom — buttons only):
+  - **Construction** — if the hex has no building.
+  - **Destroy Building** — if it has one (never for HQ or special buildings).
+  - **Recruit Squad** — if it is an HQ or Barracks hex.
+  - **Inspect** — opens the Hex Details overlay: hex type, ownership,
+    building with effects, squad with unit information and stats.
+  Each button opens its overlay.
+- **Hex action buttons never appear for enemy-controlled hexes.** Whether
+  view-only Inspect should appear on enemy hexes is
+  [open](13-open-questions.md#hex-map-interaction-details) (it currently
+  does).
+- Clicking the **Materials counter** at the top opens a turn-economy
+  overlay.
+- **End Turn** is always at the bottom of the hex map. With fog on, ending
+  the turn hands the device to the next player
+  ([07](07-fog-of-war.md#pass-device-hand-off)).
+- Squads can **only attack hexes containing an enemy squad**.
+
+## Construction
+
+- A building can be built on **any controlled hex** (subject to tech gates).
+- Each player can build **at most one building per turn**.
+- Construction enforces technology gates (Vehicle Factory / Airfield /
+  Radar / Fortification must be researched first).
+
+## Recruitment
+
+- Squads recruit **only at HQ or Barracks hexes**, at most **one squad per
+  HQ/Barracks per turn**.
+- A squad can be recruited only if **all its units can be fielded** — the
+  required buildings must exist (e.g. tank → Vehicle Factory, fighter →
+  Airfield). Requirements are shown as bubbles on the recruitment overlay,
+  not prose.
+- Recruitment is **blocked when the player lacks enough Materials**, the same
+  as a missing building.
+- A squad **cannot be recruited on a hex that already has a squad** — the
+  existing squad must move first.
+- Recruitment is otherwise unlimited: limited only by economy and the
+  per-turn limits above.
+
+## Squad movement on the hex map
+
+**Locked:**
+
+- A squad's hex movement is the **lowest Hex Move value among the units in
+  the squad** — the squad moves at the speed of its slowest unit.
+- **Transport exception:** units that can be transported by a transport unit
+  in the squad are not considered in that calculation.
+- Draft: an **IFV carries 3 infantry** (transport capacity was capped in the
+  balance pass).
+- Terrain affects movement cost (draft example: forest costs 2, or 1 with
+  the Pathfinder skill).
+- **Air units cannot capture or hold hexes.**
+- Movement into fog can reveal a hidden enemy squad and stop with a Contact
+  prompt ([07](07-fog-of-war.md)).
+
+Hex capture/ownership-change detail, starting deployment, and HQ placement
+are [open](13-open-questions.md#game-structure).
