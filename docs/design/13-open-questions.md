@@ -10,7 +10,8 @@ detail over the same region ([01](01-overview.md#game-configuration),
 [02](02-worlds-regions-persistence.md#regions-draft)); unit upkeep is 5% of
 unit cost per turn in Materials, inability to pay accrues a negative
 Materials balance that blocks Materials purchases until paid off, and
-players can disband squads to stop their upkeep
+players can disband squads to stop their upkeep, with no refund and no
+timing restrictions
 ([05](05-technology-economy.md#materials--the-in-game-currency),
 [06](06-strategic-layer.md#disbanding-squads)); Gold payouts occur at a
 player's elimination or at game end, whichever comes first
@@ -39,13 +40,6 @@ allowed ([06](06-strategic-layer.md#hex-interaction)); drag panning stays
   destruction / special-building values, caps, scaling) are a draft proposal
   implemented in the mockup, never explicitly approved. See
   [05](05-technology-economy.md#gold--the-meta-currency).
-
-## Disbanding detail
-
-Disbanding squads to stop upkeep is locked (2026-12-23,
-[06](06-strategic-layer.md#disbanding-squads)). Unspecified: whether
-disbanding **refunds** anything, and any **timing restrictions** on when a
-squad may be disbanded.
 
 ## Game structure
 

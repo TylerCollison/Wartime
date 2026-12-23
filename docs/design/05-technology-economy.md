@@ -109,5 +109,4 @@ Materials balance**, and **while the balance is negative they cannot
 purchase anything with Materials until the negative balance is paid off**.
 To help with this, a player **can disband squads to stop accumulating
 their upkeep cost** ([06](06-strategic-layer.md#disbanding-squads)).
-Whether disbanding refunds anything is unspecified
-([13](13-open-questions.md#disbanding-detail)).
+Disbanding refunds nothing and has no timing restrictions.

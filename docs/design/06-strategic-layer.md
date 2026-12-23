@@ -132,9 +132,9 @@ those hexes hold no building.
 squad's per-turn upkeep from accumulating further. This is the relief valve
 for a negative Materials balance from unpaid upkeep, which blocks all
 Materials purchases until paid off
-([05](05-technology-economy.md#materials--the-in-game-currency)). Whether
-disbanding refunds anything, and any timing restrictions on disbanding,
-are unspecified ([13](13-open-questions.md#disbanding-detail)).
+([05](05-technology-economy.md#materials--the-in-game-currency)).
+Disbanding refunds nothing and has no timing restrictions; it simply
+removes the squad and stops its upkeep.
 
 ## Squad movement on the hex map
 
