@@ -167,7 +167,7 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 				photo.custom_minimum_size.y + 154.0))
 	v.add_child(UI.wrap_label(str(row.get("name", "")), 15, UI.BONE))
 	v.add_child(UI.wrap_label(sub, 11, UI.MUTED))
-	if kind in ["weapon", "attachment"]:
+	if kind in ["weapon", "attachment", "armour"]:
 		if locked:
 			v.add_child(UI.wrap_label("Locked — buy %s (%d Gold) on the Technology screen" % [
 				Data.tech(gate).get("name", gate), int(Data.tech(gate).get("gold_cost", 0))],

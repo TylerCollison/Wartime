@@ -15,7 +15,18 @@ Asserts the balance/design invariants the data must keep:
 - every tech unlocks exactly one thing, except the starting Combined
   Arms Doctrine, which unlocks Barracks + the 3 starting units + their
   starting weapons
-- prerequisite graph: targets exist, acyclic, starting tech has none
+- prerequisite graph: targets exist, acyclic, starting tech has none,
+  every tech reachable from the starting doctrine, prerequisites never in a
+  later layout column (mockup columns are staged, not strict depth:
+  e.g. buildings sit in column 2 off doctrine, GBU-12 shares column 4
+  with its Fast Jets prerequisite), no item unlocked by two techs
+- mockup fidelity (audited 2026-12-23): the 62 mockup techs match
+  mockup/index.html exactly (name/category/cost/prerequisites/column/
+  description/unlocks/why/icon/image) and every unit/weapon/attachment/
+  building tech gate matches the mockup; the only extra techs are the
+  6 approved armour techs with their approved costs/prerequisites
+- gating coverage: ungated weapons are only starting M4/AT4 or the
+  default weapon of a tech-gated unit; ungated buildings only the HQ
 - armour: light/standard tier of each category is starting (ungated),
   medium/heavy tiers are tech-gated (Tyler 2026-12-23); skills ungated
 - HQ: +100 Materials/turn income (draft), singular elimination text
@@ -62,6 +73,7 @@ Run:  python3 tools/audit_data.py   (exit 1 on any failure)
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -239,6 +251,119 @@ def main() -> int:
     for t in techs:
         if state.get(t["id"], 0) == 0:
             visit(t["id"], [t["id"]])
+
+    # ---- progression shape: reachability, columns, duplicate unlocks
+    reachable = {"doctrine"}
+    grew = True
+    while grew:
+        grew = False
+        for t in techs:
+            if t["id"] not in reachable and all(
+                    p in reachable for p in t["prerequisites"]):
+                reachable.add(t["id"])
+                grew = True
+    check(reachable == set(by_id["techs"]),
+          f"techs unreachable from doctrine: "
+          f"{sorted(set(by_id['techs']) - reachable)}")
+    for t in techs:
+        for p in t["prerequisites"]:
+            if p in by_id["techs"]:
+                check(by_id["techs"][p]["column"] <= t["column"],
+                      f"tech {t['id']}: prerequisite {p} not in an "
+                      f"later column")
+    seen_unlocks = {}
+    for t in techs:
+        for u in t["unlocks"]:
+            key = (u["kind"], u["id"])
+            check(key not in seen_unlocks,
+                  f"{key} unlocked by both {seen_unlocks.get(key)} "
+                  f"and {t['id']}")
+            seen_unlocks[key] = t["id"]
+    doctrine_set = {(u["kind"], u["id"]) for u in
+                    by_id["techs"]["doctrine"]["unlocks"]}
+    check(doctrine_set == {("building", "barracks"), ("unit", "infantry"),
+                           ("unit", "recon"), ("unit", "antitank"),
+                           ("weapon", "m4"), ("weapon", "at4")},
+          f"doctrine unlocks {sorted(doctrine_set)} != Barracks + "
+          f"3 starting units + M4/AT4")
+    for w in weapons:
+        if w["tech_gate"] is None and not w["starting"]:
+            check(any(by_id["units"][uid]["tech_gate"] is not None
+                      for uid in w["default_for_units"]),
+                  f"weapon {w['id']}: ungated but not starting and not "
+                  f"the default weapon of a tech-gated unit")
+    for b in buildings:
+        check(b["tech_gate"] is not None or b["id"] == "hq",
+              f"building {b['id']}: ungated (only HQ may be)")
+
+    # ---- mockup fidelity: 62 mockup techs + gates match exactly;
+    # ---- only extras are the 6 approved armour techs (Tyler 2026-12-23)
+    html = (REPO / "mockup" / "index.html").read_text(encoding="utf-8")
+    mockup_techs = {}
+    for line in html.splitlines():
+        s_ = line.strip()
+        if s_.startswith("{id:'") and ",col:" in s_:
+            def fld(k, s_=s_):
+                m = re.search(k + r":'((?:[^'\\]|\\.)*)'", s_)
+                return m.group(1) if m else None
+            pr = re.search(r"prereq:\[([^\]]*)\]", s_)
+            mockup_techs[fld("id")] = {
+                "name": fld("name"), "category": fld("cat"),
+                "gold_cost": int(re.search(r"cost:(\d+)", s_).group(1)),
+                "column": int(re.search(r"col:(\d+)", s_).group(1)),
+                "prerequisites": re.findall(r"'([^']*)'", pr.group(1))
+                if pr else [],
+                "description": fld("desc"), "unlocks_text": fld("unlocks"),
+                "why_text": fld("why"), "icon": fld("icon"),
+                "image": (fld("img") or "") + ".webp"}
+    check(len(mockup_techs) == 62,
+          f"parsed {len(mockup_techs)} mockup techs != 62")
+    armour_techs = {
+        "bodyarmour": (40, ["doctrine"], "inf_med"),
+        "heavybodyarmour": (70, ["bodyarmour"], "inf_heavy"),
+        "uparmour": (50, ["vehfactory"], "veh_med"),
+        "heavyveharmour": (90, ["uparmour"], "veh_heavy"),
+        "counterfit": (50, ["airfield"], "air_med"),
+        "armouredfit": (90, ["counterfit"], "air_heavy")}
+    check(set(by_id["techs"]) - set(mockup_techs) == set(armour_techs),
+          f"non-mockup techs {sorted(set(by_id['techs']) - set(mockup_techs))}"
+          f" != the 6 approved armour techs")
+    for tid, exp in mockup_techs.items():
+        t = by_id["techs"].get(tid)
+        check(t is not None, f"mockup tech {tid} missing from data")
+        if t:
+            for k, v in exp.items():
+                check(t[k] == v,
+                      f"tech {tid}: {k} {t[k]!r} != mockup {v!r}")
+    for tid, (cost, prereq, armour_id) in armour_techs.items():
+        t = by_id["techs"].get(tid, {})
+        check(t.get("gold_cost") == cost and t.get("prerequisites") == prereq
+              and t.get("unlock") == {"kind": "armour", "id": armour_id},
+              f"armour tech {tid}: cost/prereq/unlock drifted from the "
+              f"approved 2026-12-23 values")
+    catalog = html[html.index("var INF_WEAPONS"):html.index("var UNIT_BY_ID")]
+    for line in catalog.splitlines():
+        m = re.search(r"\{id:'(\w+)',name:", line)
+        if m:
+            tr = re.search(r"techReq:'(\w+)'", line)
+            check(by_id["units"][m.group(1)]["tech_gate"]
+                  == (tr.group(1) if tr else None),
+                  f"unit {m.group(1)}: tech gate != mockup")
+    for v, gate in re.findall(r"\{v:'(\w+)'(?:,tech:'(\w+)')?", catalog):
+        check(by_id["weapons"][v]["tech_gate"] == (gate or None),
+              f"weapon {v}: tech gate != mockup")
+    att_region = html[html.index("var ATTACHMENT_DEFS"):
+                      html.index("var ATTACH_TYPES_BY_CAT")]
+    for key, gate in re.findall(r"(\w+):\{tech:'(\w+)'", att_region):
+        check(by_id["attachments"][key]["tech_gate"] == gate,
+              f"attachment {key}: tech gate != mockup")
+    build_menu = re.search(r"var BUILD_MENU=\[(.*?)\];", html).group(1)
+    name_to_building = {b["name"]: b for b in buildings}
+    for name, cost, _pic, _photo, gate in re.findall(
+            r"\['([^']+)',(\d+),'([^']+)','([^']+)','(\w+)'\]", build_menu):
+        b = name_to_building[name]
+        check(b["tech_gate"] == gate and b["materials_cost"] == int(cost),
+              f"building {name}: gate/cost != mockup BUILD_MENU")
 
     # ---- armour gating + skills ungated + HQ income (Tyler 2026-12-23)
     for a in armour:

@@ -106,6 +106,8 @@ func _build() -> void:
 	zoom_in.pressed.connect(func(): _tree.zoom_by(1.25))
 	sub.add_child(zoom_in)
 	hv.add_child(sub)
+	# Mockup era bar; no tier/column labels (tiers removed 2026-12-21).
+	v.add_child(UI.telemetry("MODERN ERA — COMBINED ARMS TREE", 11, UI.MUTED))
 	# Pan/zoom tree fills the rest of the screen.
 	_tree = TechTreeScript.new()
 	_tree.name = "TechTree"
@@ -133,7 +135,7 @@ func _build() -> void:
 	_build_detail_sheet()
 
 func _layout() -> Dictionary:
-	# Columns by prerequisite depth (data `column`). Within a column,
+	# Mockup staged columns (data `column`; not strict depth). Within a column,
 	# order by prerequisite position (barycenter passes) and place
 	# each node near its prerequisites' height so connector elbows
 	# stay short and traceable instead of crossing the whole tree.
@@ -195,7 +197,7 @@ func _layout() -> Dictionary:
 	var col_labels := []
 	for col in max_col + 1:
 		col_x.append(PAD + col * (NODE_W + COL_GAP) + NODE_W / 2.0)
-		col_labels.append("FOUNDATION" if col == 0 else "TIER %d" % col)
+		col_labels.append("")
 	return {"rects": rects,
 		"size": Vector2(PAD * 2 + (max_col + 1) * NODE_W + max_col * COL_GAP,
 			max_bottom + PAD),

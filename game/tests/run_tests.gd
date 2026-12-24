@@ -19,6 +19,64 @@ static func run(main: Control) -> bool:
 	ok = _check("heavy vehicle armour gated", str(Data.armour_def("veh_heavy").get("tech_gate", "")) == "heavyveharmour") and ok
 	ok = _check("HQ income 100", int(Data.building("hq").get("materials_income_per_turn", 0)) == 100) and ok
 
+	# Tech progression invariants (mockup tree + approved armour techs,
+	# audited 2026-12-23; tools/audit_data.py compares against the mockup).
+	ok = _check("only starting tech is doctrine",
+		Data.starting_tech_ids() == ["doctrine"]) and ok
+	var reachable := {"doctrine": true}
+	var grew := true
+	while grew:
+		grew = false
+		for t in Data.techs:
+			if reachable.has(t["id"]):
+				continue
+			var ready := true
+			for p in t.get("prerequisites", []):
+				if not reachable.has(p):
+					ready = false
+			if ready:
+				reachable[t["id"]] = true
+				grew = true
+	ok = _check("every tech reachable from doctrine",
+		reachable.size() == Data.techs.size()) and ok
+	var one_unlock := true
+	var prereq_earlier := true
+	for t in Data.techs:
+		if t["id"] != "doctrine" and t.get("unlocks", []).size() != 1:
+			one_unlock = false
+		for p in t.get("prerequisites", []):
+			if int(Data.tech(str(p)).get("column", 99)) > int(t.get("column", 0)):
+				prereq_earlier = false
+	ok = _check("one unlock per tech (doctrine excepted)", one_unlock) and ok
+	ok = _check("prerequisites not in later columns", prereq_earlier) and ok
+	# Ungated weapons are only the starting M4/AT4 or the default weapon
+	# of a tech-gated unit; ungated buildings only the pre-placed HQ.
+	var weapon_coverage := true
+	for wpn in Data.weapons:
+		if str(wpn.get("tech_gate", "")) == "" and not wpn.get("starting", false):
+			var defaults_gated := false
+			for uid in wpn.get("default_for_units", []):
+				if str(Data.unit(str(uid)).get("tech_gate", "")) != "":
+					defaults_gated = true
+			if not defaults_gated:
+				weapon_coverage = false
+	ok = _check("weapon gating coverage", weapon_coverage) and ok
+	var building_coverage := true
+	for b in Data.buildings:
+		if str(b.get("tech_gate", "")) == "" and b["id"] != "hq":
+			building_coverage = false
+	ok = _check("building gating coverage (HQ excepted)", building_coverage) and ok
+	ok = _check("armour tech chain costs/prereqs",
+		int(Data.tech("bodyarmour").get("gold_cost", 0)) == 40
+		and int(Data.tech("heavybodyarmour").get("gold_cost", 0)) == 70
+		and Data.tech("heavybodyarmour").get("prerequisites", []) == ["bodyarmour"]
+		and int(Data.tech("uparmour").get("gold_cost", 0)) == 50
+		and Data.tech("uparmour").get("prerequisites", []) == ["vehfactory"]
+		and int(Data.tech("heavyveharmour").get("gold_cost", 0)) == 90
+		and int(Data.tech("counterfit").get("gold_cost", 0)) == 50
+		and Data.tech("counterfit").get("prerequisites", []) == ["airfield"]
+		and int(Data.tech("armouredfit").get("gold_cost", 0)) == 90) and ok
+
 	# Fresh install: no save file -> zero factions, zero worlds.
 	Store.save_path = "user://wartime_test_save.json"
 	if FileAccess.file_exists(Store.save_path):
@@ -644,6 +702,13 @@ static func run(main: Control) -> bool:
 	main._show("loadouts", {"faction_id": fid, "squad_id": squad_id, "unit_index": 0}, true)
 	for i in 5:
 		await main.get_tree().process_frame
+	# Locked armour shows its tech + Gold note like weapons/attachments
+	# (M0.9 tech-tree audit fix).
+	var armour_note := false
+	for n in main.find_children("*", "Label", true, false):
+		if "Locked — buy Medium Body Armour (40 Gold)" in (n as Label).text:
+			armour_note = true
+	ok = _check("locked armour card shows tech/Gold note", armour_note) and ok
 	var none_symbol := main.find_child("NoneSymbol", true, false) as Control
 	var none_box := main.find_child("NoneImageBox", true, false) as Control
 	var none_label := main.find_child("NoneLabel", true, false) as Control

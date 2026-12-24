@@ -17,14 +17,30 @@ Two currencies, deliberately separated:
 - It is a Civ-style **prerequisite tree**: techs connected by prerequisite
   lines, purchasable only after their prerequisites are unlocked, with
   progression logically and realistically grounded.
-- **No tiers.** Layout is by prerequisite depth only. (Tiers were removed
-  2026-12-21; gating is research + cost, never origin or tier.)
+- **No tiers.** Layout follows the mockup's staged columns (0–4):
+  prerequisites are never in a later column, but columns are not strict
+  prerequisite depth (e.g. the building techs sit in column 2 off the
+  doctrine, and GBU-12 shares column 4 with its Fast Jets prerequisite).
+  (Tiers were removed 2026-12-21; gating is research + cost, never
+  origin or tier.)
 - **One unlock per tech.** Unlocks were deliberately broken up (17 → 41 → 64
   → 62 after removals) so every tech unlocks exactly one unit, building,
   weapon, attachment, or armour option.
 - **68 techs** in the current tree (62 after the 2026-12-22 balance pass,
   plus 6 armour techs added 2026-12-23, below).
 - Technology is accessible **only from the Faction Editor**.
+- **Audited against the mockup 2026-12-23:** the implemented tree
+  matches the mockup's 62 techs exactly (name, category, cost,
+  prerequisites, column, text, image) and every unit/weapon/attachment/
+  building gate matches the mockup; the only additions are the 6 armour
+  techs above. `tools/audit_data.py` now asserts this fidelity plus
+  reachability from the doctrine, one unlock per tech, and gating
+  coverage on every run. One presentation fix from the audit: locked
+  armour cards in Loadouts now show the same "Locked — buy … (… Gold)"
+  note as locked weapons/attachments, and the Technology
+  screen's "TIER 1–4" column labels (tier labels were removed
+  2026-12-21; the mockup has only the "Modern Era — Combined Arms
+  Tree" era bar) were removed.
 
 ### Starting state
 
@@ -60,6 +76,7 @@ After the balance pass, draft bands:
 | Heavy armour | 70–90 Gold |
 | Basic unit/building techs | 80–95 Gold |
 | Advanced attachments | ≤ 130 Gold |
+| Advanced units | 180–260 Gold (accepted 2026-12-23) |
 
 Design intent (locked): a **basic tech costs about a winner's take** from one
 game; advanced techs require **saving across games**. Aircraft-attachment
