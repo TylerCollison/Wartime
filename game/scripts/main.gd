@@ -71,7 +71,11 @@ func _seed_params(screen: String) -> Dictionary:
 	if not Store.factions.is_empty():
 		p["faction_id"] = Store.factions[0]["id"]
 	if not Store.worlds.is_empty():
-		p["world_id"] = Store.worlds[0]["id"]
+		var wi := 0
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--world-index="):
+				wi = clampi(int(arg.trim_prefix("--world-index=")), 0, Store.worlds.size() - 1)
+		p["world_id"] = Store.worlds[wi]["id"]
 	if not Data.units.is_empty():
 		p["unit_id"] = Data.units[0]["id"]
 	p["region_id"] = "midwest"
@@ -197,10 +201,17 @@ func _capture(path: String) -> void:
 	# (screenshots of pop-ups/panels, e.g. Add Faction).
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--press="):
-			var want := arg.trim_prefix("--press=").to_upper()
+			var want := arg.trim_prefix("--press=").replace("_", " ").to_upper()
 			for node in find_children("*", "Button", true, false):
-				if want in (node as Button).text.to_upper():
-					(node as Button).pressed.emit()
+				var b := node as Button
+				var hit := want in b.text.to_upper()
+				if not hit and b.is_visible_in_tree() and not b.disabled:
+					for sub in b.find_children("*", "Label", true, false):
+						if want in (sub as Label).text.to_upper():
+							hit = true
+							break
+				if hit:
+					b.pressed.emit()
 					break
 			for i in 6:
 				await get_tree().process_frame

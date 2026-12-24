@@ -46,10 +46,11 @@ func world() -> Dictionary:
 
 ## Mockup overlay sheet: dark backdrop, sheet with 3px brass top border
 ## (red for destroy/contact), h2 33px. Returns [overlay, content vbox].
-func overlay_sheet(width: int = 560, red_top: bool = false) -> Array:
+func overlay_sheet(width: int = 560, red_top: bool = false,
+		muted: bool = false) -> Array:
 	var overlay := ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0.016, 0.031, 0.047, 0.84)
+	overlay.color = Color(0.016, 0.031, 0.047, 0.55 if muted else 0.84)
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -62,7 +63,7 @@ func overlay_sheet(width: int = 560, red_top: bool = false) -> Array:
 	panel.add_theme_stylebox_override("panel", ps)
 	# top accent bar
 	var accent := ColorRect.new()
-	accent.color = UI.RED if red_top else UI.BRASS_DARK
+	accent.color = UI.RED if red_top else (UI.HAIRLINE if muted else UI.BRASS_DARK)
 	accent.custom_minimum_size = Vector2(0, 3)
 	accent.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,14 +90,22 @@ func _cap_overlay_height(scroll: ScrollContainer, content: Control) -> void:
 		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	apply.call_deferred()
 
+## Confirmation pop-up (Tyler M0.8): compact and muted — small
+## content-sized sheet, light backdrop, no brass accent bar.
 func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
-	var parts := overlay_sheet(440)
+	var parts := overlay_sheet(360, false, true)
 	var overlay: ColorRect = parts[0]
 	var v: VBoxContainer = parts[1]
-	v.add_child(UI.title(title_text, 25))
+	var title := UI.title(title_text, 21)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size.x = 324
+	v.add_child(title)
 	if body != "":
-		v.add_child(UI.wrap_label(body, 14, UI.MUTED))
-	var row := UI.hbox()
+		var body_l := UI.wrap_label(body, 13, UI.MUTED)
+		body_l.custom_minimum_size.x = 324
+		v.add_child(body_l)
+	var row := UI.vbox(8)
+	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var yes := UI.dialog_button(yes_text)
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func():

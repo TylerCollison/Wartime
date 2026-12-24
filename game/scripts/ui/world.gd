@@ -44,10 +44,8 @@ func _ready() -> void:
 	scroll_v.add_child(head)
 	scroll_v.add_child(UI.hairline())
 	_add_panel = UI.panel()
-	_add_panel.custom_minimum_size = Vector2(640, 0)
-	_add_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var aps: StyleBoxFlat = _add_panel.get_theme_stylebox("panel").duplicate()
-	aps.border_color = UI.HAIRLINE
+	aps.border_color = Color(UI.BRASS, 0.72)
 	aps.border_width_left = 3
 	_add_panel.add_theme_stylebox_override("panel", aps)
 	_add_panel.visible = false
@@ -290,7 +288,7 @@ func _refresh_add_panel() -> void:
 	var w := world()
 	var v := UI.vbox(8)
 	_add_panel.add_child(v)
-	v.add_child(UI.title("Add Faction to " + str(w.get("name", "")), 24))
+	v.add_child(UI.title("Add Faction to " + str(w.get("name", "")), 27))
 	var joinable := 0
 	for f in Store.factions:
 		var already: bool = f["id"] in w.get("faction_ids", [])
