@@ -1,976 +1,1156 @@
 {
-  "armour_gates": {
-    "air_heavy": "armouredfit",
-    "air_med": "counterfit",
-    "inf_heavy": "heavybodyarmour",
-    "inf_med": "bodyarmour",
-    "veh_heavy": "heavyveharmour",
-    "veh_med": "uparmour"
+ "armour_gates": {
+  "air_heavy": "armouredfit",
+  "air_med": "counterfit",
+  "inf_heavy": "heavybodyarmour",
+  "inf_med": "bodyarmour",
+  "veh_heavy": "heavyveharmour",
+  "veh_med": "uparmour"
+ },
+ "armour_techs": [
+  {
+   "category": "Armour",
+   "column": 1,
+   "description": "Plate carriers with medium plates for infantry: +2 HP at no mobility cost.",
+   "gold_cost": 40,
+   "icon": "⛨",
+   "id": "bodyarmour",
+   "image": "arm-inf-med.webp",
+   "name": "Medium Body Armour",
+   "prerequisites": [
+    "doctrine"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "inf_med",
+    "kind": "armour"
+   },
+   "unlocks_text": "Medium plates option in infantry Loadouts.",
+   "why_text": "Issued light kit first; plates are the first protection upgrade."
   },
-  "armour_techs": [
-    {
-      "category": "Armour",
-      "column": 1,
-      "description": "Plate carriers with medium plates for infantry: +2 HP at no mobility cost.",
-      "gold_cost": 40,
-      "icon": "⛨",
-      "id": "bodyarmour",
-      "image": "arm-inf-med.webp",
-      "name": "Medium Body Armour",
-      "prerequisites": [
-        "doctrine"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "inf_med",
-        "kind": "armour"
-      },
-      "unlocks_text": "Medium plates option in infantry Loadouts.",
-      "why_text": "Issued light kit first; plates are the first protection upgrade."
-    },
-    {
-      "category": "Armour",
-      "column": 2,
-      "description": "Heavy plates for infantry: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
-      "gold_cost": 70,
-      "icon": "⛨",
-      "id": "heavybodyarmour",
-      "image": "arm-inf-heavy.webp",
-      "name": "Heavy Body Armour",
-      "prerequisites": [
-        "bodyarmour"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "inf_heavy",
-        "kind": "armour"
-      },
-      "unlocks_text": "Heavy plates option in infantry Loadouts.",
-      "why_text": "Heavy plates build on the medium plate programme already in service."
-    },
-    {
-      "category": "Armour",
-      "column": 3,
-      "description": "Up-armoured package for vehicles: +2 HP at no mobility cost.",
-      "gold_cost": 50,
-      "icon": "⛨",
-      "id": "uparmour",
-      "image": "arm-veh-med.webp",
-      "name": "Vehicle Up-Armouring",
-      "prerequisites": [
-        "vehfactory"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "veh_med",
-        "kind": "armour"
-      },
-      "unlocks_text": "Up-armoured option in vehicle Loadouts.",
-      "why_text": "Add-on vehicle armour needs a vehicle factory to fit it."
-    },
-    {
-      "category": "Armour",
-      "column": 4,
-      "description": "Heavy armour package for vehicles: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
-      "gold_cost": 90,
-      "icon": "⛨",
-      "id": "heavyveharmour",
-      "image": "arm-veh-heavy.webp",
-      "name": "Heavy Vehicle Armour",
-      "prerequisites": [
-        "uparmour"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "veh_heavy",
-        "kind": "armour"
-      },
-      "unlocks_text": "Heavy package option in vehicle Loadouts.",
-      "why_text": "The heavy package extends the up-armouring programme."
-    },
-    {
-      "category": "Armour",
-      "column": 3,
-      "description": "Countermeasures fit for aircraft: +2 HP at no mobility cost.",
-      "gold_cost": 50,
-      "icon": "⛨",
-      "id": "counterfit",
-      "image": "arm-air-med.webp",
-      "name": "Aircraft Countermeasures Fit",
-      "prerequisites": [
-        "airfield"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "air_med",
-        "kind": "armour"
-      },
-      "unlocks_text": "Countermeasures fit option in aircraft Loadouts.",
-      "why_text": "Aircraft protection fits are installed at an airfield."
-    },
-    {
-      "category": "Armour",
-      "column": 4,
-      "description": "Armoured fit for aircraft: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
-      "gold_cost": 90,
-      "icon": "⛨",
-      "id": "armouredfit",
-      "image": "arm-air-heavy.webp",
-      "name": "Armoured Aircraft Fit",
-      "prerequisites": [
-        "counterfit"
-      ],
-      "starting": false,
-      "unlock": {
-        "id": "air_heavy",
-        "kind": "armour"
-      },
-      "unlocks_text": "Armoured fit option in aircraft Loadouts.",
-      "why_text": "The armoured fit builds on the countermeasures fit."
-    }
-  ],
-  "building_overrides": {
-    "hq": {
-      "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · Each player has one HQ in a region; losing it eliminates that player.",
-      "materials_income_per_turn": 100
-    },
-    "supply_depot": {
-      "materials_income_per_turn": 25
-    }
+  {
+   "category": "Armour",
+   "column": 2,
+   "description": "Heavy plates for infantry: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+   "gold_cost": 70,
+   "icon": "⛨",
+   "id": "heavybodyarmour",
+   "image": "arm-inf-heavy.webp",
+   "name": "Heavy Body Armour",
+   "prerequisites": [
+    "bodyarmour"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "inf_heavy",
+    "kind": "armour"
+   },
+   "unlocks_text": "Heavy plates option in infantry Loadouts.",
+   "why_text": "Heavy plates build on the medium plate programme already in service."
   },
-  "comment": "Authored data not present in the mockup, merged by tools/extract_mockup_data.py on every run so re-extraction never wipes it. Decisions: Tyler 2026-12-23 — armour locked behind techs; HQ produces income, one HQ per player per region. Special buildings approved by Tyler 2026-12-23 (45 North America facilities; Fort Knox KY and Oak Ridge TN in Midwest) authored here except the 4 mockup Midwest facilities, whose location/effects fields come from special_building_overrides; draft numbers normalised per docs/design/06.",
-  "special_buildings": [
-    {
-      "id": "joint_base_elmendorf_richardson",
-      "name": "Joint Base Elmendorf-Richardson",
-      "region": "alaska",
-      "location": "Anchorage, Alaska",
-      "effect_text": "Special building — Arctic air-power hub. Effect: aircraft cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "aircraft",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "eielson_afb",
-      "name": "Eielson AFB",
-      "region": "alaska",
-      "location": "Fairbanks, Alaska",
-      "effect_text": "Special building — Arctic fighter base. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "fighter",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "valdez_marine_terminal",
-      "name": "Valdez Marine Terminal",
-      "region": "alaska",
-      "location": "Valdez, Alaska",
-      "effect_text": "Special building — Trans-Alaska Pipeline terminus. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "fort_wainwright",
-      "name": "Fort Wainwright",
-      "region": "alaska",
-      "location": "Fairbanks, Alaska",
-      "effect_text": "Special building — Arctic airborne post. Effect: infantry cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "infantry",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "cfb_esquimalt",
-      "name": "CFB Esquimalt",
-      "region": "western_canada",
-      "location": "Esquimalt, British Columbia",
-      "effect_text": "Special building — Pacific naval base and dockyard. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "cfb_cold_lake",
-      "name": "CFB Cold Lake",
-      "region": "western_canada",
-      "location": "Cold Lake, Alberta",
-      "effect_text": "Special building — Fighter training base and weapons range. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "fighter",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "port_of_vancouver",
-      "name": "Port of Vancouver",
-      "region": "western_canada",
-      "location": "Vancouver, British Columbia",
-      "effect_text": "Special building — Canada's largest port. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "syncrude_mildred_lake",
-      "name": "Syncrude Mildred Lake",
-      "region": "western_canada",
-      "location": "Fort McMurray, Alberta",
-      "effect_text": "Special building — Athabasca oil-sands operation. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-refinery",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "cfb_halifax",
-      "name": "CFB Halifax",
-      "region": "eastern_canada",
-      "location": "Halifax, Nova Scotia",
-      "effect_text": "Special building — Atlantic naval base and dockyard. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "cfb_trenton",
-      "name": "CFB Trenton",
-      "region": "eastern_canada",
-      "location": "Quinte West, Ontario",
-      "effect_text": "Special building — Air-mobility hub. Effect: your squads get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "hex_move",
-          "scope": "all_squads",
-          "hex_move": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "cfb_bagotville",
-      "name": "CFB Bagotville",
-      "region": "eastern_canada",
-      "location": "Saguenay, Quebec",
-      "effect_text": "Special building — Fighter base. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "fighter",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "boeing_everett_factory",
-      "name": "Boeing Everett Factory",
-      "region": "pacific_northwest",
-      "location": "Everett, Washington",
-      "effect_text": "Special building — Airplane assembly plant. Effect: aircraft cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "aircraft",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-factory",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "naval_base_kitsap",
-      "name": "Naval Base Kitsap",
-      "region": "pacific_northwest",
-      "location": "Bremerton, Washington",
-      "effect_text": "Special building — Trident submarine base. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "squad_sight",
-          "sight": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "grand_coulee_dam",
-      "name": "Grand Coulee Dam",
-      "region": "pacific_northwest",
-      "location": "Grant County, Washington",
-      "effect_text": "Special building — Columbia River hydroelectric dam. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-dam",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "joint_base_lewis_mcchord",
-      "name": "Joint Base Lewis-McChord",
-      "region": "pacific_northwest",
-      "location": "Lakewood, Washington",
-      "effect_text": "Special building — Joint Army/Air Force power-projection base. Effect: ground units cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "ground",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "naval_base_san_diego",
-      "name": "Naval Base San Diego",
-      "region": "california_southwest",
-      "location": "San Diego, California",
-      "effect_text": "Special building — Pacific Fleet homeport. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "hoover_dam",
-      "name": "Hoover Dam",
-      "region": "california_southwest",
-      "location": "Boulder City, Nevada",
-      "effect_text": "Special building — Colorado River hydroelectric dam. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-dam",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "edwards_afb",
-      "name": "Edwards AFB",
-      "region": "california_southwest",
-      "location": "Lancaster, California",
-      "effect_text": "Special building — Flight-test centre. Effect: aircraft get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "aircraft",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "los_alamos_national_laboratory",
-      "name": "Los Alamos National Laboratory",
-      "region": "california_southwest",
-      "location": "Los Alamos, New Mexico",
-      "effect_text": "Special building — National-security research laboratory. Effect: +10 Gold at game results if you hold it at game end while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "gold_at_results",
-          "gold": 10,
-          "condition": "held_at_game_end"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "white_sands_missile_range",
-      "name": "White Sands Missile Range",
-      "region": "california_southwest",
-      "location": "Las Cruces, New Mexico",
-      "effect_text": "Special building — Missile test range. Effect: artillery and missile units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "artillery_missile",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "nellis_afb",
-      "name": "Nellis AFB",
-      "region": "california_southwest",
-      "location": "Las Vegas, Nevada",
-      "effect_text": "Special building — Red Flag air-combat training. Effect: air units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "aircraft",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "offutt_afb",
-      "name": "Offutt AFB",
-      "region": "great_plains",
-      "location": "Bellevue, Nebraska",
-      "effect_text": "Special building — Strategic Command headquarters. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "squad_sight",
-          "sight": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "minot_afb",
-      "name": "Minot AFB",
-      "region": "great_plains",
-      "location": "Minot, North Dakota",
-      "effect_text": "Special building — Bomber and ICBM base. Effect: artillery and missile units deal +1 damage while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "damage_bonus",
-          "scope": "artillery_missile",
-          "damage": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "tinker_afb",
-      "name": "Tinker AFB",
-      "region": "great_plains",
-      "location": "Oklahoma City, Oklahoma",
-      "effect_text": "Special building — Air logistics depot. Effect: aircraft upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "upkeep_discount",
-          "scope": "aircraft",
-          "percent": 20,
-          "max_saving_per_turn": 20
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-depot",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "fort_riley",
-      "name": "Fort Riley",
-      "region": "great_plains",
-      "location": "Junction City, Kansas",
-      "effect_text": "Special building — Home of the 1st Infantry Division. Effect: infantry get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "infantry",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "us_bullion_depository",
-      "name": "U.S. Bullion Depository (Fort Knox)",
-      "region": "midwest",
-      "location": "Fort Knox, Kentucky",
-      "effect_text": "Special building — U.S. gold reserve vault. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-vault",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "oak_ridge_national_laboratory",
-      "name": "Oak Ridge National Laboratory",
-      "region": "midwest",
-      "location": "Oak Ridge, Tennessee",
-      "effect_text": "Special building — Manhattan Project Secret City laboratory. Effect: +10 Gold at game results if you hold it at game end while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "gold_at_results",
-          "gold": 10,
-          "condition": "held_at_game_end"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "west_point",
-      "name": "West Point",
-      "region": "northeast",
-      "location": "West Point, New York",
-      "effect_text": "Special building — U.S. Military Academy. Effect: all your units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "all_units",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-academy",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "portsmouth_naval_shipyard",
-      "name": "Portsmouth Naval Shipyard",
-      "region": "northeast",
-      "location": "Kittery, Maine",
-      "effect_text": "Special building — Submarine overhaul shipyard. Effect: vehicle upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "upkeep_discount",
-          "scope": "vehicle",
-          "percent": 20,
-          "max_saving_per_turn": 20
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-shipyard",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "picatinny_arsenal",
-      "name": "Picatinny Arsenal",
-      "region": "northeast",
-      "location": "Morris County, New Jersey",
-      "effect_text": "Special building — Armaments research and manufacturing. Effect: infantry weapons and attachments cost −20% Materials (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "loadout_discount",
-          "scope": "infantry_weapons_attachments",
-          "percent": 20,
-          "max_saving_per_turn": 20
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-arsenal",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "naval_submarine_base_new_london",
-      "name": "Naval Submarine Base New London",
-      "region": "northeast",
-      "location": "Groton, Connecticut",
-      "effect_text": "Special building — Submarine base and school. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "squad_sight",
-          "sight": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "fort_bragg",
-      "name": "Fort Bragg",
-      "region": "southeast",
-      "location": "Fayetteville, North Carolina",
-      "effect_text": "Special building — Home of the Airborne and Special Forces. Effect: Special Forces Operators cost −20% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "special_forces_operator",
-          "percent": 20,
-          "max_saving_per_turn": 40
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "naval_station_norfolk",
-      "name": "Naval Station Norfolk",
-      "region": "southeast",
-      "location": "Norfolk, Virginia",
-      "effect_text": "Special building — World's largest naval station. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "kennedy_space_center",
-      "name": "Kennedy Space Center",
-      "region": "southeast",
-      "location": "Merritt Island, Florida",
-      "effect_text": "Special building — NASA launch centre. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "squad_sight",
-          "sight": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "fort_benning",
-      "name": "Fort Benning",
-      "region": "southeast",
-      "location": "Columbus, Georgia",
-      "effect_text": "Special building — Maneuver Center of Excellence. Effect: infantry and armour get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "infantry_armour",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "redstone_arsenal",
-      "name": "Redstone Arsenal / Marshall Space Flight Center",
-      "region": "southeast",
-      "location": "Huntsville, Alabama",
-      "effect_text": "Special building — Army missile and NASA rocket centre. Effect: artillery and missile units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "accuracy_aura",
-          "scope": "artillery_missile",
-          "accuracy": 4,
-          "aura_rule": "highest_accuracy_aura_only"
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "eglin_afb",
-      "name": "Eglin AFB",
-      "region": "southeast",
-      "location": "Valparaiso, Florida",
-      "effect_text": "Special building — Air-delivered weapons test complex. Effect: air-delivered weapons deal +1 damage while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "damage_bonus",
-          "scope": "air_delivered_weapons",
-          "damage": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "miraflores_locks",
-      "name": "Miraflores Locks (Panama Canal)",
-      "region": "mexico_central_america",
-      "location": "Panama City, Panama",
-      "effect_text": "Special building — Panama Canal lock station. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 25
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-canal",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "olmeca_refinery",
-      "name": "Olmeca Refinery (Dos Bocas)",
-      "region": "mexico_central_america",
-      "location": "Paraíso, Tabasco, Mexico",
-      "effect_text": "Special building — Pemex oil refinery. Effect: vehicle upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "upkeep_discount",
-          "scope": "vehicle",
-          "percent": 20,
-          "max_saving_per_turn": 20
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-refinery",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "santa_lucia_afb",
-      "name": "Santa Lucía AFB / Felipe Ángeles Airport",
-      "region": "mexico_central_america",
-      "location": "Zumpango, State of Mexico, Mexico",
-      "effect_text": "Special building — Mexican Air Force main base and airport. Effect: your squads get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "hex_move",
-          "scope": "all_squads",
-          "hex_move": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    },
-    {
-      "id": "soto_cano_air_base",
-      "name": "Soto Cano Air Base",
-      "region": "mexico_central_america",
-      "location": "Comayagua, Honduras",
-      "effect_text": "Special building — Regional airlift hub. Effect: your squads containing air units get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
-      "effects": [
-        {
-          "type": "hex_move",
-          "scope": "squads_containing_air_units",
-          "hex_move": 1
-        }
-      ],
-      "destructible": false,
-      "pre_placed": true,
-      "image": null,
-      "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
-    }
-  ],
-  "special_building_overrides": {
-    "rock_island_arsenal": {
-      "location": "Rock Island, Illinois",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "vehicle",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ]
-    },
-    "wright_patterson_afb": {
-      "location": "Dayton, Ohio",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "aircraft",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        }
-      ]
-    },
-    "whiteman_afb": {
-      "location": "Knob Noster, Missouri",
-      "effects": [
-        {
-          "type": "recruit_discount",
-          "scope": "aircraft",
-          "percent": 10,
-          "max_saving_per_turn": 40
-        },
-        {
-          "type": "enemy_radar_sight",
-          "scope": "air_squads",
-          "sight": -1
-        }
-      ]
-    },
-    "scott_afb": {
-      "location": "Belleville, Illinois",
-      "effects": [
-        {
-          "type": "materials_income",
-          "materials_per_turn": 30
-        }
-      ]
-    }
+  {
+   "category": "Armour",
+   "column": 3,
+   "description": "Up-armoured package for vehicles: +2 HP at no mobility cost.",
+   "gold_cost": 50,
+   "icon": "⛨",
+   "id": "uparmour",
+   "image": "arm-veh-med.webp",
+   "name": "Vehicle Up-Armouring",
+   "prerequisites": [
+    "vehfactory"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "veh_med",
+    "kind": "armour"
+   },
+   "unlocks_text": "Up-armoured option in vehicle Loadouts.",
+   "why_text": "Add-on vehicle armour needs a vehicle factory to fit it."
+  },
+  {
+   "category": "Armour",
+   "column": 4,
+   "description": "Heavy armour package for vehicles: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+   "gold_cost": 90,
+   "icon": "⛨",
+   "id": "heavyveharmour",
+   "image": "arm-veh-heavy.webp",
+   "name": "Heavy Vehicle Armour",
+   "prerequisites": [
+    "uparmour"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "veh_heavy",
+    "kind": "armour"
+   },
+   "unlocks_text": "Heavy package option in vehicle Loadouts.",
+   "why_text": "The heavy package extends the up-armouring programme."
+  },
+  {
+   "category": "Armour",
+   "column": 3,
+   "description": "Countermeasures fit for aircraft: +2 HP at no mobility cost.",
+   "gold_cost": 50,
+   "icon": "⛨",
+   "id": "counterfit",
+   "image": "arm-air-med.webp",
+   "name": "Aircraft Countermeasures Fit",
+   "prerequisites": [
+    "airfield"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "air_med",
+    "kind": "armour"
+   },
+   "unlocks_text": "Countermeasures fit option in aircraft Loadouts.",
+   "why_text": "Aircraft protection fits are installed at an airfield."
+  },
+  {
+   "category": "Armour",
+   "column": 4,
+   "description": "Armoured fit for aircraft: +4 HP, at −1 Battle Move and higher Materials/upkeep.",
+   "gold_cost": 90,
+   "icon": "⛨",
+   "id": "armouredfit",
+   "image": "arm-air-heavy.webp",
+   "name": "Armoured Aircraft Fit",
+   "prerequisites": [
+    "counterfit"
+   ],
+   "starting": false,
+   "unlock": {
+    "id": "air_heavy",
+    "kind": "armour"
+   },
+   "unlocks_text": "Armoured fit option in aircraft Loadouts.",
+   "why_text": "The armoured fit builds on the countermeasures fit."
   }
+ ],
+ "building_overrides": {
+  "hq": {
+   "effect_text": "Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · Each player has one HQ in a region; losing it eliminates that player.",
+   "materials_income_per_turn": 100
+  },
+  "supply_depot": {
+   "materials_income_per_turn": 25
+  }
+ },
+ "comment": "Authored data not present in the mockup, merged by tools/extract_mockup_data.py on every run so re-extraction never wipes it. Decisions: Tyler 2026-12-23 — armour locked behind techs; HQ produces income, one HQ per player per region. Special buildings approved by Tyler 2026-12-23 (45 North America facilities; Fort Knox KY and Oak Ridge TN in Midwest) authored here except the 4 mockup Midwest facilities, whose location/effects fields come from special_building_overrides; draft numbers normalised per docs/design/06.",
+ "special_buildings": [
+  {
+   "id": "joint_base_elmendorf_richardson",
+   "name": "Joint Base Elmendorf-Richardson",
+   "region": "alaska",
+   "location": "Anchorage, Alaska",
+   "effect_text": "Special building — Arctic air-power hub. Effect: aircraft cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "aircraft",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.62,
+    0.62
+   ]
+  },
+  {
+   "id": "eielson_afb",
+   "name": "Eielson AFB",
+   "region": "alaska",
+   "location": "Fairbanks, Alaska",
+   "effect_text": "Special building — Arctic fighter base. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "fighter",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "id": "valdez_marine_terminal",
+   "name": "Valdez Marine Terminal",
+   "region": "alaska",
+   "location": "Valdez, Alaska",
+   "effect_text": "Special building — Trans-Alaska Pipeline terminus. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.68,
+    0.72
+   ]
+  },
+  {
+   "id": "fort_wainwright",
+   "name": "Fort Wainwright",
+   "region": "alaska",
+   "location": "Fairbanks, Alaska",
+   "effect_text": "Special building — Arctic airborne post. Effect: infantry cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "infantry",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-fort",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.64,
+    0.46
+   ]
+  },
+  {
+   "id": "cfb_esquimalt",
+   "name": "CFB Esquimalt",
+   "region": "western_canada",
+   "location": "Esquimalt, British Columbia",
+   "effect_text": "Special building — Pacific naval base and dockyard. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.18,
+    0.82
+   ]
+  },
+  {
+   "id": "cfb_cold_lake",
+   "name": "CFB Cold Lake",
+   "region": "western_canada",
+   "location": "Cold Lake, Alberta",
+   "effect_text": "Special building — Fighter training base and weapons range. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "fighter",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.48
+   ]
+  },
+  {
+   "id": "port_of_vancouver",
+   "name": "Port of Vancouver",
+   "region": "western_canada",
+   "location": "Vancouver, British Columbia",
+   "effect_text": "Special building — Canada's largest port. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.24,
+    0.78
+   ]
+  },
+  {
+   "id": "syncrude_mildred_lake",
+   "name": "Syncrude Mildred Lake",
+   "region": "western_canada",
+   "location": "Fort McMurray, Alberta",
+   "effect_text": "Special building — Athabasca oil-sands operation. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-refinery",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.78,
+    0.3
+   ]
+  },
+  {
+   "id": "cfb_halifax",
+   "name": "CFB Halifax",
+   "region": "eastern_canada",
+   "location": "Halifax, Nova Scotia",
+   "effect_text": "Special building — Atlantic naval base and dockyard. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.88,
+    0.78
+   ]
+  },
+  {
+   "id": "cfb_trenton",
+   "name": "CFB Trenton",
+   "region": "eastern_canada",
+   "location": "Quinte West, Ontario",
+   "effect_text": "Special building — Air-mobility hub. Effect: your squads get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "hex_move",
+     "scope": "all_squads",
+     "hex_move": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.42,
+    0.82
+   ]
+  },
+  {
+   "id": "cfb_bagotville",
+   "name": "CFB Bagotville",
+   "region": "eastern_canada",
+   "location": "Saguenay, Quebec",
+   "effect_text": "Special building — Fighter base. Effect: Fighter units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "fighter",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.62,
+    0.62
+   ]
+  },
+  {
+   "id": "boeing_everett_factory",
+   "name": "Boeing Everett Factory",
+   "region": "pacific_northwest",
+   "location": "Everett, Washington",
+   "effect_text": "Special building — Airplane assembly plant. Effect: aircraft cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "aircraft",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-factory",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "id": "naval_base_kitsap",
+   "name": "Naval Base Kitsap",
+   "region": "pacific_northwest",
+   "location": "Bremerton, Washington",
+   "effect_text": "Special building — Trident submarine base. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "squad_sight",
+     "sight": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.26,
+    0.42
+   ]
+  },
+  {
+   "id": "grand_coulee_dam",
+   "name": "Grand Coulee Dam",
+   "region": "pacific_northwest",
+   "location": "Grant County, Washington",
+   "effect_text": "Special building — Columbia River hydroelectric dam. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-dam",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.62,
+    0.34
+   ]
+  },
+  {
+   "id": "joint_base_lewis_mcchord",
+   "name": "Joint Base Lewis-McChord",
+   "region": "pacific_northwest",
+   "location": "Lakewood, Washington",
+   "effect_text": "Special building — Joint Army/Air Force power-projection base. Effect: ground units cost −10% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "ground",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-fort",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.28,
+    0.52
+   ]
+  },
+  {
+   "id": "naval_base_san_diego",
+   "name": "Naval Base San Diego",
+   "region": "california_southwest",
+   "location": "San Diego, California",
+   "effect_text": "Special building — Pacific Fleet homeport. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.18,
+    0.88
+   ]
+  },
+  {
+   "id": "hoover_dam",
+   "name": "Hoover Dam",
+   "region": "california_southwest",
+   "location": "Boulder City, Nevada",
+   "effect_text": "Special building — Colorado River hydroelectric dam. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-dam",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.34,
+    0.62
+   ]
+  },
+  {
+   "id": "edwards_afb",
+   "name": "Edwards AFB",
+   "region": "california_southwest",
+   "location": "Lancaster, California",
+   "effect_text": "Special building — Flight-test centre. Effect: aircraft get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "aircraft",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.2,
+    0.66
+   ]
+  },
+  {
+   "id": "los_alamos_national_laboratory",
+   "name": "Los Alamos National Laboratory",
+   "region": "california_southwest",
+   "location": "Los Alamos, New Mexico",
+   "effect_text": "Special building — National-security research laboratory. Effect: +10 Gold at game results if you hold it at game end while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "gold_at_results",
+     "gold": 10,
+     "condition": "held_at_game_end"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-lab",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.66,
+    0.62
+   ]
+  },
+  {
+   "id": "white_sands_missile_range",
+   "name": "White Sands Missile Range",
+   "region": "california_southwest",
+   "location": "Las Cruces, New Mexico",
+   "effect_text": "Special building — Missile test range. Effect: artillery and missile units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "artillery_missile",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-range",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.62,
+    0.76
+   ]
+  },
+  {
+   "id": "nellis_afb",
+   "name": "Nellis AFB",
+   "region": "california_southwest",
+   "location": "Las Vegas, Nevada",
+   "effect_text": "Special building — Red Flag air-combat training. Effect: air units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "aircraft",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.3,
+    0.56
+   ]
+  },
+  {
+   "id": "offutt_afb",
+   "name": "Offutt AFB",
+   "region": "great_plains",
+   "location": "Bellevue, Nebraska",
+   "effect_text": "Special building — Strategic Command headquarters. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "squad_sight",
+     "sight": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.62
+   ]
+  },
+  {
+   "id": "minot_afb",
+   "name": "Minot AFB",
+   "region": "great_plains",
+   "location": "Minot, North Dakota",
+   "effect_text": "Special building — Bomber and ICBM base. Effect: artillery and missile units deal +1 damage while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "damage_bonus",
+     "scope": "artillery_missile",
+     "damage": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.42,
+    0.16
+   ]
+  },
+  {
+   "id": "tinker_afb",
+   "name": "Tinker AFB",
+   "region": "great_plains",
+   "location": "Oklahoma City, Oklahoma",
+   "effect_text": "Special building — Air logistics depot. Effect: aircraft upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "upkeep_discount",
+     "scope": "aircraft",
+     "percent": 20,
+     "max_saving_per_turn": 20
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-depot",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.62,
+    0.92
+   ]
+  },
+  {
+   "id": "fort_riley",
+   "name": "Fort Riley",
+   "region": "great_plains",
+   "location": "Junction City, Kansas",
+   "effect_text": "Special building — Home of the 1st Infantry Division. Effect: infantry get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "infantry",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-fort",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.66,
+    0.72
+   ]
+  },
+  {
+   "id": "us_bullion_depository",
+   "name": "U.S. Bullion Depository (Fort Knox)",
+   "region": "midwest",
+   "location": "Fort Knox, Kentucky",
+   "effect_text": "Special building — U.S. gold reserve vault. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-vault",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.78
+   ]
+  },
+  {
+   "id": "oak_ridge_national_laboratory",
+   "name": "Oak Ridge National Laboratory",
+   "region": "midwest",
+   "location": "Oak Ridge, Tennessee",
+   "effect_text": "Special building — Manhattan Project Secret City laboratory. Effect: +10 Gold at game results if you hold it at game end while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "gold_at_results",
+     "gold": 10,
+     "condition": "held_at_game_end"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-lab",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "id": "west_point",
+   "name": "West Point",
+   "region": "northeast",
+   "location": "West Point, New York",
+   "effect_text": "Special building — U.S. Military Academy. Effect: all your units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "all_units",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-academy",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.52
+   ]
+  },
+  {
+   "id": "portsmouth_naval_shipyard",
+   "name": "Portsmouth Naval Shipyard",
+   "region": "northeast",
+   "location": "Kittery, Maine",
+   "effect_text": "Special building — Submarine overhaul shipyard. Effect: vehicle upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "upkeep_discount",
+     "scope": "vehicle",
+     "percent": 20,
+     "max_saving_per_turn": 20
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-shipyard",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.88,
+    0.3
+   ]
+  },
+  {
+   "id": "picatinny_arsenal",
+   "name": "Picatinny Arsenal",
+   "region": "northeast",
+   "location": "Morris County, New Jersey",
+   "effect_text": "Special building — Armaments research and manufacturing. Effect: infantry weapons and attachments cost −20% Materials (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "loadout_discount",
+     "scope": "infantry_weapons_attachments",
+     "percent": 20,
+     "max_saving_per_turn": 20
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-arsenal",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.68,
+    0.6
+   ]
+  },
+  {
+   "id": "naval_submarine_base_new_london",
+   "name": "Naval Submarine Base New London",
+   "region": "northeast",
+   "location": "Groton, Connecticut",
+   "effect_text": "Special building — Submarine base and school. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "squad_sight",
+     "sight": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.84,
+    0.48
+   ]
+  },
+  {
+   "id": "fort_bragg",
+   "name": "Fort Bragg",
+   "region": "southeast",
+   "location": "Fayetteville, North Carolina",
+   "effect_text": "Special building — Home of the Airborne and Special Forces. Effect: Special Forces Operators cost −20% Materials to recruit in this region (saving at most 40 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "special_forces_operator",
+     "percent": 20,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-fort",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.34
+   ]
+  },
+  {
+   "id": "naval_station_norfolk",
+   "name": "Naval Station Norfolk",
+   "region": "southeast",
+   "location": "Norfolk, Virginia",
+   "effect_text": "Special building — World's largest naval station. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-port",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.82,
+    0.22
+   ]
+  },
+  {
+   "id": "kennedy_space_center",
+   "name": "Kennedy Space Center",
+   "region": "southeast",
+   "location": "Merritt Island, Florida",
+   "effect_text": "Special building — NASA launch centre. Effect: your squads get +1 sight in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "squad_sight",
+     "sight": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-lab",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.72,
+    0.86
+   ]
+  },
+  {
+   "id": "fort_benning",
+   "name": "Fort Benning",
+   "region": "southeast",
+   "location": "Columbus, Georgia",
+   "effect_text": "Special building — Maneuver Center of Excellence. Effect: infantry and armour get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "infantry_armour",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-fort",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.42,
+    0.58
+   ]
+  },
+  {
+   "id": "redstone_arsenal",
+   "name": "Redstone Arsenal / Marshall Space Flight Center",
+   "region": "southeast",
+   "location": "Huntsville, Alabama",
+   "effect_text": "Special building — Army missile and NASA rocket centre. Effect: artillery and missile units get +4% accuracy (accuracy aura: only the highest accuracy aura applies) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "accuracy_aura",
+     "scope": "artillery_missile",
+     "accuracy": 4,
+     "aura_rule": "highest_accuracy_aura_only"
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-range",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.34,
+    0.36
+   ]
+  },
+  {
+   "id": "eglin_afb",
+   "name": "Eglin AFB",
+   "region": "southeast",
+   "location": "Valparaiso, Florida",
+   "effect_text": "Special building — Air-delivered weapons test complex. Effect: air-delivered weapons deal +1 damage while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "damage_bonus",
+     "scope": "air_delivered_weapons",
+     "damage": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-range",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.38,
+    0.78
+   ]
+  },
+  {
+   "id": "miraflores_locks",
+   "name": "Miraflores Locks (Panama Canal)",
+   "region": "mexico_central_america",
+   "location": "Panama City, Panama",
+   "effect_text": "Special building — Panama Canal lock station. Effect: +25 Materials/turn while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 25
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-canal",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.78,
+    0.92
+   ]
+  },
+  {
+   "id": "olmeca_refinery",
+   "name": "Olmeca Refinery (Dos Bocas)",
+   "region": "mexico_central_america",
+   "location": "Paraíso, Tabasco, Mexico",
+   "effect_text": "Special building — Pemex oil refinery. Effect: vehicle upkeep −20% (saving at most 20 Materials/turn) while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "upkeep_discount",
+     "scope": "vehicle",
+     "percent": 20,
+     "max_saving_per_turn": 20
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-refinery",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.52,
+    0.52
+   ]
+  },
+  {
+   "id": "santa_lucia_afb",
+   "name": "Santa Lucía AFB / Felipe Ángeles Airport",
+   "region": "mexico_central_america",
+   "location": "Zumpango, State of Mexico, Mexico",
+   "effect_text": "Special building — Mexican Air Force main base and airport. Effect: your squads get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "hex_move",
+     "scope": "all_squads",
+     "hex_move": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.42,
+    0.46
+   ]
+  },
+  {
+   "id": "soto_cano_air_base",
+   "name": "Soto Cano Air Base",
+   "region": "mexico_central_america",
+   "location": "Comayagua, Honduras",
+   "effect_text": "Special building — Regional airlift hub. Effect: your squads containing air units get +1 Hex Move in this region while you hold it. Pre-placed: it cannot be built or destroyed, only captured.",
+   "effects": [
+    {
+     "type": "hex_move",
+     "scope": "squads_containing_air_units",
+     "hex_move": 1
+    }
+   ],
+   "destructible": false,
+   "pre_placed": true,
+   "image": null,
+   "pictogram": "special-airbase",
+   "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+   "map_pos": [
+    0.66,
+    0.72
+   ]
+  }
+ ],
+ "special_building_overrides": {
+  "rock_island_arsenal": {
+   "location": "Rock Island, Illinois",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "vehicle",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "map_pos": [
+    0.42,
+    0.38
+   ]
+  },
+  "wright_patterson_afb": {
+   "location": "Dayton, Ohio",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "aircraft",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    }
+   ],
+   "map_pos": [
+    0.78,
+    0.52
+   ]
+  },
+  "whiteman_afb": {
+   "location": "Knob Noster, Missouri",
+   "effects": [
+    {
+     "type": "recruit_discount",
+     "scope": "aircraft",
+     "percent": 10,
+     "max_saving_per_turn": 40
+    },
+    {
+     "type": "enemy_radar_sight",
+     "scope": "air_squads",
+     "sight": -1
+    }
+   ],
+   "map_pos": [
+    0.28,
+    0.66
+   ]
+  },
+  "scott_afb": {
+   "location": "Belleville, Illinois",
+   "effects": [
+    {
+     "type": "materials_income",
+     "materials_per_turn": 30
+    }
+   ],
+   "map_pos": [
+    0.46,
+    0.72
+   ]
+  }
+ }
 }

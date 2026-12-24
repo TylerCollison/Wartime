@@ -19,6 +19,10 @@
           "percent": 10,
           "max_saving_per_turn": 40
         }
+      ],
+      "map_pos": [
+        0.42,
+        0.38
       ]
     },
     {
@@ -39,6 +43,10 @@
           "percent": 10,
           "max_saving_per_turn": 40
         }
+      ],
+      "map_pos": [
+        0.78,
+        0.52
       ]
     },
     {
@@ -64,6 +72,10 @@
           "scope": "air_squads",
           "sight": -1
         }
+      ],
+      "map_pos": [
+        0.28,
+        0.66
       ]
     },
     {
@@ -82,6 +94,10 @@
           "type": "materials_income",
           "materials_per_turn": 30
         }
+      ],
+      "map_pos": [
+        0.46,
+        0.72
       ]
     },
     {
@@ -102,7 +118,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.62,
+        0.62
+      ]
     },
     {
       "id": "eielson_afb",
@@ -122,7 +142,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.66,
+        0.42
+      ]
     },
     {
       "id": "valdez_marine_terminal",
@@ -140,7 +164,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.68,
+        0.72
+      ]
     },
     {
       "id": "fort_wainwright",
@@ -160,7 +188,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.64,
+        0.46
+      ]
     },
     {
       "id": "cfb_esquimalt",
@@ -178,7 +210,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.18,
+        0.82
+      ]
     },
     {
       "id": "cfb_cold_lake",
@@ -198,7 +234,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.48
+      ]
     },
     {
       "id": "port_of_vancouver",
@@ -216,7 +256,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.24,
+        0.78
+      ]
     },
     {
       "id": "syncrude_mildred_lake",
@@ -234,7 +278,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-refinery",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.78,
+        0.3
+      ]
     },
     {
       "id": "cfb_halifax",
@@ -252,7 +300,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.88,
+        0.78
+      ]
     },
     {
       "id": "cfb_trenton",
@@ -271,7 +323,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.42,
+        0.82
+      ]
     },
     {
       "id": "cfb_bagotville",
@@ -291,7 +347,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.62,
+        0.62
+      ]
     },
     {
       "id": "boeing_everett_factory",
@@ -311,7 +371,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-factory",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.3,
+        0.3
+      ]
     },
     {
       "id": "naval_base_kitsap",
@@ -329,7 +393,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.26,
+        0.42
+      ]
     },
     {
       "id": "grand_coulee_dam",
@@ -347,7 +415,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-dam",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.62,
+        0.34
+      ]
     },
     {
       "id": "joint_base_lewis_mcchord",
@@ -367,7 +439,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.28,
+        0.52
+      ]
     },
     {
       "id": "naval_base_san_diego",
@@ -385,7 +461,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.18,
+        0.88
+      ]
     },
     {
       "id": "hoover_dam",
@@ -403,7 +483,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-dam",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.34,
+        0.62
+      ]
     },
     {
       "id": "edwards_afb",
@@ -423,7 +507,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.2,
+        0.66
+      ]
     },
     {
       "id": "los_alamos_national_laboratory",
@@ -442,7 +530,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.66,
+        0.62
+      ]
     },
     {
       "id": "white_sands_missile_range",
@@ -462,7 +554,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.62,
+        0.76
+      ]
     },
     {
       "id": "nellis_afb",
@@ -482,7 +578,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.3,
+        0.56
+      ]
     },
     {
       "id": "offutt_afb",
@@ -500,7 +600,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.62
+      ]
     },
     {
       "id": "minot_afb",
@@ -519,7 +623,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.42,
+        0.16
+      ]
     },
     {
       "id": "tinker_afb",
@@ -539,7 +647,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-depot",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.62,
+        0.92
+      ]
     },
     {
       "id": "fort_riley",
@@ -559,7 +671,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.66,
+        0.72
+      ]
     },
     {
       "id": "us_bullion_depository",
@@ -577,7 +693,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-vault",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.78
+      ]
     },
     {
       "id": "oak_ridge_national_laboratory",
@@ -596,7 +716,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.8,
+        0.88
+      ]
     },
     {
       "id": "west_point",
@@ -616,7 +740,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-academy",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.52
+      ]
     },
     {
       "id": "portsmouth_naval_shipyard",
@@ -636,7 +764,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-shipyard",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.88,
+        0.3
+      ]
     },
     {
       "id": "picatinny_arsenal",
@@ -656,7 +788,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-arsenal",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.68,
+        0.6
+      ]
     },
     {
       "id": "naval_submarine_base_new_london",
@@ -674,7 +810,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.84,
+        0.48
+      ]
     },
     {
       "id": "fort_bragg",
@@ -694,7 +834,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.34
+      ]
     },
     {
       "id": "naval_station_norfolk",
@@ -712,7 +856,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-port",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.82,
+        0.22
+      ]
     },
     {
       "id": "kennedy_space_center",
@@ -730,7 +878,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-lab",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.72,
+        0.86
+      ]
     },
     {
       "id": "fort_benning",
@@ -750,7 +902,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-fort",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.42,
+        0.58
+      ]
     },
     {
       "id": "redstone_arsenal",
@@ -770,7 +926,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.34,
+        0.36
+      ]
     },
     {
       "id": "eglin_afb",
@@ -789,7 +949,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-range",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.38,
+        0.78
+      ]
     },
     {
       "id": "miraflores_locks",
@@ -807,7 +971,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-canal",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.78,
+        0.92
+      ]
     },
     {
       "id": "olmeca_refinery",
@@ -827,7 +995,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-refinery",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.52,
+        0.52
+      ]
     },
     {
       "id": "santa_lucia_afb",
@@ -846,7 +1018,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.42,
+        0.46
+      ]
     },
     {
       "id": "soto_cano_air_base",
@@ -865,7 +1041,11 @@
       "pre_placed": true,
       "image": null,
       "pictogram": "special-airbase",
-      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn."
+      "pictogram_note": "Category pictogram (draft); facility-specific pictogram not yet drawn.",
+      "map_pos": [
+        0.66,
+        0.72
+      ]
     }
   ]
 }

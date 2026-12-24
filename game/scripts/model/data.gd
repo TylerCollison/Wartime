@@ -12,6 +12,8 @@ var techs: Array = []
 var buildings: Array = []
 var regions: Array = []
 var special_buildings: Array = []
+var rules: Dictionary = {}
+var hex_terrain: Dictionary = {}
 
 var _by_id := {}
 
@@ -25,6 +27,8 @@ func _ready() -> void:
 	buildings = _load("buildings")
 	regions = _load("regions")
 	special_buildings = _load("special_buildings")
+	rules = _load_dict("game_rules")
+	hex_terrain = _load_dict("hex_terrain")
 	for table in [techs, units, weapons, attachments, armour, skills, buildings, regions, special_buildings]:
 		for row in table:
 			if row is Dictionary and row.has("id"):
@@ -112,3 +116,13 @@ func starting_tech_ids() -> Array:
 		if t.get("starting", false):
 			out.append(t["id"])
 	return out
+
+func _load_dict(name: String) -> Dictionary:
+	var path := "res://data/%s.json" % name
+	if not FileAccess.file_exists(path):
+		push_warning("Data file missing: " + path)
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+func special_building(id: String) -> Dictionary: return _find(special_buildings, id)

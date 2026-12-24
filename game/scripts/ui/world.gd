@@ -205,7 +205,9 @@ func _player_row(w: Dictionary, f: Dictionary, idx: int) -> Control:
 		str(region_names.size()),
 		", ".join(region_names) if not region_names.is_empty() else "No regions held yet"))
 	var rec: Dictionary = f.get("record", {})
-	stats.add_child(_stat_cell("RECORD — THIS WORLD", "0 W — 0 L",
+	var wrec: Dictionary = w.get("records", {}).get(str(f["id"]), {"wins": 0, "losses": 0})
+	stats.add_child(_stat_cell("RECORD — THIS WORLD",
+		"%d W — %d L" % [int(wrec.get("wins", 0)), int(wrec.get("losses", 0))],
 		"%d W — %d L overall" % [int(rec.get("wins", 0)), int(rec.get("losses", 0))]))
 	v.add_child(stats)
 	return panel
@@ -238,15 +240,19 @@ func _refresh_detail() -> void:
 	var owner := Store.faction_by_id(owner_id)
 	var subtitle := " — Great Lakes & Mississippi" if _selected_region == "midwest" else ""
 	_detail_box.add_child(UI.title(str(region.get("name", "")) + subtitle, 27))
+	var in_progress := Store.game_in_progress(str(w["id"]), _selected_region)
 	var owner_text := "Unclaimed"
 	var status_text := "No owner"
 	if not owner.is_empty():
 		var idx: int = w.get("faction_ids", []).find(owner_id) + 1
 		owner_text = "%s — Player %d" % [owner["name"], idx]
-		status_text = "Held — no active game"
+		status_text = "Held"
+	if not in_progress.is_empty():
+		status_text = "Game in progress — Turn %d" % int(in_progress.get("turn", 1))
 	_detail_box.add_child(UI.wrap_label("Owner: %s · Status: %s" % [owner_text, status_text], 14, UI.BONE))
 	var chips := UI.hbox(6)
-	chips.add_child(UI.chip("No game in progress"))
+	chips.add_child(UI.chip("Game in progress" if not in_progress.is_empty()
+		else "No game in progress"))
 	if owner.is_empty():
 		chips.add_child(UI.chip("Unclaimed"))
 	_detail_box.add_child(chips)
@@ -265,9 +271,15 @@ func _refresh_detail() -> void:
 			effect = effect.get_slice("Effect: ", 1).get_slice(" Pre-placed:", 0)
 			_detail_box.add_child(UI.wrap_label("%s (%s) — %s" % [
 				sb.get("name", sb_id), sb.get("location", ""), effect], 13, UI.MUTED))
-	var start := UI.button("Start New Game →", true)
-	start.pressed.connect(_new_game_popup)
-	_detail_box.add_child(start)
+	if not in_progress.is_empty():
+		var cont := UI.button("Continue Game →", true)
+		cont.pressed.connect(func():
+			goto("strategic", {"world_id": w["id"], "region_id": _selected_region}))
+		_detail_box.add_child(cont)
+	else:
+		var start := UI.button("Start New Game →", true)
+		start.pressed.connect(_new_game_popup)
+		_detail_box.add_child(start)
 
 func _supply_text(w: Dictionary, region: Dictionary) -> String:
 	var adj_names := []
@@ -364,7 +376,8 @@ func _new_game_popup() -> void:
 	region_box.add_child(UI.label(str(region.get("name", "")), 22, UI.BONE, UI.display_font()))
 	v.add_child(region_box)
 	v.add_child(UI.telemetry("MAP SIZE — SAME REGION, HEX DENSITY", 10, UI.MUTED))
-	v.add_child(_seg(["Small", "Medium", "Large"], 1))
+	var size_seg := _seg(["Small", "Medium", "Large"], 1)
+	v.add_child(size_seg)
 	v.add_child(UI.telemetry("PLAYERS", 10, UI.MUTED))
 	var selected := {}
 	var msg := UI.muted_label("", 13)
@@ -396,13 +409,35 @@ func _new_game_popup() -> void:
 		msg.text = "Only one player has joined this world."
 	v.add_child(msg)
 	v.add_child(UI.telemetry("FOG OF WAR", 10, UI.MUTED))
-	v.add_child(_seg(["On", "Off"], 0))
+	var fog_seg := _seg(["On", "Off"], 0)
+	v.add_child(fog_seg)
 	v.add_child(UI.telemetry("BATTLE MODE", 10, UI.MUTED))
-	v.add_child(_seg(["Fight", "Auto-Resolve"], 0))
+	var mode_seg := _seg(["Fight", "Auto-Resolve"], 0)
+	v.add_child(mode_seg)
 	var row := UI.hbox(9)
 	var start := UI.button("Start Game →", true)
-	start.disabled = w.get("faction_ids", []).size() < 2
+	var refresh_start := func():
+		var n := 0
+		for fid in selected:
+			if selected[fid].button_pressed:
+				n += 1
+		start.disabled = n < 2 or n > 4
+		msg.text = "" if n >= 2 and n <= 4 else "Select 2–4 players."
+	for fid in selected:
+		selected[fid].toggled.connect(func(_on): refresh_start.call())
+	refresh_start.call()
 	start.pressed.connect(func():
+		var chosen: Array = []
+		for fid in w.get("faction_ids", []):
+			if selected.has(fid) and selected[fid].button_pressed:
+				chosen.append(fid)
+		var sizes := ["small", "medium", "large"]
+		Store.start_game(str(w["id"]), _selected_region, chosen, {
+			"map_size": sizes[_seg_index(size_seg)],
+			"fog": _seg_index(fog_seg) == 0,
+			"battle_mode": "fight" if _seg_index(mode_seg) == 0 else "auto",
+		})
+		overlay.queue_free()
 		goto("strategic", {"world_id": w["id"], "region_id": _selected_region}))
 	row.add_child(start)
 	var back := UI.button("← Back to World")
@@ -424,3 +459,11 @@ func _seg(options: Array, pressed_index: int) -> Control:
 		b.custom_minimum_size = Vector2(96, 46)
 		row.add_child(b)
 	return row
+
+func _seg_index(seg: Control) -> int:
+	var i := 0
+	for child in seg.get_children():
+		if child is Button and child.button_pressed:
+			return i
+		i += 1
+	return 0

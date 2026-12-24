@@ -27,7 +27,21 @@ func _ready() -> void:
 	v.add_child(_stats_table(units))
 	var row := UI.hbox(9)
 	_start_btn = UI.button("Start Battle →", true)
-	_start_btn.pressed.connect(func(): goto("tactical_battle", params))
+	_start_btn.pressed.connect(func():
+		var attack: Dictionary = params.get("attack", {})
+		if attack.is_empty():
+			goto("tactical_battle", params)
+			return
+		# M1 boundary: selection is real; resolution is the draft
+		# force-value model on the strategic screen (M3 = tactical).
+		var selected: Array = []
+		for i in _checks.size():
+			if _checks[i].button_pressed:
+				selected.append(i)
+		router.return_to("strategic", {"world_id": str(params.get("world_id", "")),
+			"region_id": str(params.get("region_id", "")),
+			"pending_attack": {"squad_id": str(attack.get("squad_id", "")),
+				"target": int(attack.get("target", -1)), "selected": selected}}))
 	row.add_child(_start_btn)
 	var cancel := UI.button("Cancel")
 	cancel.name = "BackButton"
@@ -37,6 +51,14 @@ func _ready() -> void:
 	_refresh()
 
 func _attacker_units() -> Array:
+	# M1: the actual attacking squad from the in-progress game.
+	var attack: Dictionary = params.get("attack", {})
+	if not attack.is_empty():
+		var game := Store.game_in_progress(str(params.get("world_id", "")),
+			str(params.get("region_id", "")))
+		var squad := GameModel.squad_by_id(game, str(attack.get("squad_id", "")))
+		if not squad.is_empty():
+			return squad.get("units", [])
 	var f := faction()
 	if not f.is_empty() and not f.get("squads", []).is_empty():
 		var squad: Dictionary = f["squads"][0]
@@ -121,7 +143,7 @@ func _stats_table(units: Array) -> Control:
 			str(damage.get("infantry", "—") if damage.get("infantry") != null else "—"),
 			str(weapon.get("range", "—")),
 			"%s%%" % str(accuracy.get("infantry", "—") if accuracy.get("infantry") != null else "—"),
-			str(int(unit.get("hp", 0))), "%d tiles" % int(unit.get("battle_move", 0))]
+			str(int(entry.get("hp", unit.get("hp", 0)))), "%d tiles" % int(unit.get("battle_move", 0))]
 		for cell in cells:
 			var l := UI.label(cell, 13, UI.BONE, UI.mono_font())
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

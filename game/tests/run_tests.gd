@@ -791,6 +791,191 @@ static func run(main: Control) -> bool:
 			Store.squad_by_id(add_faction["id"], add_squad["id"])["units"].size() == 1) and ok
 	Store.delete_faction(add_faction["id"])
 
+	# ---------------- M1 strategic loop (model) ----------------
+	var m1_world: Dictionary = Store.worlds[0]
+	var m1_fids: Array = [Store.factions[0]["id"], Store.factions[1]["id"]]
+	var game := Store.start_game(str(m1_world["id"]), "midwest", m1_fids,
+		{"map_size": "medium", "fog": true, "battle_mode": "auto", "seed": 42})
+	ok = _check("M1 game created 7x4", game["hexes"].size() == 28) and ok
+	var hq_hexes: Array = []
+	var special_count := 0
+	for idx in game["hexes"].size():
+		if str(game["hexes"][idx]["building"]) == "hq":
+			hq_hexes.append(idx)
+		if str(game["hexes"][idx]["special"]) != "":
+			special_count += 1
+	ok = _check("M1 two HQs placed", hq_hexes.size() == 2) and ok
+	ok = _check("M1 HQs far apart", GameModel.hex_distance(game, hq_hexes[0], hq_hexes[1]) >= 5) and ok
+	ok = _check("M1 midwest specials placed", special_count == 6) and ok
+	ok = _check("M1 starting materials 500", int(game["players"][0]["materials"]) == 500) and ok
+	ok = _check("M1 only HQ owned at start", GameModel.player_hex_count(game, 0) == 1) and ok
+	# Map sizes are density over same region.
+	var small_game := GameModel.new_game(m1_world, "midwest", m1_fids,
+		{m1_fids[0]: Store.factions[0], m1_fids[1]: Store.factions[1]},
+		{"map_size": "small", "fog": false, "battle_mode": "fight"})
+	var large_game := GameModel.new_game(m1_world, "midwest", m1_fids,
+		{m1_fids[0]: Store.factions[0], m1_fids[1]: Store.factions[1]},
+		{"map_size": "large", "fog": false, "battle_mode": "fight"})
+	ok = _check("M1 map sizes 5x3/10x6", small_game["hexes"].size() == 15
+		and large_game["hexes"].size() == 60) and ok
+	# Economy: HQ income in breakdown; settle at end of turn.
+	var econ := GameModel.income_breakdown(game, 0)
+	ok = _check("M1 income includes HQ +100", int(econ["income"]) >= 100) and ok
+	var before_mat := int(game["players"][0]["materials"])
+	GameModel.end_turn(game)
+	ok = _check("M1 end turn settles economy + passes to P2",
+		int(game["current"]) == 1
+		and int(game["players"][0]["materials"]) == before_mat + int(econ["net"])) and ok
+	GameModel.end_turn(game)
+	ok = _check("M1 turn advances after round", int(game["current"]) == 0
+		and int(game["turn"]) == 2) and ok
+	# Recruitment gates: infantry at HQ ok; vehicle template blocked.
+	game["players"][0]["materials"] = 2000
+	var p1_hq := -1
+	for idx in game["hexes"].size():
+		if str(game["hexes"][idx]["building"]) == "hq" and int(game["hexes"][idx]["owner"]) == 0:
+			p1_hq = idx
+	var template_id := str(game["players"][0]["templates"][1]["id"])  # Anvil, 1 rifleman
+	var rec := GameModel.recruit(game, 0, p1_hq, template_id)
+	ok = _check("M1 recruit infantry at HQ", bool(rec.get("ok", false))) and ok
+	var rec2 := GameModel.recruit(game, 0, p1_hq, template_id)
+	ok = _check("M1 one recruitment per HQ per turn + occupied hex blocked",
+		not bool(rec2.get("ok", true))) and ok
+	# Construction gates: barracks needs controlled empty hex; vehicle
+	# factory tech-gated for a starting faction.
+	var squad := GameModel.squad_by_id(game, str(rec["squad_id"]))
+	var reach := GameModel.reachable(game, squad)
+	ok = _check("M1 reachable hexes highlighted", not reach["dist"].is_empty()) and ok
+	var dest := -1
+	for idx in reach["dist"]:
+		if str(game["hexes"][idx]["special"]) == "":
+			dest = int(idx)
+			break
+	var mv := GameModel.move_squad(game, str(squad["id"]), dest)
+	ok = _check("M1 move captures hex", bool(mv.get("ok", false))
+		and int(game["hexes"][dest]["owner"]) == 0) and ok
+	var build_res := GameModel.build(game, 0, dest, "vehicle_factory")
+	ok = _check("M1 vehicle factory tech gate", not bool(build_res.get("ok", true))) and ok
+	build_res = GameModel.build(game, 0, dest, "barracks")
+	ok = _check("M1 build barracks on controlled hex", bool(build_res.get("ok", false))) and ok
+	var build2 := GameModel.build(game, 0, dest, "radar")
+	ok = _check("M1 one building per turn / occupied", not bool(build2.get("ok", true))) and ok
+	var destroy_res := GameModel.destroy_building(game, 0, p1_hq)
+	ok = _check("M1 HQ cannot be destroyed", not bool(destroy_res.get("ok", true))) and ok
+	# Negative balance blocks purchases; disband stops upkeep.
+	game["players"][0]["materials"] = -50
+	ok = _check("M1 negative balance blocks spending",
+		not GameModel.can_spend(game, 0, 10)) and ok
+	var upkeep_before := GameModel.upkeep_total(game, 0)
+	GameModel.disband(game, 0, str(squad["id"]))
+	ok = _check("M1 disband stops upkeep", upkeep_before > 0
+		and GameModel.upkeep_total(game, 0) == 0) and ok
+	# Transport exception: IFV + 3 infantry moves at IFV speed.
+	var transport_squad := {"owner": 0, "units": [
+		{"unit_id": "ifv"}, {"unit_id": "infantry"},
+		{"unit_id": "infantry"}, {"unit_id": "infantry"}]}
+	ok = _check("M1 transport exception hex move",
+		GameModel.squad_hex_move(game, transport_squad) == 5) and ok
+	var slow_squad := {"owner": 0, "units": [
+		{"unit_id": "ifv"}, {"unit_id": "infantry"}, {"unit_id": "infantry"},
+		{"unit_id": "infantry"}, {"unit_id": "infantry"}]}
+	ok = _check("M1 4th infantry slows squad (IFV cap 3)",
+		GameModel.squad_hex_move(game, slow_squad) == 3) and ok
+	# Fog: enemy HQ hex unexplored/explored, not visible at start.
+	var p2_hq: int = hq_hexes[1] if int(game["hexes"][hq_hexes[1]]["owner"]) == 1 else hq_hexes[0]
+	ok = _check("M1 fog hides enemy HQ", GameModel.fog_state(game, 0, p2_hq) != "visible") and ok
+	ok = _check("M1 own HQ visible", GameModel.fog_state(game, 0, p1_hq) == "visible") and ok
+	# Save/resume round-trip through Store JSON.
+	Store.save_game(game)
+	var saved_text := FileAccess.get_file_as_string(Store.save_path)
+	var parsed = JSON.parse_string(saved_text)
+	ok = _check("M1 game survives JSON round-trip",
+		parsed["worlds"][0]["games"]["midwest"]["hexes"].size() == 28) and ok
+	var resumed := Store.game_in_progress(str(m1_world["id"]), "midwest")
+	ok = _check("M1 resume from world", not resumed.is_empty()
+		and int(resumed["turn"]) == int(game["turn"])) and ok
+
+	# Scripted full game: P1 recruits, marches on P2 HQ, attacks the
+	# guard, captures HQ -> elimination, Gold, region flip, results.
+	var gold_before := int(Store.faction_by_id(str(m1_fids[0]))["gold"])
+	var full := Store.start_game(str(m1_world["id"]), "southeast", m1_fids,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 7})
+	var f_hq := [-1, -1]
+	for idx in full["hexes"].size():
+		if str(full["hexes"][idx]["building"]) == "hq":
+			f_hq[int(full["hexes"][idx]["owner"])] = idx
+	full["players"][0]["materials"] = 5000
+	full["players"][1]["materials"] = 5000
+	# Strong P1 squad template injected for the scripted march.
+	full["players"][0]["templates"].append({"id": "test-army", "name": "Test Army",
+		"emblem": "anvil", "units": [
+			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "antitank", "weapon_id": "at4", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "recon", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}}]})
+	var army_rec := GameModel.recruit(full, 0, f_hq[0], "test-army")
+	ok = _check("M1 full game recruit", bool(army_rec.get("ok", false))) and ok
+	var army_id := str(army_rec["squad_id"])
+	full["players"][1]["templates"].append({"id": "test-guard", "name": "HQ Guard",
+		"emblem": "shield", "units": [
+			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}}]})
+	var guard_rec := GameModel.recruit(full, 1, f_hq[1], "test-guard")
+	var guard_id := str(guard_rec.get("squad_id", ""))
+	var guard_rounds := 0
+	while str(full["phase"]) == "playing" and guard_rounds < 40:
+		guard_rounds += 1
+		var army := GameModel.squad_by_id(full, army_id)
+		if army.is_empty():
+			break
+		if int(full["current"]) == 0:
+			# Attack guard if attackable, else move toward P2 HQ.
+			var targets := GameModel.attackable(full, army)
+			if f_hq[1] in targets or (not guard_id.is_empty()
+					and not GameModel.squad_by_id(full, guard_id).is_empty()
+					and int(GameModel.squad_by_id(full, guard_id)["hex"]) in targets):
+				var target_hex := int(GameModel.squad_by_id(full, guard_id)["hex"])
+				GameModel.resolve_attack(full, army_id, target_hex)
+			else:
+				var r := GameModel.reachable(full, army)
+				var best_hex := -1
+				var best_dist := 999
+				for idx in r["dist"]:
+					var d := GameModel.hex_distance(full, int(idx), f_hq[1])
+					if d < best_dist:
+						best_dist = d
+						best_hex = int(idx)
+				if best_hex >= 0:
+					GameModel.move_squad(full, army_id, best_hex)
+					army = GameModel.squad_by_id(full, army_id)
+					if not army.is_empty() and int(army["hex"]) == f_hq[1]:
+						pass
+			Store.save_game(full)
+		if str(full["phase"]) == "playing":
+			GameModel.end_turn(full)
+	ok = _check("M1 scripted game finishes", str(full["phase"]) == "finished") and ok
+	ok = _check("M1 winner is P1", int(full["winner"]) == 0) and ok
+	ok = _check("M1 loser eliminated + gold paid",
+		bool(full["players"][1]["eliminated"])
+		and bool(full["players"][1]["gold_paid"])
+		and bool(full["players"][0]["gold_paid"])) and ok
+	Store.save_game(full)
+	var results := Store.finish_game(full)
+	ok = _check("M1 region flips to winner",
+		str(Store.world_by_id(str(m1_world["id"]))["region_owners"].get("southeast", ""))
+		== str(m1_fids[0])) and ok
+	ok = _check("M1 results entries + gold credited",
+		results["entries"].size() == 2
+		and int(Store.faction_by_id(str(m1_fids[0]))["gold"]) > gold_before) and ok
+	ok = _check("M1 in-progress cleared after finish",
+		Store.game_in_progress(str(m1_world["id"]), "southeast").is_empty()) and ok
+	# Concede path (draft).
+	var concede_game := Store.start_game(str(m1_world["id"]), "northeast", m1_fids,
+		{"map_size": "small", "fog": true, "battle_mode": "fight", "seed": 3})
+	GameModel.concede(concede_game, 1)
+	ok = _check("M1 concede eliminates + finishes 2P game",
+		str(concede_game["phase"]) == "finished" and int(concede_game["winner"]) == 0) and ok
+	Store.finish_game(concede_game)
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))

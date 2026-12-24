@@ -18,10 +18,12 @@ single game do not.
 - **Design + interactive mockup: complete as of 2026-12-22.** The mockup in
   [`mockup/`](mockup/) is a clickable HTML prototype of every screen, with the
   final visual design language applied. It is a design artefact, not the game.
-- **Implementation: M0 complete (2026-12-23).** The Godot project in
-  [`game/`](game/) is a navigable skeleton: all screens, Situation Room
-  theme, authored data extracted from the mockup, faction/world save/load,
-  Windows + Android (arm64) export presets. Gameplay lands M1–M3; see
+- **Implementation: M1 complete (2026-12-23).** The Godot project in
+  [`game/`](game/) plays a full hotseat strategic game start to finish
+  (setup, hex board, economy, construction/recruitment, movement, fog,
+  HQ-capture victory, Gold, region flip, save/resume) on top of the M0
+  skeleton; combat resolution is a flagged draft force-value model
+  pending M2 (auto-resolve simulation) and M3 (tactical battle); see
   [`docs/implementation-plan.md`](docs/implementation-plan.md). Milestone
   builds are published as GitHub Releases for device testing.
 - Balance numbers throughout the design docs are **draft** — they come from a

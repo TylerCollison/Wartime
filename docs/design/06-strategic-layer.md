@@ -175,3 +175,19 @@ removes the squad and stops its upkeep.
 moves into it.** Air units cannot capture or hold hexes (above).
 First-player advantage / turn-order compensation remains
 [open](13-open-questions.md#game-structure).
+
+## M1 implementation defaults (draft, 2026-12-23 — Tyler to tune)
+
+Implemented in M1 with these flagged defaults where the design was
+silent: starting Materials **500** (mockup figure); map sizes Small
+5×3 / Medium 7×4 / Large 10×6 hexes; hex income **10 Materials/turn
+per controlled hex, 25 for urban** (inferred from the mockup Turn
+Economy line "City hexes (2) + controlled hexes (10) +150"); the **HQ
+enables infantry recruitment** (otherwise turn 1 deadlocks — the only
+controlled hex holds the HQ, so no Barracks can be built and no squad
+recruited to capture one); income/upkeep settle at **end of turn**;
+special buildings placed on the land hex nearest each facility's
+authored approximate map position; a draft **Concede** action in the
+Turn Economy overlay (concession/turn limit remain open); combat
+resolution is a draft force-value model pending M2/M3. Numbers live in
+`game/data/game_rules.json`.

@@ -1,0 +1,212 @@
+{
+ "alaska": {
+  "small": [
+   "ohhoo",
+   "fhhhf",
+   "wfhww"
+  ],
+  "medium": [
+   "ohhhooo",
+   "offffff",
+   "wfhhhhf",
+   "wffhwww"
+  ],
+  "large": [
+   "ohhhhhoooo",
+   "offfffffff",
+   "offfffffff",
+   "wfhhhhhhff",
+   "wfffhhwwww",
+   "wfffhwwwww"
+  ]
+ },
+ "western_canada": {
+  "small": [
+   "fhfff",
+   "hoooo",
+   "hhooo"
+  ],
+  "medium": [
+   "fhfffff",
+   "hfffooo",
+   "hhoouoo",
+   "hhuoooo"
+  ],
+  "large": [
+   "fhhfffffff",
+   "hffffooooo",
+   "hfffffoooo",
+   "hhooouuooo",
+   "hhhuoooooo",
+   "hhuuoooooo"
+  ]
+ },
+ "eastern_canada": {
+  "small": [
+   "fffff",
+   "ufhuf",
+   "wffuf"
+  ],
+  "medium": [
+   "fffffff",
+   "fffffff",
+   "fufhfuf",
+   "wfufuff"
+  ],
+  "large": [
+   "ffffffffff",
+   "ffffffffff",
+   "ffffffffff",
+   "fuffhffuff",
+   "wffuffufff",
+   "wfuufuufff"
+  ]
+ },
+ "pacific_northwest": {
+  "small": [
+   "ffhoo",
+   "fffof",
+   "fuooo"
+  ],
+  "medium": [
+   "ffuhooo",
+   "fffooof",
+   "wfffoof",
+   "fufoooo"
+  ],
+  "large": [
+   "fffuhhoooo",
+   "ffffooooff",
+   "ffffooooof",
+   "wffffoooff",
+   "fuufoooooo",
+   "fuffoooooo"
+  ]
+ },
+ "great_plains": {
+  "small": [
+   "hhooo",
+   "oooou",
+   "ooooh"
+  ],
+  "medium": [
+   "hhoooou",
+   "oooooou",
+   "oooooou",
+   "ooooohu"
+  ],
+  "large": [
+   "hhhoooooou",
+   "oooooooouu",
+   "ooooooooou",
+   "oooooooouu",
+   "ooooooohhu",
+   "ooooooohuu"
+  ]
+ },
+ "midwest": {
+  "small": [
+   "ofouw",
+   "ooooo",
+   "foooo"
+  ],
+  "medium": [
+   "ofoouwf",
+   "ooouwfo",
+   "oooouoo",
+   "fouoooo"
+  ],
+  "large": [
+   "offooouwwf",
+   "oooouwwfoo",
+   "oooouuwffo",
+   "ooooouuooo",
+   "foouoooooo",
+   "fouuoooooo"
+  ]
+ },
+ "northeast": {
+  "small": [
+   "fffff",
+   "huuuw",
+   "fuuuw"
+  ],
+  "medium": [
+   "ffhffff",
+   "offfffw",
+   "fhuuuuw",
+   "fuuuuww"
+  ],
+  "large": [
+   "fffhffffff",
+   "offfffffww",
+   "offffffffw",
+   "fhuuuuuuww",
+   "fuuuuuuwww",
+   "fuuuuuuwww"
+  ]
+ },
+ "california_southwest": {
+  "small": [
+   "hhooo",
+   "ooooo",
+   "uuooo"
+  ],
+  "medium": [
+   "hhooooh",
+   "hoouooo",
+   "woooooo",
+   "uuoooou"
+  ],
+  "large": [
+   "hhhooooooh",
+   "hooouooooo",
+   "hooouuoooo",
+   "wooooooooo",
+   "uuuoooooou",
+   "uuoooooouu"
+  ]
+ },
+ "southeast": {
+  "small": [
+   "ohhhf",
+   "ooooo",
+   "uuooo"
+  ],
+  "medium": [
+   "ohhhhfh",
+   "hoouooo",
+   "woooooo",
+   "uuoooou"
+  ],
+  "large": [
+   "ohhhhhhffh",
+   "hooouooooo",
+   "hooouuoooo",
+   "wooooooooo",
+   "uuuoooooou",
+   "uuoooooouu"
+  ]
+ },
+ "mexico_central_america": {
+  "small": [
+   "hhoho",
+   "fuhff",
+   "wfuff"
+  ],
+  "medium": [
+   "hhoohoo",
+   "fhhuhfw",
+   "wfuhhff",
+   "wffufff"
+  ],
+  "large": [
+   "hhhooohooo",
+   "fhhhuhhfww",
+   "fhhhuuhffw",
+   "wfuuhhhfff",
+   "wfffuuffff",
+   "wfffufffff"
+  ]
+ }
+}
