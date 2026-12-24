@@ -10,6 +10,7 @@ extends Control
 ##   finished game never showed results)
 
 const SCREENS := {
+	"splash": "res://scenes/splash.tscn",
 	"main_menu": "res://scenes/main_menu.tscn",
 	"worlds": "res://scenes/worlds.tscn",
 	"world": "res://scenes/world.tscn",
@@ -51,7 +52,10 @@ func _ready() -> void:
 	_container = Control.new()
 	_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_container)
-	var start := "main_menu"
+	# Launch lands on the splash (Tyler-supplied art); any tap /
+	# click / keypress advances. --screen= overrides for the
+	# screenshot harness / tests.
+	var start := "splash"
 	var shot := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screen="):
@@ -62,7 +66,7 @@ func _ready() -> void:
 			_run_tests()
 			return
 	# Screenshot/test entry may open any screen directly.
-	current = "main_menu"
+	current = start
 	_show(start, _seed_params(start), true)
 	if shot != "":
 		_capture(shot)
@@ -90,6 +94,12 @@ func _seed_params(screen: String) -> Dictionary:
 			p["tech_id"] = arg.trim_prefix("--tech=")
 			p["show_detail"] = true
 	return p
+
+## Replace the current screen without growing history (splash ->
+## Main Menu: back from the menu must never return to the splash).
+func replace(screen: String, p: Dictionary = {}) -> bool:
+	history.clear()
+	return _show(screen, p, true)
 
 func goto(screen: String, p: Dictionary = {}) -> bool:
 	# Forward navigation: rules apply. Same-screen refresh replaces params
@@ -140,14 +150,14 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if _close_open_picker():
 			return
-		if current == "main_menu" or not go_back():
+		if current in ["main_menu", "splash"] or not go_back():
 			get_tree().quit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if _close_open_picker():
 			get_viewport().set_input_as_handled()
-		elif current != "main_menu":
+		elif current not in ["main_menu", "splash"]:
 			go_back()
 			get_viewport().set_input_as_handled()
 

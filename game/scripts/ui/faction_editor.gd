@@ -58,6 +58,12 @@ func _ready() -> void:
 	var send := UI.button("Send Faction Over Local Network")
 	send.disabled = true  # LAN transfer is M4
 	tv.add_child(send)
+	var del := UI.warn_button("Delete Faction")
+	del.name = "DeleteFactionButton"
+	del.set_meta("faction_id", str(f["id"]))
+	del.pressed.connect(func():
+		confirm_delete_faction(f, func(): router.go_back("factions")))
+	tv.add_child(del)
 
 func _menu_button(photo_path: String, label_text: String) -> Button:
 	var b := UI.button("")

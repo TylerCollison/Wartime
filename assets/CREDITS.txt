@@ -461,3 +461,9 @@ att-tandem.webp — Tandem HEAT warhead (Javelin cutaway diagram, precursor + ma
 
 att-thermobaric.webp — Thermobaric warhead (RPO-A Shmel launcher and rocket)
   Source page: http://www.platoon.co.kr/news/articleView.html?idxno=954
+
+splash.png — Opening splash screen (WARTIME title over North America
+  tactical map, Command Net HUD)
+  Tyler-supplied art, provided 2026-12-23. Converted from the supplied
+  JPEG to PNG (Godot boot splash requires PNG); clock/HUD text is
+  baked into the image as supplied.

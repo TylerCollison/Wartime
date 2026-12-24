@@ -1261,6 +1261,211 @@ static func run(main: Control) -> bool:
 	ok = _check("M1.2 no-skill save round-trip",
 		str(parsed2["factions"][0]["squads"][0]["units"][0].get("skill_id", "?")) == "") and ok
 
+
+	# ---------------- M1.3 Tyler feedback ----------------
+	# Splash: launch screen, tap/keypress advances, no back to splash.
+	main.history.clear()
+	main._show("splash", {}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 splash is launch screen", main.current == "splash"
+		and main.find_child("SplashImage", true, false) != null) and ok
+	await _touch_tap(main, Vector2(640, 360))
+	for i in 5:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 splash tap -> main menu", main.current == "main_menu") and ok
+	var splash_in_history := false
+	for entry in main.history:
+		if str(entry.get("screen", "")) == "splash":
+			splash_in_history = true
+	ok = _check("M1.3 back from menu cannot reach splash",
+		not splash_in_history and not main.go_back()) and ok
+	main._show("splash", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_SPACE
+	Input.parse_input_event(key)
+	for i in 5:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 splash keypress -> main menu", main.current == "main_menu") and ok
+
+	# Removed Gold chips on the create-faction panel.
+	main._show("factions", {}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var gold_chips := false
+	for node in main.find_children("*", "Label", true, false):
+		var t := (node as Label).text.to_upper()
+		if "STARTING GOLD" in t or "GOLD IS EARNED" in t:
+			gold_chips = true
+	ok = _check("M1.3 starting-gold text removed", not gold_chips) and ok
+
+	# Empty states still correct with zero factions/worlds.
+	var saved_factions2: Array = Store.factions
+	var saved_worlds2: Array = Store.worlds
+	Store.factions = []
+	Store.worlds = []
+	main._show("factions", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 zero-faction empty state",
+		_button_with_text(main, "DELETE") == null) and ok
+	main._show("worlds", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 zero-world empty state",
+		_button_with_text(main, "DELETE") == null) and ok
+	Store.factions = saved_factions2
+	Store.worlds = saved_worlds2
+
+	# Delete faction: cancel keeps it, confirm deletes + cleans
+	# references (membership, region owner, records) and persists.
+	var del_f := Store.create_faction("Delete Me", "gone soon")
+	var del_w := Store.create_world("Delete Ref World")
+	Store.add_faction_to_world(del_w["id"], del_f["id"])
+	var dw := Store.world_by_id(del_w["id"])
+	dw["region_owners"]["midwest"] = del_f["id"]
+	dw["records"] = {del_f["id"]: {"wins": 1, "losses": 0}}
+	dw["last_results"] = {"region_id": "midwest", "entries": [
+		{"faction_id": del_f["id"], "placement": 1, "total": 10}]}
+	Store.save_state()
+	main._show("factions", {}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	for node in main.find_children("*", "ScrollContainer", true, false):
+		(node as ScrollContainer).scroll_vertical = 100000
+	for i in 4:
+		await main.get_tree().process_frame
+	var del_btn := _delete_button_for(main, "DeleteFactionButton", "faction_id", del_f["id"])
+	ok = _check("M1.3 faction card has delete control", del_btn != null) and ok
+	if del_btn != null:
+		await _touch_tap(main, del_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		ok = _check("M1.3 delete faction asks first",
+			_button_with_text(main, "CANCEL") != null
+			and not Store.faction_by_id(del_f["id"]).is_empty()) and ok
+		var cancel_btn := _button_with_text(main, "CANCEL")
+		await _touch_tap(main, cancel_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		ok = _check("M1.3 delete faction cancel keeps faction",
+			not Store.faction_by_id(del_f["id"]).is_empty()
+			and main.current == "factions") and ok
+		del_btn = _delete_button_for(main, "DeleteFactionButton", "faction_id", del_f["id"])
+		await _touch_tap(main, del_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		var yes_btn := _button_with_text(main, "DELETE FACTION")
+		ok = _check("M1.3 delete faction confirm present", yes_btn != null) and ok
+		await _touch_tap(main, yes_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		var dw2 := Store.world_by_id(del_w["id"])
+		ok = _check("M1.3 delete faction confirm deletes + cleans refs",
+			Store.faction_by_id(del_f["id"]).is_empty()
+			and del_f["id"] not in dw2.get("faction_ids", [])
+			and not dw2.get("region_owners", {}).has("midwest")
+			and not dw2.get("records", {}).has(del_f["id"])
+			and str(dw2["last_results"]["entries"][0].get("name", "")) == "Delete Me") and ok
+		Store.factions = []
+		Store.worlds = []
+		Store.load_state(false)
+		ok = _check("M1.3 faction deletion persists after reload",
+			Store.faction_by_id(del_f["id"]).is_empty()
+			and not Store.world_by_id(del_w["id"]).is_empty()) and ok
+
+	# In-progress game blocks faction deletion; deleting the world
+	# removes the game and unblocks it. Factions survive world delete.
+	var blk_a := Store.create_faction("Blocked A", "")
+	var blk_b := Store.create_faction("Blocked B", "")
+	var blk_w := Store.create_world("Blocked World")
+	Store.add_faction_to_world(blk_w["id"], blk_a["id"])
+	Store.add_faction_to_world(blk_w["id"], blk_b["id"])
+	Store.start_game(blk_w["id"], "midwest", [blk_a["id"], blk_b["id"]],
+		{"map_size": "small", "fog": false, "battle_mode": "fight"})
+	ok = _check("M1.3 faction in game in progress cannot be deleted",
+		not Store.faction_delete_blocker(blk_a["id"]).is_empty()
+		and not Store.delete_faction(blk_a["id"])
+		and not Store.faction_by_id(blk_a["id"]).is_empty()) and ok
+	main._show("faction_editor", {"faction_id": blk_a["id"]}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var editor_del := _delete_button_for(main, "DeleteFactionButton", "faction_id", blk_a["id"])
+	ok = _check("M1.3 faction editor has delete control", editor_del != null) and ok
+	if editor_del != null:
+		editor_del.pressed.emit()
+		for i in 5:
+			await main.get_tree().process_frame
+		var blocked_text := false
+		for node in main.find_children("*", "Label", true, false):
+			if "GAME IN PROGRESS" in (node as Label).text.to_upper():
+				blocked_text = true
+		ok = _check("M1.3 blocked delete shows functional message",
+			blocked_text and _button_with_text(main, "CLOSE") != null) and ok
+		var close_btn := _button_with_text(main, "CLOSE")
+		if close_btn != null:
+			close_btn.pressed.emit()
+			await main.get_tree().process_frame
+	ok = _check("M1.3 delete world removes game, factions unaffected",
+		Store.delete_world(blk_w["id"])
+		and Store.world_by_id(blk_w["id"]).is_empty()
+		and not Store.faction_by_id(blk_a["id"]).is_empty()
+		and not Store.faction_by_id(blk_b["id"]).is_empty()) and ok
+	ok = _check("M1.3 faction deletable after world deleted",
+		Store.delete_faction(blk_a["id"]) and Store.delete_faction(blk_b["id"])) and ok
+
+	# Delete world via Worlds list: cancel keeps, confirm deletes,
+	# persists after reload.
+	var del_w2 := Store.create_world("Delete Me World")
+	main._show("worlds", {}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	for node in main.find_children("*", "ScrollContainer", true, false):
+		(node as ScrollContainer).scroll_vertical = 100000
+	for i in 4:
+		await main.get_tree().process_frame
+	var wdel_btn := _delete_button_for(main, "DeleteWorldButton", "world_id", del_w2["id"])
+	ok = _check("M1.3 world card has delete control", wdel_btn != null) and ok
+	if wdel_btn != null:
+		await _touch_tap(main, wdel_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		var wcancel := _button_with_text(main, "CANCEL")
+		ok = _check("M1.3 delete world asks first", wcancel != null
+			and not Store.world_by_id(del_w2["id"]).is_empty()) and ok
+		await _touch_tap(main, wcancel.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		ok = _check("M1.3 delete world cancel keeps world",
+			not Store.world_by_id(del_w2["id"]).is_empty()) and ok
+		wdel_btn = _delete_button_for(main, "DeleteWorldButton", "world_id", del_w2["id"])
+		await _touch_tap(main, wdel_btn.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		var wyes := _button_with_text(main, "DELETE WORLD")
+		await _touch_tap(main, wyes.get_global_rect().get_center())
+		for i in 5:
+			await main.get_tree().process_frame
+		ok = _check("M1.3 delete world confirm deletes",
+			Store.world_by_id(del_w2["id"]).is_empty()
+			and main.current == "worlds") and ok
+		Store.worlds = []
+		Store.load_state(false)
+		ok = _check("M1.3 world deletion persists after reload",
+			Store.world_by_id(del_w2["id"]).is_empty()) and ok
+	# World screen delete control present.
+	var keep_w := Store.create_world("Keep World")
+	main._show("world", {"world_id": keep_w["id"]}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	ok = _check("M1.3 world screen has delete control",
+		_delete_button_for(main, "DeleteWorldButton", "world_id", keep_w["id"]) != null) and ok
+	Store.delete_world(keep_w["id"])
+	Store.delete_world(del_w["id"])
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))
@@ -1429,3 +1634,10 @@ static func _mouse_tap(main: Control, at: Vector2) -> void:
 	await main.get_tree().process_frame
 
 
+
+static func _delete_button_for(main: Control, node_name: String, meta_key: String, meta_value: String) -> Button:
+	for node in main.find_children(node_name, "Button", true, false):
+		var b := node as Button
+		if str(b.get_meta(meta_key, "")) == meta_value:
+			return b
+	return null

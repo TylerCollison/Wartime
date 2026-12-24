@@ -11,6 +11,14 @@ run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
+; Boot splash: same Tyler-supplied art, shown by the engine while
+; the game loads, then the interactive splash screen takes over.
+; fullsize=false keeps the 16:9 image undistorted on wide screens
+; (centred on the matching dark background).
+boot_splash/bg_color=Color(0.016, 0.031, 0.047, 1)
+boot_splash/fullsize=false
+boot_splash/image="res://assets/splash.png"
+boot_splash/use_filter=true
 
 [autoload]
 

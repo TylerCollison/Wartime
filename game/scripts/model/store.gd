@@ -102,14 +102,54 @@ func create_faction(name: String, motto: String) -> Dictionary:
 	save_state()
 	return f
 
-func delete_faction(id: String) -> void:
+## Why a faction cannot be deleted yet ({} = deletable): it is alive
+## in an in-progress game, or in a finished game whose results have
+## not been presented yet. Deleting it then would strand the game /
+## winner payout / region flip. An already-eliminated player in a
+## still-playing game does not block: its payout was applied at
+## elimination and the game keeps its own name/flag snapshot.
+## Escape hatch for an abandoned game: delete its world.
+func faction_delete_blocker(id: String) -> Dictionary:
+	for w in worlds:
+		for region_id in w.get("games", {}):
+			var game: Dictionary = w["games"][region_id]
+			for player in game.get("players", []):
+				if str(player.get("faction_id", "")) == id and \
+						(not bool(player.get("eliminated", false)) \
+						or str(game.get("phase", "")) == "finished"):
+					return {"world_name": str(w.get("name", "")),
+						"region_id": str(region_id)}
+	return {}
+
+## Delete a faction everywhere it is referenced: world membership,
+## region ownership (regions become unclaimed), per-world records,
+## and game owner snapshots. Last-results entries keep the faction
+## name so the results screen stays readable. Returns false (and
+## changes nothing) when faction_delete_blocker blocks.
+func delete_faction(id: String) -> bool:
+	if not faction_delete_blocker(id).is_empty():
+		return false
+	var gone := faction_by_id(id)
 	factions = factions.filter(func(f): return f["id"] != id)
 	for w in worlds:
-		w["faction_ids"] = w["faction_ids"].filter(func(x): return x != id)
-		for region in w["region_owners"].keys():
-			if w["region_owners"][region] == id:
+		w["faction_ids"] = w.get("faction_ids", []).filter(func(x): return str(x) != id)
+		for region in w.get("region_owners", {}).keys():
+			if str(w["region_owners"][region]) == id:
 				w["region_owners"].erase(region)
+		if w.has("records"):
+			w["records"].erase(id)
+		for entry in w.get("last_results", {}).get("entries", []):
+			if str(entry.get("faction_id", "")) == id and str(entry.get("name", "")) == "":
+				entry["name"] = str(gone.get("name", ""))
+		for region_id in w.get("games", {}):
+			var game: Dictionary = w["games"][region_id]
+			if str(game.get("region_owner_faction", "")) == id:
+				game["region_owner_faction"] = ""
+			for adj in game.get("adjacent_owners", {}):
+				if str(game["adjacent_owners"][adj]) == id:
+					game["adjacent_owners"][adj] = ""
 	save_state()
+	return true
 
 # --- worlds ---
 func world_by_id(id: String) -> Dictionary:
@@ -124,9 +164,15 @@ func create_world(name: String) -> Dictionary:
 	save_state()
 	return w
 
-func delete_world(id: String) -> void:
+## Delete a world with its in-progress games, records and results
+## (all stored inside the world). Factions are unaffected.
+func delete_world(id: String) -> bool:
+	var before := worlds.size()
 	worlds = worlds.filter(func(w): return w["id"] != id)
+	if worlds.size() == before:
+		return false
 	save_state()
+	return true
 
 func add_faction_to_world(world_id: String, faction_id: String) -> void:
 	var w := world_by_id(world_id)
@@ -266,6 +312,7 @@ func finish_game(game: Dictionary) -> Dictionary:
 				payout = p
 		entries.append({
 			"faction_id": str(player["faction_id"]),
+			"name": str(player.get("name", "")),
 			"placement": int(player.get("placement", 0)),
 			"placement_gold": int(breakdown.get("placement_gold", 0)),
 			"territory_gold": int(breakdown.get("territory_gold", 0)),

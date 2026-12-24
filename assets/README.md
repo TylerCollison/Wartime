@@ -18,6 +18,8 @@ is [`CREDITS.txt`](CREDITS.txt) (24,399 bytes), copied from
   mexico-central-america.
 - `../mockup/assets/theatre-map.png` — theatre / North America map.
 - `../mockup/assets/isr-midwest.webp` — aerial/ISR image.
+- `../game/assets/splash.png` — opening splash screen, Tyler-supplied
+  art (2026-12-23); also the Godot boot-splash image. See CREDITS.txt.
 
 ## Categories (122 photos)
 

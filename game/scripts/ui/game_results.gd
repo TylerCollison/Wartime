@@ -62,7 +62,7 @@ func _result_card(entry: Dictionary, place: String, winner: bool) -> Control:
 	head.add_child(UI.label(place, 34, UI.BRASS if winner else UI.MUTED,
 		UI.display_bold_font()))
 	head.add_child(UI.flag(f.get("flag_colors", []), Vector2(44, 28)))
-	var name_l := UI.title(str(f.get("name", "")), 22)
+	var name_l := UI.title(str(f.get("name", entry.get("name", ""))), 22)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name_l)
 	head.add_child(UI.chip_on("Winner") if winner else UI.chip("Runner-up"))

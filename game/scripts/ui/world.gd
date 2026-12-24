@@ -95,6 +95,12 @@ func _ready() -> void:
 	var send := UI.button("Send World Over Local Network")
 	send.disabled = true  # LAN transfer is M4
 	tv.add_child(send)
+	var del := UI.warn_button("Delete World")
+	del.name = "DeleteWorldButton"
+	del.set_meta("world_id", str(w["id"]))
+	del.pressed.connect(func():
+		confirm_delete_world(w, func(): router.go_back("worlds")))
+	tv.add_child(del)
 
 func _world_sub(w: Dictionary) -> String:
 	var held: int = w.get("region_owners", {}).size()

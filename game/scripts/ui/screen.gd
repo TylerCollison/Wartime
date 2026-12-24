@@ -103,7 +103,7 @@ func _cap_overlay_height(scroll: ScrollContainer, content: Control) -> void:
 ## content-sized sheet, but the standard overlay colour scheme —
 ## same backdrop, brass accent bar, panel and full-brass primary
 ## as every other dialog (the M0.8 muted variant diverged).
-func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
+func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable, danger: bool = false) -> void:
 	var parts := overlay_sheet(360)
 	var overlay: ColorRect = parts[0]
 	var v: VBoxContainer = parts[1]
@@ -117,7 +117,7 @@ func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: 
 		v.add_child(body_l)
 	var row := UI.vbox(8)
 	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var yes := UI.button(yes_text, true)
+	var yes: Button = UI.warn_button(yes_text) if danger else UI.button(yes_text, true)
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func():
 		overlay.queue_free()
@@ -167,3 +167,50 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 	row.add_child(yes)
 	row.add_child(no)
 	v.add_child(row)
+
+## Single-button variant of the confirmation pop-up (same compact
+## sheet / standard overlay scheme), for functional messages.
+func message_dialog(title_text: String, body: String) -> void:
+	var parts := overlay_sheet(360)
+	var overlay: ColorRect = parts[0]
+	var v: VBoxContainer = parts[1]
+	var title := UI.title(title_text, 21)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size.x = 324
+	v.add_child(title)
+	if body != "":
+		var body_l := UI.wrap_label(body, 13, UI.MUTED)
+		body_l.custom_minimum_size.x = 324
+		v.add_child(body_l)
+	var close := UI.button("Close", true)
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close.pressed.connect(func(): overlay.queue_free())
+	v.add_child(close)
+
+## Delete-faction flow shared by Factions list + Faction Editor:
+## blocked message when in a game in progress, else destructive
+## confirmation. on_deleted runs after a successful delete.
+func confirm_delete_faction(f: Dictionary, on_deleted: Callable) -> void:
+	var fid := str(f.get("id", ""))
+	var fname := str(f.get("name", "Faction"))
+	var blocker := Store.faction_delete_blocker(fid)
+	if not blocker.is_empty():
+		var region_name := str(Data.region(str(blocker.get("region_id", ""))).get("name", blocker.get("region_id", "")))
+		message_dialog("Cannot delete %s" % fname,
+			"%s is in a game in progress in %s — %s. Finish that game first." % [fname, str(blocker.get("world_name", "")), region_name])
+		return
+	confirm_dialog("Delete %s?" % fname,
+		"Removed from all worlds. Regions it holds become unclaimed. This cannot be undone.",
+		"Delete Faction", func():
+			if Store.delete_faction(fid):
+				on_deleted.call(), true)
+
+## Delete-world flow shared by Worlds list + World screen.
+func confirm_delete_world(w: Dictionary, on_deleted: Callable) -> void:
+	var wid := str(w.get("id", ""))
+	var wname := str(w.get("name", "World"))
+	confirm_dialog("Delete %s?" % wname,
+		"Its games and records are deleted. Factions are not deleted. This cannot be undone.",
+		"Delete World", func():
+			if Store.delete_world(wid):
+				on_deleted.call(), true)
