@@ -47,7 +47,12 @@ pass (ground-vs-air −35%, defender/fortified break-off 40%/50%,
 Honey Badger range 5, Stinger dmg 4/rng 5/acc 62) after the first
 rerun missed the equal-rifles, fortified, SF and air targets.
 Before/after matrix in [design/11](design/11-balance.md#m21-rebalance-2026-12-24).
-258 headless tests.
+258 headless tests. **M2.2 aircraft-vs-rifles tuning 2026-12-24**
+(release `m2.2-2026-12-24`): Tyler flagged M2.1 overcorrection;
+parameter search chose ground-vs-air penalty −35%→−50% (cap 2) +
+Fighter HP 10→12 — Apache/Fighter vs rifles x4 24/9%→68/67% (1000
+runs), dedicated AA still hard-counters, other matchups unregressed.
+Matrix in [design/11](design/11-balance.md#m22-aircraft-vs-rifles-tuning-2026-12-24).
 
 This plan is grounded in the design docs and does not invent locked
 decisions — where the design is open
@@ -203,7 +208,7 @@ Proposed approach (implementation choice, not design-locked):
 - Auto-resolve per [design/09](design/09-auto-resolve.md): round-by-round,
   range order, expected-damage targeting, cover modifiers, conditional
   effects, break-off attacker 50% / defender 40% / fortified 50%
-  (M2.1), indirect opening shot, ground-vs-air −35%/cap 2, HP carry-over.
+  (M2.1), indirect opening shot, ground-vs-air −50%/cap 2, HP carry-over.
 - **Deterministic seeded RNG** for every simulation run: the Monte Carlo
   projection (~500 runs) and the one real attack run take explicit seeds,
   so any result is reproducible from (state, seed) for debugging and tests.

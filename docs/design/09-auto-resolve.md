@@ -31,7 +31,7 @@ Each round:
 2. **Targeting:** each unit targets the enemy it deals the **most expected
    damage** to. Damage is split by target type (infantry / armour / air).
    Ground direct-fire weapons without authored air damage can target air
-   at **−35% accuracy, damage vs air capped at 2**; authored anti-air
+   at **−50% accuracy, damage vs air capped at 2**; authored anti-air
    weapons keep their values; indirect fire cannot target air (M2.1).
 3. **Hit chance** = accuracy modified by the defender's hex cover (below).
 4. **Conditional effects translate directly** from their written rules:

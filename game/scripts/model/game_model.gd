@@ -891,8 +891,8 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 	var effects: Dictionary = skill.get("effects", {})
 	var damage := {}
 	var accuracy := {}
-	# M2.1: ground direct-fire weapons without authored air damage can
-	# target air at -35% accuracy, damage vs air capped at 2 (rules in
+	# M2.2: ground direct-fire weapons without authored air damage can
+	# target air at -50% accuracy, damage vs air capped at 2 (rules in
 	# game_rules.json). Authored air damage keeps its values; indirect
 	# fire and air-unit weapons without authored air damage cannot
 	# target air. Derived values fold skill/attachment modifiers like
@@ -900,7 +900,7 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 	var combat_rules: Dictionary = Data.rules.get("combat", {})
 	var air_cap := int(combat_rules.get("ground_air_damage_cap", 2))
 	var air_penalty := int(combat_rules.get(
-		"ground_air_accuracy_penalty_percent", 35))
+		"ground_air_accuracy_penalty_percent", 50))
 	var ground_dmg = weapon.get("damage", {}).get("infantry")
 	if ground_dmg == null:
 		ground_dmg = weapon.get("damage", {}).get("armour")

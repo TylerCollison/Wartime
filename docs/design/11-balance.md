@@ -91,7 +91,7 @@ require saving across games. See
 - Anti-air is defined (IFV 25mm, FIM-92 Stinger, Hydra cannon, AMRAAM).
 - **Damage-vs-type** (infantry / armour / air) is stated on every weapon.
 - Ground direct-fire weapons without authored air damage target air at
-  **−35% accuracy, damage vs air capped at 2** (M2.1); indirect fire
+  **−50% accuracy, damage vs air capped at 2** (M2.2); indirect fire
   cannot target air.
 - **Air units cannot capture or hold hexes.**
 
@@ -149,3 +149,19 @@ derived ground-vs-air stacks).
   ([05](05-technology-economy.md#gold--the-meta-currency)).
 - Barracks moved into starting technology, closing the new-faction deadlock
   (0 starting Gold but Barracks behind an 85-Gold tech).
+
+## M2.2 aircraft-vs-rifles tuning (2026-12-24)
+
+Tyler: M2.1 aircraft vs rifles was overcorrected (Apache 24%, Fighter
+9% vs rifles x4). Parameter search over ground-vs-air penalty/cap and
+Fighter HP/Stinger values (300 runs per candidate, 1000 for finalists):
+penalty −35%→**−50%** (cap 2 unchanged) and Fighter HP 10→**12** was
+the smallest set hitting the targets; cap 1 and Stinger/AAM changes
+overshot or broke other matchups. After (1000 seeded runs, open):
+Apache vs rifles x4 24→**68**, Fighter vs rifles x4 9→**67**, Apache
+vs rifles+AA **24**, Fighter vs rifles+AA **11**, AA x3 vs Apache
+**85**, vs Fighter **99** (dedicated AA still hard-counters the
+Fighter — its ground damage is weak; flagged), Fighter vs IFV+rifles
+**15**, Apache vs IFV+rifles **74**, Apache vs tank/artillery/mortars
+still 100. Equal-rifles mirror/fortified and SF/indirect unchanged
+(ground-vs-ground numbers untouched). Maximum accuracy remains 90%.

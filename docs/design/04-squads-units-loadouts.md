@@ -62,8 +62,8 @@ The current roster is **12 unit types** (Anti-Air Gunner added as a fourth start
   descriptive metadata only.
 - Damage is stated **against target type** (infantry / armour / air) on every
   weapon, and anti-air capability is explicit. Ground direct-fire weapons
-  without authored air damage can target air at **−35% accuracy with damage
-  vs air capped at 2** (M2.1, Tyler 2026-12-24; the approved package said
+  without authored air damage can target air at **−50% accuracy with damage
+  vs air capped at 2** (M2.2 tuning, Tyler 2026-12-24; M2.1 −35% still overcorrected; the approved package said
   −25%, second sim pass moved it — see [11](11-balance.md)); weapons with
   authored air damage (Stinger, IFV 25mm, Hydra, AMRAAM) keep theirs, and
   indirect fire cannot target air.

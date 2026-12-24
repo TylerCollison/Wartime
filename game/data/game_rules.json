@@ -1,7 +1,7 @@
 {
  "combat": {
   "attacker_break_off_fraction": 0.5,
-  "comment": "M2.1 rebalance (Tyler approved 2026-12-24) + second adjustment pass after sim rerun: ground direct-fire vs air at -35% accuracy (package -25% made massed rifles crush air), damage capped 2 (authored air damage unchanged; indirect cannot target air); fortification cover 10 / Mk II 18, cover cap 25; break-off attacker 50% / defender 40% / fortified defender 50% of starting value lost (package 45%/60% left equal-rifles attacker at 31% open / 13% fortified vs 40-45% / 20-30% targets); indirect opening shot before shorter-ranged attackers close. Draft numbers, Tyler to tune.",
+  "comment": "M2.1 rebalance (Tyler approved 2026-12-24) + second adjustment pass after sim rerun: ground direct-fire vs air at -50% accuracy (M2.2: -35% still let massed rifles crush air, Apache 24% / Fighter 9% vs rifles x4; -50% + Fighter HP 12 gives 68% / 67% at 1000 runs), damage capped 2 (authored air damage unchanged; indirect cannot target air); fortification cover 10 / Mk II 18, cover cap 25; break-off attacker 50% / defender 40% / fortified defender 50% of starting value lost (package 45%/60% left equal-rifles attacker at 31% open / 13% fortified vs 40-45% / 20-30% targets); indirect opening shot before shorter-ranged attackers close. Draft numbers, Tyler to tune.",
   "cover_cap_percent": 25,
   "defender_break_off_fraction": 0.4,
   "fortification_bonus_percent": {
@@ -9,7 +9,7 @@
    "fortification_mk_ii": 18
   },
   "fortified_break_off_fraction": 0.5,
-  "ground_air_accuracy_penalty_percent": 35,
+  "ground_air_accuracy_penalty_percent": 50,
   "ground_air_damage_cap": 2,
   "max_rounds": 30,
   "projection_runs": 500

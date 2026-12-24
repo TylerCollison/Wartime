@@ -24,7 +24,7 @@ is no Deployment screen and no tactical battle — see
   and before shorter-ranged attackers close (M2.1). Mortar output is
   capped below artillery.
 - **Ground vs air:** ground direct-fire weapons without authored air
-  damage target air at −35% accuracy, damage vs air capped at 2;
+  damage target air at −50% accuracy, damage vs air capped at 2;
   authored anti-air weapons (Stinger, IFV 25mm) keep their values;
   indirect fire cannot target air (M2.1, [11](11-balance.md)). The Stabilizer
   attachment's "no penalty for firing after moving" carries an explicit

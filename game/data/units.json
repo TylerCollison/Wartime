@@ -534,7 +534,7 @@
       "description": "The F-16 Fighting Falcon is a single-engine multirole fighter flown by more than two dozen air forces. It fights other aircraft with AIM-120 AMRAAM missiles and its 20mm cannon, and strikes ground targets with precision bombs such as the laser-guided GBU-12; it is the only reliable answer to enemy aircraft and helicopters.",
       "strength_text": "The most expensive single unit a squad can hold — air superiority at a cap-breaking price. It cannot capture or hold ground.",
       "stats": {
-        "hp": 10,
+        "hp": 12,
         "hex_move": 10,
         "battle_move": 9,
         "squad_cost": 9,

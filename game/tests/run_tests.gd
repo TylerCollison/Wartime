@@ -1515,13 +1515,13 @@ static func run(main: Control) -> bool:
 	ok = _check("M2 fortified defender advantaged", fort_wins < wins) and ok
 	var fighter := [{"unit_id": "fighter", "weapon_id": "aam",
 		"armour_id": "air_med", "skill_id": "", "attachments": {}}]
-	# M2.1 ground-vs-air: derived shot at -35% accuracy, damage cap 2;
+	# M2.2 ground-vs-air: derived shot at -50% accuracy, damage cap 2;
 	# authored air damage unchanged; indirect cannot target air.
 	var rifle_eff := GameModel.effective_stats(rifleman)
-	ok = _check("M2.1 ground direct-fire vs air -35 acc cap 2",
+	ok = _check("M2.2 ground direct-fire vs air -50 acc cap 2",
 		bool(rifle_eff["air_derived"])
 		and int(rifle_eff["damage"]["air"]) == 2
-		and int(rifle_eff["accuracy"]["air"]) == 64 - 35) and ok
+		and int(rifle_eff["accuracy"]["air"]) == 64 - 50) and ok
 	var ifv_eff := GameModel.effective_stats({"unit_id": "ifv",
 		"weapon_id": "bush", "armour_id": "veh_med", "skill_id": "",
 		"attachments": {}})

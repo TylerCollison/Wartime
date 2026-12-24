@@ -30,7 +30,7 @@ Representation choices / assumptions (also see tools/audit_data.py):
 - Weapons whose label says "dmg N vs ground" deal N to both infantry and
   armour (the mockup never splits ground damage further); "cannot target
   air" becomes damage.air = null. Ground direct-fire labels instead say
-  "air: -35% acc, dmg capped 2" (M2.1): damage.air stays null in data and
+  "air: -50% acc, dmg capped 2" (M2.2): damage.air stays null in data and
   the derived air shot is computed in GameModel.effective_stats from
   game_rules.json, so authored air damage remains distinguishable. The
   Stinger label ("dmg 4 vs air, cannot target ground") parses to air-only. Accuracy is stored per target type;
