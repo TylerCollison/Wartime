@@ -46,11 +46,10 @@ func world() -> Dictionary:
 
 ## Mockup overlay sheet: dark backdrop, sheet with 3px brass top border
 ## (red for destroy/contact), h2 33px. Returns [overlay, content vbox].
-func overlay_sheet(width: int = 560, red_top: bool = false,
-		muted: bool = false) -> Array:
+func overlay_sheet(width: int = 560, red_top: bool = false) -> Array:
 	var overlay := ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0.016, 0.031, 0.047, 0.55 if muted else 0.84)
+	overlay.color = Color(0.016, 0.031, 0.047, 0.84)
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -58,23 +57,33 @@ func overlay_sheet(width: int = 560, red_top: bool = false,
 	var panel := UI.panel()
 	panel.custom_minimum_size = Vector2(width, 0)
 	var ps: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
-	ps.border_width_top = 3
-	ps.border_color = UI.HAIRLINE
+	ps.set_content_margin_all(0)
 	panel.add_theme_stylebox_override("panel", ps)
-	# top accent bar
-	var accent := ColorRect.new()
-	accent.color = UI.RED if red_top else (UI.HAIRLINE if muted else UI.BRASS)
-	accent.custom_minimum_size = Vector2(0, 3)
-	accent.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(accent)
 	center.add_child(panel)
+	# Top accent bar as a real 3px row above the content. It must
+	# not be a direct PanelContainer child alongside the scroll:
+	# PanelContainer stretches every child to the content rect, so
+	# the bar painted over the title/body (hidden while the
+	# confirmation variant was muted hairline, glaring in brass).
+	var stack := UI.vbox(0)
+	panel.add_child(stack)
+	var accent := ColorRect.new()
+	accent.color = UI.RED if red_top else UI.BRASS
+	accent.custom_minimum_size = Vector2(0, 3)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(accent)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	stack.add_child(margin)
 	var v := UI.vbox(10)
 	# Long overlay content scrolls (drag/wheel) instead of running
 	# off the top/bottom of the screen.
 	var scroll := UI.scroll(v)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
+	margin.add_child(scroll)
 	_cap_overlay_height(scroll, v)
 	return [overlay, v]
 
@@ -90,10 +99,12 @@ func _cap_overlay_height(scroll: ScrollContainer, content: Control) -> void:
 		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	apply.call_deferred()
 
-## Confirmation pop-up (Tyler M0.8): compact and muted — small
-## content-sized sheet, light backdrop, no brass accent bar.
+## Confirmation pop-up (Tyler M0.8 size, M0.10 colours): compact
+## content-sized sheet, but the standard overlay colour scheme —
+## same backdrop, brass accent bar, panel and full-brass primary
+## as every other dialog (the M0.8 muted variant diverged).
 func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: Callable) -> void:
-	var parts := overlay_sheet(360, false, true)
+	var parts := overlay_sheet(360)
 	var overlay: ColorRect = parts[0]
 	var v: VBoxContainer = parts[1]
 	var title := UI.title(title_text, 21)
@@ -106,7 +117,7 @@ func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: 
 		v.add_child(body_l)
 	var row := UI.vbox(8)
 	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var yes := UI.dialog_button(yes_text)
+	var yes := UI.button(yes_text, true)
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func():
 		overlay.queue_free()

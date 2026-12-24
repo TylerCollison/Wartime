@@ -89,14 +89,6 @@ const _WButton := preload("res://scripts/ui/wbutton.gd")
 static func button(text: String, primary: bool = false) -> Button:
 	return _WButton.new(text, primary)
 
-## Confirmation pop-up primary action only: muted brass fill
-## (Tyler M0.8 — the add-faction confirmation was too intense at
-## full brass; sibling dialogs reverted to full brass in M0.9).
-static func dialog_button(text: String) -> Button:
-	var b: Button = _WButton.new(text, false)
-	b.set("muted_primary", true)
-	return b
-
 static func warn_button(text: String) -> Button:
 	var b: Button = _WButton.new(text, false)
 	b.set("warn", true)
