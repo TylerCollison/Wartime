@@ -60,8 +60,9 @@ func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	v.offset_bottom = -12
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(v)
-	v.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
-		Vector2(0, 208)))
+	var photo := UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
+		Vector2(0, 208))
+	v.add_child(photo)
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 6)
@@ -91,4 +92,19 @@ func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spacer)
 	v.add_child(UI.telemetry("VIEW DETAILS →", 11, UI.BRASS))
+	# Card height follows content (Tyler M0.5: text cut off). The
+	# fluid photo grows taller as cards widen (wide phone aspect),
+	# but the vbox is anchored inside the button and does not drive
+	# the button's minimum size — so sync the card minimum to the
+	# content minimum whenever the photo resizes.
+	var sync_height := func():
+		if photo.size.x < 200.0:
+			return
+		# Photo (fluid 3:2) + chips (<=2 rows) + title + meta
+		# (<=2 lines) + view-details + separations/padding.
+		var need := photo.custom_minimum_size.y + 236.0
+		if absf(card.custom_minimum_size.y - need) > 1.0:
+			card.custom_minimum_size.y = maxf(need, 444.0)
+	photo.resized.connect(sync_height)
+	sync_height.call_deferred()
 	return card

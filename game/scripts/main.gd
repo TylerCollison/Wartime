@@ -160,63 +160,6 @@ func _close_open_picker() -> bool:
 		popup.hide()
 	return not open.is_empty()
 
-# Touch -> mouse translation, targeted at the controls that only
-# understand mouse input: LineEdit (caret/selection/clear button/
-# virtual keyboard focus) and ColorPicker (SV square, hue bar).
-# Project-wide emulate_mouse_from_touch is OFF because drag_scroll /
-# tech tree / region map handle touch explicitly and emulation would
-# double-deliver gestures — but that left text fields uneditable and
-# the picker undismissable on Android (Tyler M0.4). Synthetic mouse
-# events carry device = TOUCH_MOUSE_DEVICE so gesture watchers can
-# ignore them.
-const TOUCH_MOUSE_DEVICE := -3
-var _touch_mouse_active := false
-
-func _needs_mouse(pos: Vector2) -> bool:
-	var node: Node = UI.topmost_control_at(get_tree().root, pos)
-	while node != null:
-		if node is LineEdit or node is ColorPicker:
-			return true
-		node = node.get_parent()
-	return false
-
-func _push_mouse_button(pos: Vector2, pressed: bool) -> void:
-	var mb := InputEventMouseButton.new()
-	mb.device = TOUCH_MOUSE_DEVICE
-	mb.button_index = MOUSE_BUTTON_LEFT
-	mb.position = pos
-	mb.global_position = pos
-	mb.pressed = pressed
-	get_viewport().push_input(mb)
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		var st := event as InputEventScreenTouch
-		if st.pressed:
-			# Tap outside an open colour picker dismisses it and is
-			# consumed, so it cannot also press what is behind.
-			for popup in _open_pickers():
-				var rect := Rect2(Vector2(popup.position), Vector2(popup.size))
-				if not rect.has_point(st.position):
-					popup.hide()
-					get_viewport().set_input_as_handled()
-					return
-			if _needs_mouse(st.position):
-				_touch_mouse_active = true
-				_push_mouse_button(st.position, true)
-		elif _touch_mouse_active:
-			_touch_mouse_active = false
-			_push_mouse_button(st.position, false)
-	elif event is InputEventScreenDrag and _touch_mouse_active:
-		var sd := event as InputEventScreenDrag
-		var mm := InputEventMouseMotion.new()
-		mm.device = TOUCH_MOUSE_DEVICE
-		mm.position = sd.position
-		mm.global_position = sd.position
-		mm.relative = sd.relative
-		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
-		get_viewport().push_input(mm)
-
 func _show(screen: String, p: Dictionary, direct: bool) -> bool:
 	if not SCREENS.has(screen):
 		push_warning("Unknown screen: " + screen)

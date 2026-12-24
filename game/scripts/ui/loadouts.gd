@@ -155,8 +155,16 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 	v.offset_bottom = -11
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	v.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
-		Vector2(0, 118)))
+	var photo := UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
+		Vector2(0, 118))
+	v.add_child(photo)
+	# Card height follows content (Tyler M0.5 text cut off): fluid
+	# photo grows with card width; anchored vbox doesn't drive the
+	# button minimum, so sync it (photo + name/sub/gate lines).
+	photo.resized.connect(func():
+		if photo.size.x >= 120.0:
+			b.custom_minimum_size.y = maxf(float(card_height),
+				photo.custom_minimum_size.y + 154.0))
 	v.add_child(UI.wrap_label(str(row.get("name", "")), 15, UI.BONE))
 	v.add_child(UI.wrap_label(sub, 11, UI.MUTED))
 	if kind in ["weapon", "attachment"]:
@@ -209,6 +217,10 @@ func _none_card(selected: bool, on_pick: Callable) -> Control:
 	socket.offset_bottom = 48
 	img_box.add_child(socket)
 	v.add_child(img_box)
+	img_box.resized.connect(func():
+		if img_box.size.x >= 120.0:
+			b.custom_minimum_size.y = maxf(282.0,
+				img_box.custom_minimum_size.y + 154.0))
 	var none_label := UI.label("None", 15, UI.BONE, UI.text_medium_font())
 	none_label.name = "NoneLabel"
 	none_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

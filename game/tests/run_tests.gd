@@ -152,6 +152,25 @@ static func run(main: Control) -> bool:
 		await main.get_tree().process_frame
 		await main.get_tree().process_frame
 		ok = _check("picker opens", popup.visible) and ok
+		# Colour actually changes by touch (Tyler M0.5: picker
+		# would not change colour on Android). Full-path touch
+		# drags on the SV square and hue bar via native
+		# touch->mouse emulation (M0.6); flag colour + hex update,
+		# Apply persists to the save.
+		var cp_rect: Rect2 = cpb.get_picker().get_global_rect()
+		var origin := Vector2(popup.position) + cp_rect.position
+		var colour_before: Color = cpb.color
+		await _touch_drag(main, origin + Vector2(40, 40),
+			origin + Vector2(cp_rect.size.x - 90, 200))
+		ok = _check("SV touch drag changes colour",
+			cpb.color != colour_before) and ok
+		var colour_sv: Color = cpb.color
+		await _touch_drag(main,
+			origin + Vector2(cp_rect.size.x - 24, 30),
+			origin + Vector2(cp_rect.size.x - 24, 220))
+		ok = _check("hue touch drag changes colour",
+			cpb.color != colour_sv) and ok
+		var chosen_hex := "#" + cpb.color.to_html(false).to_upper()
 		var done_btn: Button = null
 		for n in main.find_children("ColorPickerDone", "Button", true, false):
 			done_btn = n
@@ -160,6 +179,27 @@ static func run(main: Control) -> bool:
 		if done_btn != null:
 			await _touch_tap(main, Vector2(popup.position) + done_btn.get_global_rect().get_center())
 			ok = _check("Done closes picker", not popup.visible) and ok
+		# Apply persists chosen colour; one tap = one activation
+		# (emulation must not double-deliver presses).
+		for n in main.find_children("*", "ScrollContainer", true, false):
+			(n as ScrollContainer).scroll_vertical = 100000
+		await main.get_tree().process_frame
+		await main.get_tree().process_frame
+		var apply_btn := _button_with_text(main, "APPLY CHANGES")
+		if apply_btn != null:
+			var activations := [0]
+			apply_btn.pressed.connect(func(): activations[0] += 1)
+			await _touch_tap(main, apply_btn.get_global_rect().get_center())
+			ok = _check("one tap one activation", activations[0] == 1) and ok
+			var saved_factions: Array = Store.factions.duplicate(true)
+			Store.factions = []
+			Store.load_state(false)
+			ok = _check("chosen colour persists to save",
+				str(Store.faction_by_id(fid).get("flag_colors", [""])[0]) == chosen_hex) and ok
+			Store.factions = saved_factions
+		for n in main.find_children("*", "ScrollContainer", true, false):
+			(n as ScrollContainer).scroll_vertical = 0
+		await main.get_tree().process_frame
 		popup.popup_centered()
 		await main.get_tree().process_frame
 		await _touch_tap(main, Vector2(8, 8))
@@ -176,7 +216,6 @@ static func run(main: Control) -> bool:
 			await _touch_tap(main, tech_btn.get_global_rect().get_center())
 			ok = _check("navigation works after picker", main.current == "technology") and ok
 			ok = await _press_back(main, "technology back after picker", "faction_editor") and ok
-
 	var created := Store.create_faction("Defaults Check", "")
 	ok = _check("new faction mockup default colours",
 		String(created["flag_colors"][0]).to_lower() == "#55622f" and String(created["flag_colors"][1]).to_lower() == "#9a7b2d") and ok

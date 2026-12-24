@@ -27,6 +27,9 @@ extends ScrollContainer
 ## stationary content. Wheel events over the container scroll it.
 ## Presses on overlays above the container, LineEdits/TextEdits,
 ## scrollbars and other Range controls are left entirely alone.
+## M0.6: watches the mouse family only — touch reaches it as
+## native emulated mouse, so LineEdit/ColorPicker get real input
+## and gestures are never double-delivered.
 
 const DEADZONE := 16.0
 const WHEEL_STEP := 72.0
@@ -120,8 +123,9 @@ func _restore_cancelled() -> void:
 	_cancelled = null
 
 func _input(event: InputEvent) -> void:
-	if event.device == -3:
-		return  # synthetic touch->mouse for LineEdit/ColorPicker (main.gd)
+	# Mouse family only: touch arrives as emulated mouse
+	# (emulate_mouse_from_touch=true, M0.6). Handling raw touch too
+	# would double-deliver every gesture.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN \
@@ -147,15 +151,3 @@ func _input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		if _tracking and _touch_index == -1 and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT):
 			_move(mm.position)
-	elif event is InputEventScreenTouch:
-		var st := event as InputEventScreenTouch
-		if st.pressed:
-			if not _tracking and _press_belongs_here(st.position):
-				_begin(st.position, st.index)  # watch only
-		elif _tracking and st.index == _touch_index:
-			_end()
-	elif event is InputEventScreenDrag:
-		var sd := event as InputEventScreenDrag
-		if _tracking and sd.index == _touch_index:
-			_move(sd.position)
-

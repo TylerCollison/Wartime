@@ -93,9 +93,6 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		pos = event.position
 		pressed = true
-	elif event is InputEventScreenTouch and event.pressed:
-		pos = event.position
-		pressed = true
 	if not pressed:
 		return
 	var geo := _geometry()

@@ -144,8 +144,8 @@ func _restore_cancelled() -> void:
 	_cancelled = null
 
 func _input(event: InputEvent) -> void:
-	if event.device == -3:
-		return  # synthetic touch->mouse for LineEdit/ColorPicker (main.gd)
+	# Mouse family handles tap/pan (touch = emulated mouse, M0.6);
+	# raw touch is tracked only to detect two-finger pinch.
 	if event is InputEventMagnifyGesture:
 		var g := event as InputEventMagnifyGesture
 		if _press_belongs_here(g.position):
@@ -190,9 +190,7 @@ func _input(event: InputEvent) -> void:
 					_begin(st.position, st.index)  # watch only
 		else:
 			_touches.erase(st.index)
-			if _tracking and st.index == _touch_index:
-				_end()
-			elif _touches.is_empty():
+			if _touches.is_empty():
 				_restore_cancelled()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
@@ -206,5 +204,4 @@ func _input(event: InputEvent) -> void:
 				zoom_by(dist / _pinch_dist, mid - global_position)
 			_pinch_dist = dist
 			get_viewport().set_input_as_handled()
-		elif _tracking and sd.index == _touch_index:
-			_move(sd.position)
+

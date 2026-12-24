@@ -381,9 +381,11 @@ static func line_edit(text: String = "") -> LineEdit:
 	var e := LineEdit.new()
 	e.text = text
 	# Clear (x) button: pre-filled text must be deletable in one tap
-	# (Tyler M0.4, Android). Touch reaches it via main's targeted
-	# touch->mouse translation for LineEdits.
+	# (Tyler M0.4, Android). Touch reaches it as native emulated
+	# mouse (M0.6); virtual keyboard explicitly enabled so Android
+	# shows it on focus.
 	e.clear_button_enabled = true
+	e.virtual_keyboard_enabled = true
 	e.custom_minimum_size = Vector2(0, 42)
 	e.add_theme_font_override("font", text_font())
 	e.add_theme_font_size_override("font_size", 16)

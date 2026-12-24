@@ -104,14 +104,6 @@ func _gui_input(event: InputEvent) -> void:
 			_pressing = false
 			if (event.position + global_position).distance_to(_press_global) < 14.0:
 				_pick(event.position)
-	elif event is InputEventScreenTouch:
-		if event.pressed:
-			_press_global = event.position + global_position
-			_pressing = true
-		elif _pressing:
-			_pressing = false
-			if (event.position + global_position).distance_to(_press_global) < 14.0:
-				_pick(event.position)
 	elif event is InputEventMouseMotion:
 		var id := region_at(event.position)
 		if id != _hover_id:
