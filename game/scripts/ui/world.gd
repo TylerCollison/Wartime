@@ -349,16 +349,16 @@ func _new_game_popup() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := UI.panel()
-	panel.custom_minimum_size = Vector2(520, 0)
+	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
 	var v := UI.vbox(8)
 	var scroll := UI.scroll(v)
 	panel.add_child(scroll)
 	_cap_overlay_height(scroll, v)
-	v.add_child(UI.title("New Regional Game", 27))
+	v.add_child(UI.title("New Regional Game", 33))
 	var region_box := UI.panel()
 	var rbs: StyleBoxFlat = region_box.get_theme_stylebox("panel").duplicate()
-	rbs.border_color = Color(UI.BRASS_DARK, 0.8)
+	rbs.border_color = Color(UI.BRASS, 0.58)
 	rbs.border_width_left = 3
 	region_box.add_theme_stylebox_override("panel", rbs)
 	region_box.add_child(UI.label(str(region.get("name", "")), 22, UI.BONE, UI.display_font()))
@@ -400,7 +400,7 @@ func _new_game_popup() -> void:
 	v.add_child(UI.telemetry("BATTLE MODE", 10, UI.MUTED))
 	v.add_child(_seg(["Fight", "Auto-Resolve"], 0))
 	var row := UI.hbox(9)
-	var start := UI.dialog_button("Start Game →")
+	var start := UI.button("Start Game →", true)
 	start.disabled = w.get("faction_ids", []).size() < 2
 	start.pressed.connect(func():
 		goto("strategic", {"world_id": w["id"], "region_id": _selected_region}))

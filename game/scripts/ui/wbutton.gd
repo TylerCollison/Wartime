@@ -6,7 +6,7 @@ extends Button
 ## letter-spacing .07em, uppercase, min-height 46px.
 
 var primary := false
-var muted_primary := false  # dialog primary: muted brass, less intense (Tyler M0.7)
+var muted_primary := false  # confirmation pop-up primary: muted brass (Tyler M0.8)
 var warn := false
 var selected := false  # segmented / toggle-on state (brass fill)
 var node_state := ""

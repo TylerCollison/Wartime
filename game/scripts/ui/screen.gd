@@ -63,7 +63,7 @@ func overlay_sheet(width: int = 560, red_top: bool = false,
 	panel.add_theme_stylebox_override("panel", ps)
 	# top accent bar
 	var accent := ColorRect.new()
-	accent.color = UI.RED if red_top else (UI.HAIRLINE if muted else UI.BRASS_DARK)
+	accent.color = UI.RED if red_top else (UI.HAIRLINE if muted else UI.BRASS)
 	accent.custom_minimum_size = Vector2(0, 3)
 	accent.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,13 +128,13 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := UI.panel()
-	panel.custom_minimum_size = Vector2(440, 0)
+	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
 	var v := UI.vbox()
 	var scroll := UI.scroll(v)
 	panel.add_child(scroll)
 	_cap_overlay_height(scroll, v)
-	v.add_child(UI.title(title_text, 24))
+	v.add_child(UI.title(title_text, 27))
 	var edits := {}
 	for f in fields:
 		v.add_child(UI.telemetry(str(f["label"]).to_upper()))
@@ -142,7 +142,7 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 		v.add_child(e)
 		edits[f["key"]] = e
 	var row := UI.hbox()
-	var yes := UI.dialog_button(submit_text)
+	var yes := UI.button(submit_text, true)
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func():
 		var values := {}
