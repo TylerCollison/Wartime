@@ -39,6 +39,25 @@ func _ready() -> void:
 func refresh() -> void:
 	queue_redraw()
 
+## Screenshot harness / tests: set pan+zoom directly.
+func set_view(pan: Vector2, zoom: float) -> void:
+	_pan = pan
+	_zoom = clampf(zoom, 0.5, 4.0)
+	queue_redraw()
+
+## Backdrop rect in board space. Derived from the same geometry as
+## the hex centres (origin/dx/dy incl. pan+zoom), aligned to the
+## terrain sampling normalisation, so the region map pans and zooms
+## locked to the hex grid with no drift (Tyler M1 feedback #1).
+func map_rect() -> Rect2:
+	var geo := _geometry()
+	if game.is_empty():
+		return Rect2(Vector2.ZERO, size)
+	var cols := float(game["cols"])
+	var rows := float(game["rows"])
+	return Rect2(geo[2] + Vector2(geo[0] * 0.05, geo[1] * 0.2),
+		Vector2(geo[0] * (cols + 0.5), geo[1] * rows))
+
 func _geometry() -> Array:
 	if game.is_empty():
 		return [84.0, 74.0, Vector2.ZERO]
@@ -80,16 +99,19 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.031, 0.067, 0.102))
 	if game.is_empty():
 		return
-	if _map_tex != null:
-		draw_texture_rect(_map_tex, Rect2(Vector2.ZERO, size), false,
-			Color(0.45, 0.5, 0.55, 0.9))
 	var geo := _geometry()
+	if _map_tex != null:
+		draw_texture_rect(_map_tex, map_rect(), false,
+			Color(0.45, 0.5, 0.55, 0.9))
 	var pi := int(game["current"])
 	var fog := GameModel.visibility(game, pi)
 	var font := UI.mono_font()
 	for idx in game["hexes"].size():
 		var hex: Dictionary = game["hexes"][idx]
 		var centre := _centre(idx, geo)
+		if centre.x < -geo[0] or centre.y < -geo[1] \
+				or centre.x > size.x + geo[0] or centre.y > size.y + geo[1]:
+			continue
 		var pts := _points(centre, geo)
 		var state := "visible"
 		if bool(game["fog"]) and not fog["visible"].has(idx):
@@ -203,15 +225,15 @@ func _gui_input(event: InputEvent) -> void:
 			var old_dist: float = old.distance_to(other)
 			var new_dist: float = points[0].distance_to(points[1])
 			if old_dist > 0.0:
-				_zoom = clampf(_zoom * new_dist / old_dist, 0.6, 2.5)
+				_zoom = clampf(_zoom * new_dist / old_dist, 0.5, 4.0)
 				queue_redraw()
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			_zoom = clampf(_zoom * 1.1, 0.6, 2.5)
+			_zoom = clampf(_zoom * 1.1, 0.5, 4.0)
 			queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			_zoom = clampf(_zoom / 1.1, 0.6, 2.5)
+			_zoom = clampf(_zoom / 1.1, 0.5, 4.0)
 			queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:

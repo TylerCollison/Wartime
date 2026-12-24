@@ -68,12 +68,13 @@ func _result_card(entry: Dictionary, place: String, winner: bool) -> Control:
 	head.add_child(UI.chip_on("Winner") if winner else UI.chip("Runner-up"))
 	v.add_child(head)
 	v.add_child(UI.hairline())
-	var total := 0
+	var total := int(entry.get("total", 0))
+	var summed := 0
 	for row in [["Placement", int(entry.get("placement_gold", 0))],
 			["Territory", int(entry.get("territory_gold", 0))],
 			["Destruction", int(entry.get("destruction_gold", 0))],
 			["Special buildings", int(entry.get("special_gold", 0))]]:
-		total += row[1]
+		summed += row[1]
 		var h := UI.hbox(12)
 		var l := UI.label(row[0], 13, UI.BONE, UI.text_medium_font())
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -81,6 +82,8 @@ func _result_card(entry: Dictionary, place: String, winner: bool) -> Control:
 		h.add_child(UI.label(str(row[1]), 14, UI.BONE, UI.mono_font()))
 		v.add_child(h)
 		v.add_child(UI.hairline())
+	if total == 0:
+		total = summed  # pre-M1.1 results entries have no total
 	var total_row := UI.hbox(12)
 	var tl := UI.title("Gold earned", 19)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

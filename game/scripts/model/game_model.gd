@@ -39,7 +39,7 @@ static func new_game(world: Dictionary, region_id: String, faction_ids: Array,
 		"region_owner_faction": str(world.get("region_owners", {}).get(region_id, "")),
 		"adjacent_owners": {},
 		"players": [], "hexes": hexes, "squads": [], "fog_state": [],
-		"pending_payouts": [],
+		"pending_payouts": [], "elimination_events": [],
 	}
 	var region := Data.region(region_id)
 	for adj in region.get("adjacency", []):
@@ -1035,7 +1035,12 @@ static func gold_breakdown(game: Dictionary, pi: int, placement: int) -> Diction
 	if bool(gold_def.get("scale_by_map_hexes", true)):
 		scale *= float(game["hexes"].size()) \
 			/ float(gold_def.get("scale_reference_hexes", 28))
-	var total := int(round(float(placement_gold + territory + destruction + special) * scale))
+	# Scale each component so the displayed rows sum to the total.
+	placement_gold = int(round(float(placement_gold) * scale))
+	territory = int(round(float(territory) * scale))
+	destruction = int(round(float(destruction) * scale))
+	special = int(round(float(special) * scale))
+	var total := placement_gold + territory + destruction + special
 	return {"placement": placement, "placement_gold": placement_gold,
 		"territory_gold": territory, "destruction_gold": destruction,
 		"special_gold": special, "total": total}
@@ -1051,7 +1056,7 @@ static func _pay_gold(game: Dictionary, pi: int, placement: int) -> void:
 	game["pending_payouts"].append({"faction_id": str(player["faction_id"]),
 		"player_index": pi, "breakdown": breakdown})
 
-static func eliminate(game: Dictionary, pi: int) -> void:
+static func eliminate(game: Dictionary, pi: int, cause: String = "hq_capture") -> void:
 	var player: Dictionary = game["players"][pi]
 	if bool(player["eliminated"]):
 		return
@@ -1061,6 +1066,15 @@ static func eliminate(game: Dictionary, pi: int) -> void:
 	# special-building Gold and final territory count as they stand,
 	# except the HQ hex already flipped to the capturer).
 	_pay_gold(game, pi, placement)
+	# Queue the elimination for the UI pop-up (performance + Gold).
+	# Persisted in the save, so it survives the app being killed
+	# before Continue; older saves have no queue yet.
+	if not game.has("elimination_events"):
+		game["elimination_events"] = []
+	game["elimination_events"].append({
+		"player_index": pi, "faction_id": str(player["faction_id"]),
+		"name": str(player["name"]), "placement": placement,
+		"cause": cause, "breakdown": player.get("gold_breakdown", {}).duplicate()})
 	game["squads"] = game["squads"].filter(func(s): return int(s["owner"]) != pi)
 	for hex in game["hexes"]:
 		if int(hex["owner"]) == pi:
@@ -1070,7 +1084,7 @@ static func eliminate(game: Dictionary, pi: int) -> void:
 
 static func concede(game: Dictionary, pi: int) -> void:
 	# Draft concession (open design item): same as elimination.
-	eliminate(game, pi)
+	eliminate(game, pi, "concede")
 
 static func _finish_if_one_left(game: Dictionary) -> void:
 	var alive := alive_players(game)

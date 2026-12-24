@@ -5,7 +5,9 @@ extends Control
 ## - Loadouts only from a Squad Editor unit
 ## - Unit Catalog only from Squad Editor; Unit Details only from Catalog
 ## - Faction Editor only from Factions; Squads only from Faction Editor
-## - New Game popup only from World; Game Results only from World
+## - New Game popup only from World; Game Results from World or
+##   Strategic (game end — M1 bug: Strategic was blocked, so a
+##   finished game never showed results)
 
 const SCREENS := {
 	"main_menu": "res://scenes/main_menu.tscn",
@@ -32,7 +34,7 @@ const RULES := {
 	"unit_details": ["unit_catalog"],
 	"faction_editor": ["factions"],
 	"squads": ["faction_editor"],
-	"game_results": ["world"],
+	"game_results": ["world", "strategic"],
 	"world": ["worlds", "strategic", "game_results"],
 	"strategic": ["world", "deployment", "tactical_battle"],
 	"deployment": ["strategic"],

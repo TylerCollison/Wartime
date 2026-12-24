@@ -21,12 +21,21 @@ func _ready() -> void:
 	var w := world()
 	var region_id := str(params.get("region_id", "midwest"))
 	game = Store.game_in_progress(str(w.get("id", "")), region_id)
-	if game.is_empty() and "--seed-demo" in OS.get_cmdline_user_args() \
-			and w.get("faction_ids", []).size() >= 2:
+	var demo := "--seed-demo" in OS.get_cmdline_user_args()
+	if demo and w.get("faction_ids", []).size() >= 2 \
+			and (game.is_empty() or _demo_arg("demo-size") != ""
+				or _demo_arg("demo-overlay") != ""):
 		# Screenshot harness only: a real game from the seed factions.
+		# --demo-size=small|medium|large --demo-fog=on|off
+		# --demo-players=2..4 --demo-overlay=economy|fog|elimination
+		# --demo-pan=x,y --demo-zoom=f
+		var n_players := clampi(int(_demo_arg("demo-players", "2")), 2,
+			w["faction_ids"].size())
 		game = Store.start_game(str(w["id"]), region_id,
-			[w["faction_ids"][0], w["faction_ids"][1]],
-			{"map_size": "medium", "fog": true, "battle_mode": "fight"})
+			w["faction_ids"].slice(0, n_players),
+			{"map_size": _demo_arg("demo-size", "medium"),
+				"fog": _demo_arg("demo-fog", "on") != "off",
+				"battle_mode": "fight"})
 		_demo_position()
 	if game.is_empty():
 		var root := UI.screen_root()
@@ -83,11 +92,42 @@ func _ready() -> void:
 	_actions = UI.hbox(9)
 	bar.add_child(_actions)
 	_refresh()
+	if demo and _demo_arg("demo-pan") != "":
+		var parts := _demo_arg("demo-pan").split(",")
+		_board.set_view(Vector2(float(parts[0]), float(parts[1])),
+			float(_demo_arg("demo-zoom", "1")))
+	elif demo and _demo_arg("demo-zoom") != "":
+		_board.set_view(Vector2.ZERO, float(_demo_arg("demo-zoom")))
+	# Queued elimination pop-ups / a finished game present on entry
+	# (also the screenshot harness's demo overlays).
+	call_deferred("_entry_flow", demo)
 	# Deployment returns with a pending attack to resolve (Fight mode).
 	if params.has("pending_attack"):
 		var pending: Dictionary = params["pending_attack"]
 		params.erase("pending_attack")
 		call_deferred("_resolve_pending", pending)
+
+func _demo_arg(name: String, fallback: String = "") -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--" + name + "="):
+			return arg.trim_prefix("--" + name + "=")
+	return fallback
+
+func _entry_flow(demo: bool) -> void:
+	if demo:
+		match _demo_arg("demo-overlay"):
+			"economy":
+				_economy_overlay()
+				return
+			"fog":
+				if bool(game["fog"]):
+					_fog_overlay()
+				return
+			"elimination":
+				GameModel.concede(game, game["players"].size() - 1)
+				Store.save_game(game)
+				_refresh()
+	_present_eliminations(_continue_after_elimination)
 
 func _demo_position() -> void:
 	# Seed-demo only: recruit a squad for P1 so screenshots show units.
@@ -114,10 +154,15 @@ func _refresh() -> void:
 	var region := Data.region(str(game["region_id"]))
 	var size_label := str(Data.rules.get("map_sizes", {}).get(str(game["map_size"]), {})
 		.get("label", "Medium"))
-	var fog_chip := _hud_chip("%s · %s density · Fog %s ⓘ" % [
-		region.get("name", ""), size_label, "ON" if bool(game["fog"]) else "OFF"])
-	fog_chip.pressed.connect(_fog_overlay)
-	_hud.add_child(fog_chip)
+	if bool(game["fog"]):
+		var fog_chip := _hud_chip("%s · %s density · Fog ON ⓘ" % [
+			region.get("name", ""), size_label])
+		fog_chip.pressed.connect(_fog_overlay)
+		_hud.add_child(fog_chip)
+	else:
+		# Fog off: plain label, no info screen to open (Tyler M1 #3).
+		_hud.add_child(_hud_label("%s · %s density · Fog OFF" % [
+			region.get("name", ""), size_label]))
 	_hud.add_child(_hud_label("P%d %s — Turn %d" % [int(game["current"]) + 1,
 		_player()["name"], int(game["turn"])]))
 	var materials_chip := _hud_chip("Materials %d ⓘ" % int(_player()["materials"]))
@@ -219,12 +264,11 @@ func _on_hex_tapped(idx: int) -> void:
 			var result := GameModel.move_squad(game, _selected_squad_id, idx)
 			_selected = int(result.get("hex", idx))
 			Store.save_game(game)
-			if _check_finished():
-				return
 			_update_highlights()
 			_refresh()
-			if bool(result.get("contact", false)):
-				_contact_overlay()
+			_present_eliminations(func():
+				if bool(result.get("contact", false)):
+					_contact_overlay())
 			return
 	_selected = idx
 	var occupant := GameModel.squad_at(game, idx)
@@ -268,9 +312,8 @@ func _resolve_pending(pending: Dictionary) -> void:
 	_board.move_hexes = {}
 	_board.attack_hexes = []
 	_refresh()
-	if _check_finished():
-		return
-	_result_overlay(result)
+	_result_overlay(result, func():
+		_present_eliminations(func(): _refresh()))
 
 func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
 	var defender := GameModel.squad_at(game, target_idx)
@@ -301,8 +344,8 @@ func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
 		_board.move_hexes = {}
 		_board.attack_hexes = []
 		_refresh()
-		if not _check_finished():
-			_result_overlay(result))
+		_result_overlay(result, func():
+			_present_eliminations(func(): _refresh())))
 	row.add_child(attack)
 	var cancel := UI.button("Cancel")
 	cancel.name = "OverlayClose"
@@ -310,7 +353,7 @@ func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
 	row.add_child(cancel)
 	v.add_child(row)
 
-func _result_overlay(result: Dictionary) -> void:
+func _result_overlay(result: Dictionary, on_close: Callable = Callable()) -> void:
 	var parts := overlay_sheet(480)
 	var v: VBoxContainer = parts[1]
 	v.add_child(UI.title("Attack" if bool(result.get("attacker_wins", false))
@@ -321,7 +364,15 @@ func _result_overlay(result: Dictionary) -> void:
 		v.add_child(UI.label("Hex captured.", 14))
 	elif bool(result.get("defender_retreated", false)):
 		v.add_child(UI.label("Enemy squad retreated.", 14))
-	v.add_child(_close_row(parts[0]))
+	var row := UI.hbox(9)
+	var close := UI.button("Close")
+	close.name = "OverlayClose"
+	close.pressed.connect(func():
+		parts[0].queue_free()
+		if on_close.is_valid():
+			on_close.call())
+	row.add_child(close)
+	v.add_child(row)
 
 func _contact_overlay() -> void:
 	var parts := overlay_sheet(480, true)
@@ -330,22 +381,88 @@ func _contact_overlay() -> void:
 	v.add_child(UI.wrap_label("Hidden enemy squad ahead — movement stopped.", 14, UI.BONE))
 	v.add_child(_close_row(parts[0]))
 
-func _check_finished() -> bool:
-	if str(game["phase"]) != "finished":
-		return false
-	Store.finish_game(game)
-	goto("game_results", {"world_id": str(game["world_id"])})
-	return true
+## Elimination pop-ups (Tyler M1 #5): every queued elimination is
+## shown with its performance/Gold before play continues or the
+## Game Results screen opens. The queue lives in the save, so a
+## pop-up not yet dismissed survives relaunch and presents on entry.
+func _present_eliminations(on_done: Callable) -> void:
+	var events: Array = game.get("elimination_events", [])
+	if events.is_empty():
+		if str(game["phase"]) == "finished":
+			Store.finish_game(game)
+			goto("game_results", {"world_id": str(game["world_id"])})
+		elif on_done.is_valid():
+			on_done.call()
+		return
+	_elimination_overlay(events[0], on_done)
+
+func _elimination_overlay(event: Dictionary, on_done: Callable) -> void:
+	var breakdown: Dictionary = event.get("breakdown", {})
+	var parts := overlay_sheet(480, true)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.telemetry("FACTION ELIMINATED", 12, UI.RED))
+	v.add_child(UI.title("%s Eliminated" % str(event.get("name", "")), 33))
+	var places := ["1st", "2nd", "3rd", "4th"]
+	var placement := int(event.get("placement", 0))
+	v.add_child(UI.label("Placement: %s" % (places[placement - 1]
+		if placement >= 1 and placement <= places.size() else str(placement)), 14))
+	for row in [["Placement", int(breakdown.get("placement_gold", 0))],
+			["Territory", int(breakdown.get("territory_gold", 0))],
+			["Destruction", int(breakdown.get("destruction_gold", 0))],
+			["Special buildings", int(breakdown.get("special_gold", 0))]]:
+		var h := UI.hbox(12)
+		var l := UI.label(row[0], 14)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(UI.label(str(row[1]), 14, UI.BONE, UI.mono_font()))
+		v.add_child(h)
+	v.add_child(UI.hairline())
+	var total_row := UI.hbox(12)
+	var tl := UI.title("Gold earned", 19)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	total_row.add_child(tl)
+	total_row.add_child(UI.label("+%d" % int(breakdown.get("total", 0)),
+		30, UI.BRASS, UI.mono_font()))
+	v.add_child(total_row)
+	var row := UI.hbox(9)
+	var cont := UI.button("Continue", true)
+	cont.name = "EliminationContinue"
+	cont.pressed.connect(func():
+		parts[0].queue_free()
+		game["elimination_events"].remove_at(0)
+		Store.save_game(game)
+		_present_eliminations(on_done))
+	row.add_child(cont)
+	v.add_child(row)
+
+## After elimination pop-ups: if the current player is the one who
+## was eliminated (concede, or a resumed save), advance the turn;
+## otherwise just refresh. Pass-device when fog is on.
+func _continue_after_elimination() -> void:
+	_selected = -1
+	_selected_squad_id = ""
+	_board.move_hexes = {}
+	_board.attack_hexes = []
+	if bool(game["players"][int(game["current"])]["eliminated"]):
+		GameModel.end_turn(game)
+		Store.save_game(game)
+		if bool(game["fog"]):
+			_pass_overlay()
+			return
+	_refresh()
 
 func _end_turn() -> void:
+	if str(game["phase"]) == "finished" \
+			or not game.get("elimination_events", []).is_empty() \
+			or bool(game["players"][int(game["current"])]["eliminated"]):
+		_present_eliminations(_continue_after_elimination)
+		return
 	GameModel.end_turn(game)
 	_selected = -1
 	_selected_squad_id = ""
 	_board.move_hexes = {}
 	_board.attack_hexes = []
 	Store.save_game(game)
-	if _check_finished():
-		return
 	if bool(game["fog"]):
 		_pass_overlay()
 	else:
@@ -386,9 +503,19 @@ func _pass_overlay() -> void:
 	v.add_child(show)
 
 func _fog_overlay() -> void:
-	var parts := overlay_sheet(480)
+	# Compact two-column sheet (Tyler M1 #3: was too tall). Only
+	# reachable when fog is on — the HUD chip is a plain label
+	# otherwise, and this guard keeps it that way.
+	if not bool(game["fog"]):
+		return
+	var parts := overlay_sheet(660)
 	var v: VBoxContainer = parts[1]
-	v.add_child(UI.title("Fog of War", 33))
+	v.add_child(UI.title("Fog of War", 27))
+	var cols := UI.hbox(24)
+	v.add_child(cols)
+	var sight_col := UI.vbox(6)
+	sight_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(sight_col)
 	for row in [["Squad", "2"], ["Recon / Drone squad", "3"], ["Building", "1"],
 			["HQ", "2"], ["Radar", "4"], ["On hills", "+1"]]:
 		var h := UI.hbox(12)
@@ -396,13 +523,17 @@ func _fog_overlay() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
 		h.add_child(UI.label(row[1], 14, UI.BONE, UI.mono_font()))
-		v.add_child(h)
-	v.add_child(UI.hairline())
+		sight_col.add_child(h)
+	var state_col := UI.vbox(6)
+	state_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(state_col)
 	for row in [["Visible", "Live — terrain, owner, building, detected squads"],
 			["Explored", "Last seen — terrain, owner, building, ? squad"],
 			["Unexplored", "Nothing"],
 			["Forest / Urban", "Squad concealed — detected adjacent to a squad, by Drone within 2, or by Radar"]]:
-		v.add_child(UI.wrap_label("%s — %s" % [row[0], row[1]], 13, UI.MUTED))
+		var wl := UI.wrap_label("%s — %s" % [row[0], row[1]], 13, UI.MUTED)
+		wl.custom_minimum_size.x = 290
+		state_col.add_child(wl)
 	v.add_child(_close_row(parts[0]))
 
 func _economy_overlay() -> void:
@@ -411,8 +542,7 @@ func _economy_overlay() -> void:
 	var parts := overlay_sheet(560)
 	var v: VBoxContainer = parts[1]
 	v.add_child(UI.title("Turn Economy", 33))
-	v.add_child(UI.label("BALANCE: %d Materials · Started this game at %d · Resets next game" % [
-		int(_player()["materials"]), int(Data.rules.get("starting_materials", 500))],
+	v.add_child(UI.label("BALANCE: %d Materials" % int(_player()["materials"]),
 		13, UI.BONE, UI.mono_font()))
 	for line in econ["lines"]:
 		var h := UI.hbox(12)
@@ -448,18 +578,8 @@ func _economy_overlay() -> void:
 			func():
 				GameModel.concede(game, pi)
 				Store.save_game(game)
-				if not _check_finished():
-					_selected = -1
-					_selected_squad_id = ""
-					_board.move_hexes = {}
-					_board.attack_hexes = []
-					if int(game["current"]) == pi:
-						GameModel.end_turn(game)
-						Store.save_game(game)
-					if bool(game["fog"]):
-						_pass_overlay()
-					else:
-						_refresh()))
+				_refresh()
+				_present_eliminations(_continue_after_elimination)))
 	row.add_child(concede)
 	v.add_child(row)
 

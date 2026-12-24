@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Generate game/data/hex_terrain.json.
 
-Medium (7x4) terrain is the mockup's authored REGION_TERRAIN: each hex's
-terrain read off the geography under it on the region basemap (Lake
-Michigan water, Milwaukee/Chicago/Peoria urban, etc.). Map size is hex
-density over the same region (locked 2026-12-23), so Small (5x3) and
-Large (10x6) sample the same authored geography table at the hex
+The mockup's authored REGION_TERRAIN (7x4) is the geography table: each
+cell's terrain read off the geography under it on the region basemap
+(Lake Michigan water, Milwaukee/Chicago/Peoria urban, etc.). Map size
+is hex density over the same region (locked 2026-12-23; sizes
+quadrupled 2026-12-23 per Tyler M1 feedback), so Small (10x6), Medium
+(14x8) and Large (20x12) all sample the authored table at the hex
 centre's normalised position (nearest authored cell). That keeps all
 three densities registered to the same geography instead of inventing
 three separate maps.
@@ -26,7 +27,7 @@ MEDIUM = {
     "southeast": ["ohhhhfh", "hoouooo", "woooooo", "uuoooou"],
     "mexico_central_america": ["hhoohoo", "fhhuhfw", "wfuhhff", "wffufff"],
 }
-SIZES = {"small": (5, 3), "medium": (7, 4), "large": (10, 6)}
+SIZES = {"small": (10, 6), "medium": (14, 8), "large": (20, 12)}
 
 
 def sample(rows, cols, nrows):
@@ -49,7 +50,7 @@ def main():
     for region, rows in MEDIUM.items():
         data[region] = {}
         for size, (cols, nrows) in SIZES.items():
-            data[region][size] = rows if size == "medium" else sample(rows, cols, nrows)
+            data[region][size] = sample(rows, cols, nrows)
     out = Path(__file__).resolve().parent.parent / "game" / "data" / "hex_terrain.json"
     out.write_text(json.dumps(data, indent=1) + "\n")
     print("wrote", out)

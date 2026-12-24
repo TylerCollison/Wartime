@@ -796,7 +796,7 @@ static func run(main: Control) -> bool:
 	var m1_fids: Array = [Store.factions[0]["id"], Store.factions[1]["id"]]
 	var game := Store.start_game(str(m1_world["id"]), "midwest", m1_fids,
 		{"map_size": "medium", "fog": true, "battle_mode": "auto", "seed": 42})
-	ok = _check("M1 game created 7x4", game["hexes"].size() == 28) and ok
+	ok = _check("M1.1 game created 14x8", game["hexes"].size() == 112) and ok
 	var hq_hexes: Array = []
 	var special_count := 0
 	for idx in game["hexes"].size():
@@ -816,8 +816,8 @@ static func run(main: Control) -> bool:
 	var large_game := GameModel.new_game(m1_world, "midwest", m1_fids,
 		{m1_fids[0]: Store.factions[0], m1_fids[1]: Store.factions[1]},
 		{"map_size": "large", "fog": false, "battle_mode": "fight"})
-	ok = _check("M1 map sizes 5x3/10x6", small_game["hexes"].size() == 15
-		and large_game["hexes"].size() == 60) and ok
+	ok = _check("M1.1 map sizes 10x6/20x12", small_game["hexes"].size() == 60
+		and large_game["hexes"].size() == 240) and ok
 	# Economy: HQ income in breakdown; settle at end of turn.
 	var econ := GameModel.income_breakdown(game, 0)
 	ok = _check("M1 income includes HQ +100", int(econ["income"]) >= 100) and ok
@@ -890,7 +890,7 @@ static func run(main: Control) -> bool:
 	var saved_text := FileAccess.get_file_as_string(Store.save_path)
 	var parsed = JSON.parse_string(saved_text)
 	ok = _check("M1 game survives JSON round-trip",
-		parsed["worlds"][0]["games"]["midwest"]["hexes"].size() == 28) and ok
+		parsed["worlds"][0]["games"]["midwest"]["hexes"].size() == 112) and ok
 	var resumed := Store.game_in_progress(str(m1_world["id"]), "midwest")
 	ok = _check("M1 resume from world", not resumed.is_empty()
 		and int(resumed["turn"]) == int(game["turn"])) and ok
@@ -975,6 +975,206 @@ static func run(main: Control) -> bool:
 	ok = _check("M1 concede eliminates + finishes 2P game",
 		str(concede_game["phase"]) == "finished" and int(concede_game["winner"]) == 0) and ok
 	Store.finish_game(concede_game)
+
+	# ---------------- M1.1 Tyler feedback ----------------
+	# Backdrop transform: map rect is derived from board geometry, so
+	# pan shifts it by exactly the pan and zoom scales it with hexes.
+	var board = load("res://scripts/ui/hex_board.gd").new()
+	board.game = large_game
+	board.size = Vector2(1280, 720)
+	var rect0: Rect2 = board.map_rect()
+	board.set_view(Vector2(120, -40), 1.0)
+	var rect_pan: Rect2 = board.map_rect()
+	board.set_view(Vector2.ZERO, 2.0)
+	var rect_zoom: Rect2 = board.map_rect()
+	ok = _check("M1.1 backdrop pans locked to hex grid",
+		(rect_pan.position - rect0.position).is_equal_approx(Vector2(120, -40))
+		and rect_pan.size == rect0.size) and ok
+	ok = _check("M1.1 backdrop zooms locked to hex grid",
+		is_equal_approx(rect_zoom.size.x, rect0.size.x * 2.0)
+		and is_equal_approx(rect_zoom.size.y, rect0.size.y * 2.0)) and ok
+	board.free()
+	# Large 4P: HQs on far edges, specials placed, no overlap.
+	var fids4: Array = [Store.factions[0]["id"], Store.factions[1]["id"],
+		Store.factions[2]["id"], Store.factions[0]["id"]]
+	var by_id4 := {}
+	for fid4 in fids4:
+		by_id4[str(fid4)] = Store.faction_by_id(str(fid4))
+	var large4 := GameModel.new_game(m1_world, "midwest", fids4, by_id4,
+		{"map_size": "large", "fog": true, "battle_mode": "auto"})
+	var hq4: Array = []
+	var spec4 := 0
+	var overlap4 := false
+	for idx in large4["hexes"].size():
+		if str(large4["hexes"][idx]["building"]) == "hq":
+			hq4.append(idx)
+			overlap4 = overlap4 or str(large4["hexes"][idx]["special"]) != ""
+		if str(large4["hexes"][idx]["special"]) != "":
+			spec4 += 1
+	ok = _check("M1.1 large 4P HQs + specials, no overlap",
+		hq4.size() == 4 and spec4 == 6 and not overlap4) and ok
+	var min_hq_dist := 999
+	for a in hq4:
+		for b in hq4:
+			if a != b:
+				min_hq_dist = mini(min_hq_dist, GameModel.hex_distance(large4, a, b))
+	ok = _check("M1.1 large HQs far apart", min_hq_dist >= 8) and ok
+	# Gold: components sum to total; reference rescaled with map sizes.
+	var gb := GameModel.gold_breakdown(large4, 0, 1)
+	ok = _check("M1.1 gold breakdown sums to total",
+		int(gb["placement_gold"]) + int(gb["territory_gold"])
+		+ int(gb["destruction_gold"]) + int(gb["special_gold"]) == int(gb["total"])
+		and int(Data.rules["gold"]["scale_reference_hexes"]) == 112) and ok
+	# Old-save compatibility: a pre-M1.1 5x3 game (no elimination
+	# queue) still loads, plays a turn, and eliminates cleanly.
+	var old_game := Store.start_game(str(m1_world["id"]), "great_plains", m1_fids,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 5})
+	old_game["cols"] = 5
+	old_game["rows"] = 3
+	old_game["hexes"] = old_game["hexes"].slice(0, 15)
+	for hex in old_game["hexes"]:
+		hex["building"] = ""
+		hex["owner"] = -1
+	old_game["hexes"][0]["building"] = "hq"
+	old_game["hexes"][0]["owner"] = 0
+	old_game["hexes"][14]["building"] = "hq"
+	old_game["hexes"][14]["owner"] = 1
+	old_game.erase("elimination_events")
+	Store.save_game(old_game)
+	var old_resumed := Store.game_in_progress(str(m1_world["id"]), "great_plains")
+	GameModel.end_turn(old_resumed)
+	ok = _check("M1.1 old 5x3 save resumes + plays",
+		old_resumed["hexes"].size() == 15 and int(old_resumed["current"]) == 1) and ok
+	GameModel.concede(old_resumed, 1)
+	ok = _check("M1.1 old save concede queues elimination + finishes",
+		str(old_resumed["phase"]) == "finished"
+		and old_resumed.get("elimination_events", []).size() == 1) and ok
+	Store.finish_game(old_resumed)
+	# 2P HQ capture: elimination event queued with Gold breakdown.
+	var cap_game := Store.start_game(str(m1_world["id"]), "southeast", m1_fids,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 11})
+	var cap_hq := [-1, -1]
+	for idx in cap_game["hexes"].size():
+		if str(cap_game["hexes"][idx]["building"]) == "hq":
+			cap_hq[int(cap_game["hexes"][idx]["owner"])] = idx
+	cap_game["players"][0]["materials"] = 5000
+	var cap_rec := GameModel.recruit(cap_game, 0, cap_hq[0],
+		str(cap_game["players"][0]["templates"][1]["id"]))
+	var cap_squad := GameModel.squad_by_id(cap_game, str(cap_rec["squad_id"]))
+	# Teleport beside the enemy HQ (scripted), then move in for real.
+	var beside := -1
+	for nb in GameModel.neighbors(cap_game, cap_hq[1]):
+		if str(cap_game["hexes"][nb]["terrain"]) != "water":
+			beside = nb
+			break
+	cap_squad["hex"] = beside
+	cap_squad["move_left"] = 3
+	var cap_move := GameModel.move_squad(cap_game, str(cap_squad["id"]), cap_hq[1])
+	ok = _check("M1.1 2P HQ capture eliminates + finishes",
+		bool(cap_move.get("ok", false)) and str(cap_game["phase"]) == "finished"
+		and int(cap_game["winner"]) == 0
+		and bool(cap_game["players"][1]["eliminated"])) and ok
+	var cap_events: Array = cap_game.get("elimination_events", [])
+	ok = _check("M1.1 elimination event carries performance",
+		cap_events.size() == 1 and int(cap_events[0]["player_index"]) == 1
+		and int(cap_events[0]["placement"]) == 2
+		and int(cap_events[0]["breakdown"]["total"]) > 0) and ok
+	# Router: Strategic must be able to reach Game Results (the M1
+	# bug: rule allowed only World, so the game ended silently).
+	Store.save_game(cap_game)
+	main.current = "strategic"
+	main.history.clear()
+	ok = _check("M1.1 strategic can reach game results",
+		main.goto("game_results", {"world_id": str(m1_world["id"])})
+		and main.current == "game_results") and ok
+	Store.finish_game(cap_game)
+	# Elimination pop-up flow (Tyler's scenario): finished game ->
+	# pop-up on Strategic entry -> Continue -> Game Results.
+	var pop_game := Store.start_game(str(m1_world["id"]), "northeast", m1_fids,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 13})
+	GameModel.concede(pop_game, 1)
+	Store.save_game(pop_game)
+	main.current = "world"
+	main.goto("strategic", {"world_id": str(m1_world["id"]), "region_id": "northeast"})
+	for i in 6:
+		await main.get_tree().process_frame
+	var elim_title := false
+	for node in main.find_children("*", "Label", true, false):
+		if "ELIMINATED" in (node as Label).text.to_upper():
+			elim_title = true
+	ok = _check("M1.1 elimination pop-up appears", elim_title) and ok
+	var continue_btn := _button_with_text(main, "CONTINUE")
+	ok = _check("M1.1 elimination pop-up has Continue", continue_btn != null) and ok
+	if continue_btn != null:
+		continue_btn.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+	ok = _check("M1.1 Continue lands on game results",
+		main.current == "game_results") and ok
+	ok = _check("M1.1 results clear in-progress + flip region",
+		Store.game_in_progress(str(m1_world["id"]), "northeast").is_empty()
+		and str(Store.world_by_id(str(m1_world["id"]))["region_owners"].get("northeast", ""))
+			== str(m1_fids[0])) and ok
+	# 3P: first elimination pop-up -> game continues; final -> results.
+	var fids3: Array = [Store.factions[0]["id"], Store.factions[1]["id"],
+		Store.factions[2]["id"]]
+	var game3 := Store.start_game(str(m1_world["id"]), "midwest", fids3,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 17})
+	GameModel.concede(game3, 2)
+	Store.save_game(game3)
+	ok = _check("M1.1 3P first elimination game continues",
+		str(game3["phase"]) == "playing"
+		and GameModel.alive_players(game3).size() == 2
+		and int(game3["players"][2]["placement"]) == 3) and ok
+	main.current = "world"
+	main.goto("strategic", {"world_id": str(m1_world["id"]), "region_id": "midwest"})
+	for i in 6:
+		await main.get_tree().process_frame
+	continue_btn = _button_with_text(main, "CONTINUE")
+	if continue_btn != null:
+		continue_btn.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+	ok = _check("M1.1 3P pop-up Continue stays in game",
+		main.current == "strategic" and str(game3["phase"]) == "playing") and ok
+	GameModel.concede(game3, 1)
+	Store.save_game(game3)
+	main.goto("strategic", {"world_id": str(m1_world["id"]), "region_id": "midwest"})
+	for i in 6:
+		await main.get_tree().process_frame
+	continue_btn = _button_with_text(main, "CONTINUE")
+	if continue_btn != null:
+		continue_btn.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+	ok = _check("M1.1 3P final elimination reaches results",
+		main.current == "game_results" and str(game3["phase"]) == "finished") and ok
+	# Fog-off: no fog info button; economy overlay has no removed text.
+	var fogoff := Store.start_game(str(m1_world["id"]), "southeast", m1_fids,
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 19})
+	main.current = "world"
+	main.goto("strategic", {"world_id": str(m1_world["id"]), "region_id": "southeast"})
+	for i in 6:
+		await main.get_tree().process_frame
+	ok = _check("M1.1 fog-off has no fog info button",
+		_button_with_text(main, "FOG OFF") == null
+		and _button_with_text(main, "FOG ON") == null) and ok
+	var mat_btn := _button_with_text(main, "MATERIALS")
+	if mat_btn != null:
+		mat_btn.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+	var removed_text := false
+	var balance_seen := false
+	for node in main.find_children("*", "Label", true, false):
+		var t := (node as Label).text
+		if "Started this game" in t or "Resets next game" in t:
+			removed_text = true
+		if t.begins_with("BALANCE:"):
+			balance_seen = true
+	ok = _check("M1.1 economy overlay text removed",
+		balance_seen and not removed_text) and ok
+
 
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):

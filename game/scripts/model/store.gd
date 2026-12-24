@@ -271,6 +271,11 @@ func finish_game(game: Dictionary) -> Dictionary:
 			"territory_gold": int(breakdown.get("territory_gold", 0)),
 			"destruction_gold": int(breakdown.get("destruction_gold", 0)),
 			"special_gold": int(breakdown.get("special_gold", 0)),
+			"total": int(breakdown.get("total",
+				int(breakdown.get("placement_gold", 0))
+				+ int(breakdown.get("territory_gold", 0))
+				+ int(breakdown.get("destruction_gold", 0))
+				+ int(breakdown.get("special_gold", 0)))),
 			"balance_before": int(payout.get("balance_before", 0)),
 			"balance_after": int(payout.get("balance_after", 0)),
 		})
