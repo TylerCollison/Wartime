@@ -1,10 +1,12 @@
 # Auto-resolve simulation design
 
-**Status: approved by the designer on 2026-12-21 ("sounded good") as a
-design to note only. It is explicitly NOT in the mockup yet** — the mockup
-still shows hardcoded placeholder force values (1,240 / 1,225) until
-implementation. All numbers below are **draft**, for the balance pass /
-playtesting to tune.
+**Status: approved by the designer on 2026-12-21; implemented in M2
+(2026-12-23)** — effective-stats engine, seeded round-by-round
+simulation, ~500-run Monte Carlo projection in the confirmation
+pop-up, balance harness (`--balance`). Fight mode resolves through
+the same simulation after Deployment until M3 tactical battle.
+All numbers below are **draft**, for playtesting to tune. Cover
+stacking cap implemented at 30% (draft, in `game_rules.json`).
 
 Applies to games in **Auto-Resolve** battle mode, and as the projection
 engine behind the attack confirmation.

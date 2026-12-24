@@ -27,7 +27,7 @@ func _ready() -> void:
 				or _demo_arg("demo-overlay") != ""):
 		# Screenshot harness only: a real game from the seed factions.
 		# --demo-size=small|medium|large --demo-fog=on|off
-		# --demo-players=2..4 --demo-overlay=economy|fog|elimination
+		# --demo-players=2..4 --demo-overlay=economy|fog|elimination|autoresolve
 		# --demo-pan=x,y --demo-zoom=f
 		var n_players := clampi(int(_demo_arg("demo-players", "2")), 2,
 			w["faction_ids"].size())
@@ -122,6 +122,17 @@ func _entry_flow(demo: bool) -> void:
 			"fog":
 				if bool(game["fog"]):
 					_fog_overlay()
+				return
+			"autoresolve":
+				if not game["squads"].is_empty():
+					var att: Dictionary = game["squads"][0]
+					var def_squad: Dictionary = att.duplicate(true)
+					def_squad["id"] = "demo-defender"
+					def_squad["owner"] = 1
+					def_squad["hex"] = int(GameModel.neighbors(game, int(att["hex"]))[0])
+					game["squads"].append(def_squad)
+					_refresh()
+					_auto_resolve_overlay(att, int(def_squad["hex"]))
 				return
 			"elimination":
 				GameModel.concede(game, game["players"].size() - 1)
@@ -296,7 +307,7 @@ func _start_attack(squad: Dictionary, target_idx: int) -> void:
 		_auto_resolve_overlay(squad, target_idx)
 	else:
 		# Deployment: attacker-only unit selection, then back here to
-		# resolve with the M1 draft resolution (M3 = tactical battle).
+		# resolve with the M2 simulation (M3 = tactical battle).
 		goto("deployment", {"world_id": str(game["world_id"]),
 			"region_id": str(game["region_id"]),
 			"attack": {"squad_id": str(squad["id"]), "target": target_idx}})
@@ -316,17 +327,27 @@ func _resolve_pending(pending: Dictionary) -> void:
 		_present_eliminations(func(): _refresh()))
 
 func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
-	var defender := GameModel.squad_at(game, target_idx)
-	var att := GameModel.squad_value(squad)
-	var def := GameModel.defender_force(game, defender)
-	var p_win := att / maxf(att + def, 1.0)
+	# M2 projection: ~500 Monte Carlo runs of the approved sim.
+	var proj := GameModel.project_attack(game, str(squad["id"]), target_idx, [],
+		int(Data.rules.get("combat", {}).get("projection_runs", 500)))
 	var parts := overlay_sheet(480)
 	var overlay: Control = parts[0]
 	var v: VBoxContainer = parts[1]
 	v.add_child(UI.title("Auto-Resolve", 33))
-	for row in [["Your force value", "%d" % int(round(att))],
-			["Enemy force value", "%d" % int(round(def))],
-			["Projected", "%d%% win" % int(round(p_win * 100.0))]]:
+	var median := "Win · lose %d, enemy loses %d" % [
+		int(proj.get("median_attacker_losses", 0)),
+		int(proj.get("median_defender_losses", 0))] \
+		if float(proj.get("win_chance", 0)) >= 0.5 else \
+		"Repelled · lose %d, enemy loses %d" % [
+		int(proj.get("median_attacker_losses", 0)),
+		int(proj.get("median_defender_losses", 0))]
+	for row in [["Your force value", "%d" % int(round(float(proj.get("att_force", 0))))],
+			["Enemy force value", "%d" % int(round(float(proj.get("def_force", 0))))],
+			["Win chance", "%d%%" % int(round(float(proj.get("win_chance", 0)) * 100.0))],
+			["Median outcome", median],
+			["Expected losses", "%.1f yours · %.1f enemy" % [
+				float(proj.get("expected_attacker_losses", 0)),
+				float(proj.get("expected_defender_losses", 0))]]]:
 		var h := UI.hbox(12)
 		var l := UI.label(row[0], 14)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -336,6 +357,7 @@ func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
 	v.add_child(UI.label("Proceed with the attack?", 14))
 	var row := UI.hbox(9)
 	var attack := UI.warn_button("Attack")
+	attack.name = "AutoResolveAttack"
 	attack.pressed.connect(func():
 		overlay.queue_free()
 		var result := GameModel.resolve_attack(game, str(squad["id"]), target_idx)

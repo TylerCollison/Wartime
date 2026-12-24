@@ -4,10 +4,9 @@ extends RefCounted
 ## game state (JSON-safe, saved inside the world) plus authored Data.
 ## All draft numbers come from data/game_rules.json.
 ##
-## Combat boundary: M1 uses a draft force-value resolution (see
-## resolve_attack) so a full strategic game is playable. M2 owns the
-## approved auto-resolve simulation + projection; M3 owns tactical
-## battle. Deployment (attacker unit selection) is real in M1.
+## Combat: M2 effective-stats engine + approved auto-resolve
+## simulation/projection. Fight mode resolves through the same
+## simulation after Deployment until M3 tactical battle.
 
 const TERRAIN_NAMES := {"o": "open", "f": "forest", "u": "urban", "h": "hills", "w": "water"}
 
@@ -847,6 +846,129 @@ static func fog_state(game: Dictionary, pi: int, idx: int) -> String:
 	return "unexplored"
 
 # ------------------------------------------------------------------ combat
+## M2: one effective-stats computation + approved auto-resolve
+## simulation (docs/design/09-auto-resolve.md). Fight mode uses the
+## same simulation after Deployment until M3 tactical battle.
+
+const GUIDED_WEAPONS := ["javelin", "tow", "hell", "helllite"]
+const SHAPED_CHARGE_WEAPONS := ["at4", "gustaf", "javelin", "tow", "hell", "helllite", "heat"]
+const ANTI_ARMOUR_WEAPONS := ["javelin", "at4", "gustaf", "tow", "hell", "helllite", "heat"]
+
+static func target_type(entry: Dictionary) -> String:
+	var cat := str(Data.unit(str(entry.get("unit_id", ""))).get("category", ""))
+	if cat == "vehicle":
+		return "armour"
+	if cat == "aircraft":
+		return "air"
+	return "infantry"
+
+static func _default_weapon_id(unit: Dictionary, entry: Dictionary) -> String:
+	var wid := str(entry.get("weapon_id", ""))
+	if wid != "" and not Data.weapon(wid).is_empty():
+		return wid
+	var options: Array = unit.get("weapon_options", [])
+	return str(options[0]) if not options.is_empty() else ""
+
+static func _default_armour_id(unit: Dictionary, entry: Dictionary) -> String:
+	var aid := str(entry.get("armour_id", ""))
+	if aid != "" and not Data.armour_def(aid).is_empty():
+		return aid
+	var options: Array = unit.get("armour_options", [])
+	return str(options[0]) if not options.is_empty() else ""
+
+## The single effective-stats computation. Flat modifiers fold in;
+## conditional effects are returned as flags/ids for the simulation
+## (and are stated on the Loadout/Unit Details cards from data text).
+## aura_accuracy / damage_bonus carry special-building effects when
+## the caller has game context; accuracy auras never stack (the
+## caller passes the single highest applicable aura).
+static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
+		damage_bonus: int = 0) -> Dictionary:
+	var unit := Data.unit(str(entry.get("unit_id", "")))
+	var weapon := Data.weapon(_default_weapon_id(unit, entry))
+	var armour := Data.armour_def(_default_armour_id(unit, entry))
+	var skill := Data.skill(str(entry.get("skill_id", "")))
+	var effects: Dictionary = skill.get("effects", {})
+	var damage := {}
+	var accuracy := {}
+	for target in ["infantry", "armour", "air"]:
+		var base_dmg = weapon.get("damage", {}).get(target)
+		var base_acc = weapon.get("accuracy", {}).get(target)
+		if base_dmg == null or base_acc == null:
+			damage[target] = null
+			accuracy[target] = null
+			continue
+		var dmg := int(base_dmg) + damage_bonus
+		dmg += int(effects.get("damage_modifier", 0))
+		dmg += int(effects.get("damage_vs_" + target, 0))
+		if target != "air":
+			dmg += int(effects.get("damage_vs_ground", 0))
+		var acc := int(base_acc) + int(unit.get("inherent_accuracy_modifier", 0))
+		acc += int(effects.get("accuracy_modifier", 0))
+		acc += int(effects.get("accuracy_vs_" + target, 0))
+		if target != "air":
+			acc += int(effects.get("accuracy_vs_ground", 0))
+		damage[target] = dmg
+		accuracy[target] = acc
+	var range_tiles := int(weapon.get("range", 0)) + int(effects.get("range_modifier", 0))
+	var battle_move := int(unit.get("battle_move", 0)) \
+		+ int(armour.get("battle_move_modifier", 0))
+	var attachment_ids: Array = []
+	for slot in entry.get("attachments", {}):
+		var att_id := str(entry["attachments"][slot])
+		if att_id == "" or att_id == "none":
+			continue
+		var att := Data.attachment(att_id)
+		if att.is_empty():
+			continue
+		attachment_ids.append(att_id)
+		var mods: Dictionary = att.get("modifiers", {})
+		for target in ["infantry", "armour", "air"]:
+			if damage[target] != null:
+				damage[target] = int(damage[target]) + int(mods.get("damage", 0))
+				accuracy[target] = int(accuracy[target]) + int(mods.get("accuracy", 0))
+		range_tiles += int(mods.get("range", 0))
+		battle_move += int(mods.get("battle_move", 0))
+	for target in ["infantry", "armour", "air"]:
+		if accuracy[target] != null:
+			accuracy[target] = int(accuracy[target]) + aura_accuracy
+			damage[target] = maxi(int(damage[target]), 0)
+	return {
+		"unit_id": str(entry.get("unit_id", "")),
+		"weapon_id": str(weapon.get("id", "")),
+		"armour_id": str(armour.get("id", "")),
+		"skill_id": str(entry.get("skill_id", "")),
+		"target_type": target_type(entry),
+		"category": str(unit.get("category", "")),
+		"damage": damage, "accuracy": accuracy,
+		"range": maxi(range_tiles, 0),
+		"min_range": int(weapon.get("min_range", 0) if weapon.get("min_range") != null else 0),
+		"indirect": bool(weapon.get("indirect", false)),
+		"anti_air": bool(weapon.get("anti_air", false)),
+		"unarmed": bool(weapon.get("unarmed", false)),
+		"hp": unit_max_hp(entry),
+		"battle_move": maxi(battle_move, 0),
+		"hex_move": int(unit.get("hex_move", 0)),
+		"value": unit_value(entry), "upkeep": unit_upkeep(entry),
+		"attachments": attachment_ids,
+		"skill_effects": effects,
+	}
+
+static func special_aura_for(game: Dictionary, pi: int, entry: Dictionary) -> int:
+	var best := 0
+	for e in _effect_sources(game, pi):
+		if str(e.get("type", "")) == "accuracy_aura" \
+				and _scope_matches(str(e.get("scope", "all_units")), entry):
+			best = maxi(best, int(e.get("accuracy", 0)))
+	return best
+
+static func special_damage_for(game: Dictionary, pi: int, entry: Dictionary) -> int:
+	var total := 0
+	for e in _effect_sources(game, pi):
+		if str(e.get("type", "")) == "damage_bonus" \
+				and _scope_matches(str(e.get("scope", "all_units")), entry):
+			total += int(e.get("damage", 0))
+	return total
 
 static func defender_force(game: Dictionary, squad: Dictionary) -> float:
 	var idx := int(squad["hex"])
@@ -856,51 +978,421 @@ static func defender_force(game: Dictionary, squad: Dictionary) -> float:
 		.get(str(hex["building"]), 0))
 	return squad_value(squad) * (1.0 + bonus / 100.0)
 
-static func _roll(game: Dictionary) -> float:
-	# Deterministic seeded RNG: same (seed, counter) -> same roll.
-	game["roll_counter"] = int(game["roll_counter"]) + 1
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(game["seed"]) * 1000003 + int(game["roll_counter"]) * 9176
-	return rng.randf()
+static func _combatant(entry: Dictionary, side: int, index: int) -> Dictionary:
+	var eff: Dictionary = entry.get("_eff", {}) if entry.has("_eff") \
+		else effective_stats(entry, 0, int(entry.get("_damage_bonus", 0)))
+	var max_hp := int(eff["hp"])
+	return {"entry": entry.duplicate(true), "side": side, "index": index,
+		"eff": eff, "hp": clampi(int(entry.get("hp", max_hp)), 0, max_hp),
+		"max_hp": max_hp, "value": int(eff["value"]),
+		"special_aura": int(entry.get("_special_aura", 0)),
+		"advance": 0, "moved_last": false, "moved_now": false,
+		"fired_last": false, "fired_now": false, "marked": false,
+		"smoke_used": false, "flare_used": false, "repair_uses": 0,
+		"healed_by": {}}
 
-static func _apply_damage(game: Dictionary, squad: Dictionary, fraction: float,
-		killer: int) -> Dictionary:
-	# Distribute HP damage across units (seeded order); dead units are
-	# removed and their Materials value credited as destruction.
-	var total_hp := 0
-	for entry in squad["units"]:
-		total_hp += int(entry["hp"])
-	var damage := int(round(float(total_hp) * clampf(fraction, 0.0, 1.0)))
-	var order: Array = range(squad["units"].size())
-	for i in range(order.size() - 1, 0, -1):
-		var j := int(_roll(game) * float(i + 1))
-		var tmp = order[i]
-		order[i] = order[j]
-		order[j] = tmp
-	var killed_value := 0
-	var killed := 0
-	for oi in order:
-		if damage <= 0:
+static func _side_alive(combatants: Array, side: int) -> Array:
+	var out: Array = []
+	for c in combatants:
+		if int(c["side"]) == side and int(c["hp"]) > 0:
+			out.append(c)
+	return out
+
+static func _side_value(combatants: Array, side: int) -> float:
+	var total := 0.0
+	for c in combatants:
+		if int(c["side"]) == side and int(c["hp"]) > 0:
+			total += float(c["value"]) * float(c["hp"]) / float(maxi(int(c["max_hp"]), 1))
+	return total
+
+static func _distance(a: Dictionary, b: Dictionary, start_range: int) -> int:
+	return maxi(start_range - int(a["advance"]) - int(b["advance"]), 0)
+
+static func _aura_for(shooter: Dictionary, combatants: Array) -> int:
+	# Highest accuracy aura only: skill auras from other friendly
+	# units, the special-building aura, and designator marking for
+	# indirect fire never stack.
+	var best := int(shooter["special_aura"])
+	var indirect := bool(shooter["eff"]["indirect"])
+	for other in combatants:
+		if int(other["side"]) != int(shooter["side"]) or int(other["hp"]) <= 0 \
+				or int(other["index"]) == int(shooter["index"]):
+			continue
+		var effects: Dictionary = other["eff"]["skill_effects"]
+		var aura := int(effects.get("aura_accuracy", 0))
+		if aura <= 0:
+			continue
+		var skill_id := str(other["eff"]["skill_id"])
+		if skill_id == "forward_observer" and not indirect:
+			continue
+		best = maxi(best, aura)
+	return best
+
+static func _cover_for(context: Dictionary, side: int) -> float:
+	return float(context.get("defender_cover", 0) if side == 1
+		else context.get("attacker_cover", 0))
+
+static func _hit_chance(shooter: Dictionary, target: Dictionary,
+		combatants: Array, context: Dictionary, start_range: int) -> float:
+	var eff: Dictionary = shooter["eff"]
+	var ttype := str(target["eff"]["target_type"])
+	if eff["accuracy"].get(ttype) == null:
+		return 0.0
+	var acc := float(eff["accuracy"][ttype]) + float(_aura_for(shooter, combatants))
+	if bool(eff["indirect"]) and bool(target["marked"]):
+		acc = maxf(acc, float(eff["accuracy"][ttype]) + 8.0)
+	var dist := _distance(shooter, target, start_range)
+	var atts: Array = eff["attachments"]
+	if "lrf" in atts:
+		acc += 6.0 if dist >= 5 else -3.0
+	if "tracker" in atts:
+		acc += 6.0 if bool(target["moved_last"]) else -3.0
+	# Target-side conditional modifiers.
+	var tatts: Array = target["eff"]["attachments"]
+	var weapon_id := str(eff["weapon_id"])
+	if weapon_id in GUIDED_WEAPONS and ("aps" in tatts or "dircm" in tatts):
+		acc -= 20.0
+	if weapon_id == "aam" and "ewsuite" in tatts:
+		acc -= 15.0
+	if "terrain" in tatts and _cover_for(context, int(target["side"])) > 0.0:
+		acc -= 10.0
+	if "laser" in tatts:
+		acc += 5.0
+	if bool(target["fired_last"]):
+		var tweapon := str(target["eff"]["weapon_id"])
+		if dist > 3 and (tweapon == "honeybadger" or "supp" in tatts):
+			acc -= 15.0
+		elif dist > 3 and "flash" in tatts:
+			acc -= 10.0
+		if "comp" in tatts:
+			acc += 10.0
+	# Jamming: ECM attachment / EW Operator skill on the target side.
+	for other in combatants:
+		if int(other["side"]) == int(shooter["side"]) or int(other["hp"]) <= 0:
+			continue
+		if _distance(shooter, other, start_range) <= 5 and (
+				"ecm" in other["eff"]["attachments"]
+				or str(other["eff"]["skill_id"]) == "ew_operator"):
+			acc -= 8.0
 			break
-		var entry: Dictionary = squad["units"][oi]
-		var dealt := mini(damage, int(entry["hp"]))
-		entry["hp"] = int(entry["hp"]) - dealt
-		damage -= dealt
-		if int(entry["hp"]) <= 0:
-			killed += 1
-			killed_value += unit_value(entry)
-	squad["units"] = squad["units"].filter(func(e): return int(e["hp"]) > 0)
-	if killer >= 0:
-		var stats: Dictionary = game["players"][killer]["stats"]
-		stats["destruction"] = int(stats["destruction"]) + killed_value
-	return {"killed": killed, "killed_value": killed_value}
+	# Cover (terrain + fortification, stacking capped in rules).
+	var cover := minf(_cover_for(context, int(target["side"])),
+		float(Data.rules.get("combat", {}).get("cover_cap_percent", 30)))
+	var effects: Dictionary = eff["skill_effects"]
+	if effects.has("cover_penalty_multiplier"):
+		cover *= float(effects["cover_penalty_multiplier"])
+	if bool(eff["indirect"]):
+		cover *= 0.5
+	acc -= cover
+	return clampf(acc, 0.0, 100.0)
+
+static func _damage_dealt(shooter: Dictionary, target: Dictionary,
+		context: Dictionary) -> int:
+	var eff: Dictionary = shooter["eff"]
+	var ttype := str(target["eff"]["target_type"])
+	if eff["damage"].get(ttype) == null:
+		return 0
+	var dmg := int(eff["damage"][ttype])
+	var atts: Array = eff["attachments"]
+	var cover := _cover_for(context, int(target["side"]))
+	if "thermobaric" in atts:
+		if ttype == "infantry" and cover > 0.0:
+			dmg += 3
+		if ttype == "armour":
+			dmg -= 3
+	var effects: Dictionary = eff["skill_effects"]
+	if effects.has("damage_vs_covered_targets") and cover > 0.0:
+		dmg += int(effects["damage_vs_covered_targets"])
+	if str(eff["weapon_id"]) == "heat" and int(target["side"]) == 1 \
+			and bool(context.get("fortified", false)):
+		dmg += 3
+	# Damage reduction: cage armour / Reactive Armour Crew, ignored
+	# by tandem warheads; minimum 1.
+	var reduction := 0
+	if "tandem" not in atts:
+		if "cage" in target["eff"]["attachments"] \
+				and str(eff["weapon_id"]) in SHAPED_CHARGE_WEAPONS:
+			reduction = maxi(reduction, 2)
+		var teffects: Dictionary = target["eff"]["skill_effects"]
+		if teffects.has("anti_armour_damage_reduction") \
+				and str(eff["weapon_id"]) in ANTI_ARMOUR_WEAPONS:
+			reduction = maxi(reduction,
+				int(teffects["anti_armour_damage_reduction"]))
+	if dmg > 0:
+		dmg = maxi(dmg - reduction, 1)
+	return maxi(dmg, 0)
+
+static func _can_target(shooter: Dictionary, target: Dictionary,
+		context: Dictionary, start_range: int, smoke_rounds: Dictionary,
+		round_no: int) -> bool:
+	if int(target["hp"]) <= 0:
+		return false
+	var eff: Dictionary = shooter["eff"]
+	if bool(eff["unarmed"]):
+		return false
+	var ttype := str(target["eff"]["target_type"])
+	if eff["damage"].get(ttype) == null:
+		return false
+	var dist := _distance(shooter, target, start_range)
+	if dist > int(eff["range"]) or dist < int(eff["min_range"]):
+		return false
+	if not bool(eff["indirect"]) \
+			and int(smoke_rounds.get(int(target["side"]), -1)) == round_no:
+		return false
+	return true
+
+## Pure simulation: entries are copied, never mutated. Context:
+## attacker_cover / defender_cover (percent), fortified (defender
+## on a Fortification), seed. Returns outcome + survivor HP by
+## original index per side.
+static func simulate_battle(attacker_entries: Array, defender_entries: Array,
+		context: Dictionary, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var combatants: Array = []
+	for i in attacker_entries.size():
+		combatants.append(_combatant(attacker_entries[i], 0, i))
+	for i in defender_entries.size():
+		combatants.append(_combatant(defender_entries[i], 1, i))
+	var start_values := [_side_value(combatants, 0), _side_value(combatants, 1)]
+	var start_range := 0
+	for c in combatants:
+		if not bool(c["eff"]["unarmed"]):
+			start_range = maxi(start_range, int(c["eff"]["range"]))
+	var result := {"attacker_wins": false, "defender_destroyed": false,
+		"defender_broke": false, "attacker_broke": false, "rounds": 0,
+		"attacker_killed": 0, "defender_killed": 0,
+		"attacker_killed_value": 0, "defender_killed_value": 0,
+		"attacker_hp": {}, "defender_hp": {}}
+	# Neither side can hurt the other: defender holds, no casualties.
+	var any_damage := false
+	for c in combatants:
+		for other in combatants:
+			if int(other["side"]) != int(c["side"]) \
+					and c["eff"]["damage"].get(str(other["eff"]["target_type"])) != null \
+					and int(c["eff"]["damage"][str(other["eff"]["target_type"])]) > 0:
+				any_damage = true
+	if not any_damage or start_range == 0:
+		_finish_sim(result, combatants)
+		return result
+	var combat_rules: Dictionary = Data.rules.get("combat", {})
+	var break_attacker := float(combat_rules.get("break_off_fraction", 0.5))
+	var break_defender := float(combat_rules.get("fortified_break_off_fraction", 0.65)) \
+		if bool(context.get("fortified", false)) else break_attacker
+	var max_rounds := int(combat_rules.get("max_rounds", 30))
+	var smoke_rounds := {}
+	for round_no in range(1, max_rounds + 1):
+		result["rounds"] = round_no
+		# Driver-Mechanic self-repair at the start of the round.
+		for c in combatants:
+			var effects: Dictionary = c["eff"]["skill_effects"]
+			if int(c["hp"]) > 0 and int(c["hp"]) < int(c["max_hp"]) \
+					and effects.has("self_repair_hp") \
+					and int(c["repair_uses"]) < int(effects.get("self_repair_max_uses", 0)):
+				c["repair_uses"] = int(c["repair_uses"]) + 1
+				c["hp"] = mini(int(c["max_hp"]),
+					int(c["hp"]) + int(effects["self_repair_hp"]))
+		var order := _side_alive(combatants, 0) + _side_alive(combatants, 1)
+		# Range order; equal range shuffled with the seeded RNG so
+		# neither side systematically fires first.
+		for c in order:
+			c["_tie"] = rng.randf()
+		order.sort_custom(func(a, b):
+			if int(a["eff"]["range"]) != int(b["eff"]["range"]):
+				return int(a["eff"]["range"]) > int(b["eff"]["range"])
+			return float(a["_tie"]) < float(b["_tie"]))
+		for c in order:
+			if int(c["hp"]) <= 0:
+				continue
+			var side := int(c["side"])
+			var enemies := _side_alive(combatants, 1 - side)
+			if enemies.is_empty():
+				break
+			# Smoke launcher: once per battle, protects the squad
+			# from direct fire this round instead of firing.
+			if "smoke" in c["eff"]["attachments"] and not bool(c["smoke_used"]):
+				c["smoke_used"] = true
+				smoke_rounds[side] = round_no
+				continue
+			# Medic heals instead of firing.
+			var effects: Dictionary = c["eff"]["skill_effects"]
+			if effects.has("heal_hp"):
+				var patient: Dictionary = {}
+				var worst := 1.0
+				for friend in _side_alive(combatants, side):
+					if int(friend["index"]) == int(c["index"]) \
+							or str(friend["eff"]["category"]) != "infantry" \
+							or int(friend["hp"]) >= int(friend["max_hp"]) \
+							or friend["healed_by"].has(int(c["index"])):
+						continue
+					var frac := float(friend["hp"]) / float(friend["max_hp"])
+					if frac < worst:
+						worst = frac
+						patient = friend
+				if not patient.is_empty():
+					patient["healed_by"][int(c["index"])] = true
+					patient["hp"] = mini(int(patient["max_hp"]),
+						int(patient["hp"]) + int(effects["heal_hp"]))
+					continue
+			# Pick the target dealing most expected damage.
+			var best_target: Dictionary = {}
+			var best_expected := -1.0
+			for enemy in enemies:
+				if not _can_target(c, enemy, context, start_range,
+						smoke_rounds, round_no):
+					continue
+				var expected := _hit_chance(c, enemy, combatants, context,
+					start_range) / 100.0 * float(_damage_dealt(c, enemy, context))
+				if expected > best_expected:
+					best_expected = expected
+					best_target = enemy
+			if best_target.is_empty():
+				# Outranged (or inside minimum range): close (or
+				# fall back) using Battle Move; no firing this
+				# round. Indirect fire never fires after moving.
+				var can_hurt := false
+				var too_close := false
+				for enemy in enemies:
+					if c["eff"]["damage"].get(str(enemy["eff"]["target_type"])) != null:
+						can_hurt = true
+						if _distance(c, enemy, start_range) < int(c["eff"]["min_range"]):
+							too_close = true
+				if can_hurt and not bool(c["eff"]["unarmed"]):
+					c["advance"] = int(c["advance"]) + (-int(c["eff"]["battle_move"])
+						if too_close else int(c["eff"]["battle_move"]))
+					c["moved_now"] = true
+				continue
+			c["fired_now"] = true
+			# Flares: first guided weapon fired at this unit misses.
+			if str(c["eff"]["weapon_id"]) in GUIDED_WEAPONS \
+					and "flare" in best_target["eff"]["attachments"] \
+					and not bool(best_target["flare_used"]):
+				best_target["flare_used"] = true
+				continue
+			var chance := _hit_chance(c, best_target, combatants, context, start_range)
+			if rng.randf() * 100.0 < chance:
+				var dmg := _damage_dealt(c, best_target, context)
+				best_target["hp"] = maxi(int(best_target["hp"]) - dmg, 0)
+				if "designator" in c["eff"]["attachments"]:
+					best_target["marked"] = true
+		for c in combatants:
+			c["moved_last"] = bool(c["moved_now"])
+			c["fired_last"] = bool(c["fired_now"])
+			c["moved_now"] = false
+			c["fired_now"] = false
+		var att_alive := not _side_alive(combatants, 0).is_empty()
+		var def_alive := not _side_alive(combatants, 1).is_empty()
+		if not att_alive or not def_alive:
+			# Both wiped in the same round: defender holds.
+			result["attacker_wins"] = att_alive and not def_alive
+			result["defender_destroyed"] = not def_alive
+			break
+		var att_loss := 1.0 - _side_value(combatants, 0) / maxf(float(start_values[0]), 1.0)
+		var def_loss := 1.0 - _side_value(combatants, 1) / maxf(float(start_values[1]), 1.0)
+		if def_loss >= break_defender and att_loss < break_attacker:
+			result["attacker_wins"] = true
+			result["defender_broke"] = true
+			break
+		if att_loss >= break_attacker:
+			result["attacker_broke"] = true
+			break
+		if round_no == max_rounds:
+			result["attacker_broke"] = true
+	_finish_sim(result, combatants)
+	return result
+
+static func _finish_sim(result: Dictionary, combatants: Array) -> void:
+	for c in combatants:
+		var key := "attacker_hp" if int(c["side"]) == 0 else "defender_hp"
+		result[key][int(c["index"])] = int(c["hp"])
+		if int(c["hp"]) <= 0:
+			if int(c["side"]) == 0:
+				result["attacker_killed"] = int(result["attacker_killed"]) + 1
+				result["defender_killed_value"] = int(result["defender_killed_value"]) + int(c["value"])
+			else:
+				result["defender_killed"] = int(result["defender_killed"]) + 1
+				result["attacker_killed_value"] = int(result["attacker_killed_value"]) + int(c["value"])
+
+static func _battle_context(game: Dictionary, attacker: Dictionary,
+		defender: Dictionary) -> Dictionary:
+	var att_hex: Dictionary = game["hexes"][int(attacker["hex"])]
+	var def_hex: Dictionary = game["hexes"][int(defender["hex"])]
+	var cover: Dictionary = Data.rules.get("terrain_cover_percent", {})
+	var fort: Dictionary = Data.rules.get("combat", {}).get("fortification_bonus_percent", {})
+	return {
+		"attacker_cover": float(cover.get(str(att_hex["terrain"]), 0))
+			+ float(fort.get(str(att_hex["building"]), 0)),
+		"defender_cover": float(cover.get(str(def_hex["terrain"]), 0))
+			+ float(fort.get(str(def_hex["building"]), 0)),
+		"fortified": str(def_hex["building"]) in ["fortification", "fortification_mk_ii"],
+	}
+
+static func _entries_with_specials(game: Dictionary, pi: int, units: Array) -> Array:
+	var out: Array = []
+	for entry in units:
+		var copy: Dictionary = entry.duplicate(true)
+		copy["_special_aura"] = special_aura_for(game, pi, entry)
+		copy["_damage_bonus"] = special_damage_for(game, pi, entry)
+		copy["_eff"] = effective_stats(copy, 0, int(copy["_damage_bonus"]))
+		out.append(copy)
+	return out
+
+## Monte Carlo projection (~500 runs) for the confirmation pop-up.
+## Does not mutate the game.
+static func project_attack(game: Dictionary, attacker_id: String,
+		target_idx: int, selected_indices: Array = [], runs: int = 500) -> Dictionary:
+	var attacker := squad_by_id(game, attacker_id)
+	var defender := squad_at(game, target_idx)
+	if attacker.is_empty() or defender.is_empty():
+		return {}
+	var att_units: Array = attacker["units"]
+	if not selected_indices.is_empty():
+		att_units = []
+		for i in selected_indices:
+			if int(i) >= 0 and int(i) < attacker["units"].size():
+				att_units.append(attacker["units"][int(i)])
+	var att_entries := _entries_with_specials(game, int(attacker["owner"]), att_units)
+	var def_entries := _entries_with_specials(game, int(defender["owner"]), defender["units"])
+	var context := _battle_context(game, attacker, defender)
+	var base_seed := int(game["seed"]) * 1000003 + int(game["roll_counter"]) * 9176
+	var wins := 0
+	var att_losses: Array = []
+	var def_losses: Array = []
+	var started := Time.get_ticks_msec()
+	for i in runs:
+		var sim := simulate_battle(att_entries, def_entries, context, base_seed + i * 7919)
+		if bool(sim["attacker_wins"]):
+			wins += 1
+		att_losses.append(int(sim["attacker_killed"]))
+		def_losses.append(int(sim["defender_killed"]))
+	att_losses.sort()
+	def_losses.sort()
+	var median_att := int(att_losses[runs / 2]) if runs > 0 else 0
+	var median_def := int(def_losses[runs / 2]) if runs > 0 else 0
+	var expected_att := 0.0
+	var expected_def := 0.0
+	for v in att_losses:
+		expected_att += float(v)
+	for v in def_losses:
+		expected_def += float(v)
+	if runs > 0:
+		expected_att /= float(runs)
+		expected_def /= float(runs)
+	var att_force := 0.0
+	for entry in att_units:
+		att_force += float(unit_value(entry)) * clampf(
+			float(entry.get("hp", unit_max_hp(entry))) / float(unit_max_hp(entry)), 0.0, 1.0)
+	return {"runs": runs, "win_chance": float(wins) / float(maxi(runs, 1)),
+		"median_attacker_losses": median_att, "median_defender_losses": median_def,
+		"expected_attacker_losses": expected_att,
+		"expected_defender_losses": expected_def,
+		"att_force": att_force, "def_force": defender_force(game, defender),
+		"elapsed_ms": int(Time.get_ticks_msec() - started)}
 
 static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: int,
 		selected_indices: Array = []) -> Dictionary:
-	## M1 draft resolution (flagged): force-value win probability,
-	## HP-fraction casualties both sides, defender retreats/dies on an
-	## attacker win, attacker advances if it has ground units.
-	## selected_indices: Deployment choice (Fight mode); empty = all.
+	## M2: one real run of the approved simulation. selected_indices:
+	## Deployment choice (Fight mode); empty = all units.
 	var attacker := squad_by_id(game, attacker_id)
 	var defender := squad_at(game, target_idx)
 	if attacker.is_empty() or defender.is_empty() \
@@ -908,44 +1400,58 @@ static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: in
 		return {"ok": false, "error": "No enemy squad there."}
 	var api := int(attacker["owner"])
 	var dpi := int(defender["owner"])
-	# Split held-back units (Deployment) into a stationary squad.
+	var origin := int(attacker["hex"])
 	var held_back: Array = []
-	if not selected_indices.is_empty() and selected_indices.size() < attacker["units"].size():
-		var chosen: Array = []
+	var chosen: Array = []
+	if selected_indices.is_empty():
+		chosen = attacker["units"].duplicate()
+	else:
 		for i in attacker["units"].size():
 			if i in selected_indices:
 				chosen.append(attacker["units"][i])
 			else:
 				held_back.append(attacker["units"][i])
-		attacker["units"] = chosen
-	var att_force := squad_value(attacker)
+	var att_entries := _entries_with_specials(game, api, chosen)
+	var def_entries := _entries_with_specials(game, dpi, defender["units"])
+	var context := _battle_context(game, attacker, defender)
+	var att_force := 0.0
+	for entry in chosen:
+		att_force += float(unit_value(entry)) * clampf(
+			float(entry.get("hp", unit_max_hp(entry))) / float(unit_max_hp(entry)), 0.0, 1.0)
 	var def_force := defender_force(game, defender)
-	var p_win := att_force / maxf(att_force + def_force, 1.0)
-	var attacker_wins := _roll(game) < p_win
-	var combat: Dictionary = Data.rules.get("combat", {})
-	var base := float(combat.get("damage_fraction_base", 0.22))
-	var ratio := float(combat.get("damage_fraction_ratio", 0.55))
-	var spread := float(combat.get("damage_random_spread", 0.3))
-	var def_damage := (base + ratio * att_force / maxf(att_force + def_force, 1.0)) \
-		* (1.0 + (_roll(game) * 2.0 - 1.0) * spread)
-	var att_damage := (base + ratio * def_force / maxf(att_force + def_force, 1.0)) \
-		* (1.0 + (_roll(game) * 2.0 - 1.0) * spread)
-	if attacker_wins:
-		def_damage = maxf(def_damage, 0.45)
-		att_damage *= 0.6
-	else:
-		att_damage = maxf(att_damage, 0.4)
-		def_damage *= 0.6
-	var def_result := _apply_damage(game, defender, def_damage, api)
-	var att_result := _apply_damage(game, attacker, att_damage, dpi)
+	game["roll_counter"] = int(game["roll_counter"]) + 1
+	var seed_value := int(game["seed"]) * 1000003 + int(game["roll_counter"]) * 9176
+	var sim := simulate_battle(att_entries, def_entries, context, seed_value)
+	# Apply survivor HP / deaths.
+	var new_att: Array = []
+	for i in chosen.size():
+		var hp := int(sim["attacker_hp"].get(i, 0))
+		if hp > 0:
+			chosen[i]["hp"] = hp
+			chosen[i]["max_hp"] = unit_max_hp(chosen[i])
+			new_att.append(chosen[i])
+	var new_def: Array = []
+	for i in defender["units"].size():
+		var hp := int(sim["defender_hp"].get(i, 0))
+		if hp > 0:
+			defender["units"][i]["hp"] = hp
+			defender["units"][i]["max_hp"] = unit_max_hp(defender["units"][i])
+			new_def.append(defender["units"][i])
+	defender["units"] = new_def
+	attacker["units"] = new_att
+	var att_stats: Dictionary = game["players"][api]["stats"]
+	att_stats["destruction"] = int(att_stats["destruction"]) \
+		+ int(sim["attacker_killed_value"])
+	var def_stats: Dictionary = game["players"][dpi]["stats"]
+	def_stats["destruction"] = int(def_stats["destruction"]) \
+		+ int(sim["defender_killed_value"])
 	attacker["attacked"] = true
 	attacker["move_left"] = 0
 	var advanced := false
-	var defender_gone: bool = defender["units"].is_empty()
 	var defender_retreated := false
-	if attacker_wins and not attacker["units"].is_empty():
+	var defender_gone: bool = defender["units"].is_empty()
+	if bool(sim["attacker_wins"]) and not attacker["units"].is_empty():
 		if not defender_gone:
-			# Defender breaks off to an adjacent enterable empty hex.
 			var retreat_hex := -1
 			for nb in neighbors(game, target_idx):
 				if squad_at(game, nb).is_empty() \
@@ -957,47 +1463,45 @@ static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: in
 				defender_retreated = true
 				_capture_hex(game, dpi, retreat_hex, defender)
 			else:
+				# Nowhere to withdraw: destroyed.
+				for entry in defender["units"]:
+					att_stats["destruction"] = int(att_stats["destruction"]) + unit_value(entry)
+				sim["defender_killed"] = int(sim["defender_killed"]) + defender["units"].size()
+				defender["units"] = []
 				defender_gone = true
-				_apply_damage(game, defender, 1.0, api)
-		if defender_gone or defender_retreated:
-			if _squad_has_ground(attacker):
-				attacker["hex"] = target_idx
-				advanced = true
-				_capture_hex(game, api, target_idx, attacker)
+		if (defender_gone or defender_retreated) and _squad_has_ground(attacker):
+			attacker["hex"] = target_idx
+			advanced = true
+			_capture_hex(game, api, target_idx, attacker)
 	if defender["units"].is_empty():
 		game["squads"].erase(defender)
 	if attacker["units"].is_empty():
 		game["squads"].erase(attacker)
+		if not held_back.is_empty():
+			game["squads"].append({"id": Store.new_uuid(), "owner": api,
+				"name": str(attacker["name"]), "emblem": str(attacker["emblem"]),
+				"hex": origin, "units": held_back, "move_left": 0, "attacked": true})
 	elif not held_back.is_empty():
-		if advanced or int(attacker["hex"]) != int(defender.get("hex", -1)):
-			# Held-back units stay on the origin hex as their own squad
-			# if the attackers moved; otherwise they rejoin.
-			if advanced:
-				var origin := -1
-				# Origin is where held-back units were: recompute from
-				# attacker start stored before advance is unavailable,
-				# so held-back squad takes the hex the attacker left,
-				# passed via squad field set by caller if present.
-				origin = int(attacker.get("origin_hex", -1))
-				if origin >= 0 and squad_at(game, origin).is_empty():
-					game["squads"].append({"id": Store.new_uuid(), "owner": api,
-						"name": str(attacker["name"]), "emblem": str(attacker["emblem"]),
-						"hex": origin, "units": held_back, "move_left": 0,
-						"attacked": true})
-				else:
-					attacker["units"] += held_back
-			else:
-				attacker["units"] += held_back
+		if advanced:
+			game["squads"].append({"id": Store.new_uuid(), "owner": api,
+				"name": str(attacker["name"]), "emblem": str(attacker["emblem"]),
+				"hex": origin, "units": held_back, "move_left": 0, "attacked": true})
+		else:
+			attacker["units"] += held_back
 	attacker.erase("origin_hex")
 	update_fog(game, api)
 	update_fog(game, dpi)
 	_touch_peak(game, api)
-	return {"ok": true, "attacker_wins": attacker_wins, "p_win": p_win,
+	return {"ok": true, "attacker_wins": bool(sim["attacker_wins"]),
 		"att_force": att_force, "def_force": def_force,
-		"attacker_killed": att_result["killed"],
-		"defender_killed": def_result["killed"],
+		"rounds": int(sim["rounds"]),
+		"attacker_killed": int(sim["attacker_killed"]),
+		"defender_killed": int(sim["defender_killed"]),
 		"advanced": advanced, "defender_retreated": defender_retreated,
-		"defender_destroyed": defender_gone}
+		"defender_destroyed": defender_gone,
+		"attacker_broke": bool(sim["attacker_broke"]),
+		"defender_broke": bool(sim["defender_broke"])}
+
 
 # ------------------------------------------------------- elimination / end
 

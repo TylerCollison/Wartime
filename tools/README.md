@@ -64,6 +64,9 @@ func _capture(path: String) -> void:
 - `upload_wartime.py` — publishes the staging tree to
   TylerCollison/Wartime via the Git Data API (modes preserved, unchanged
   blobs reused, `EXPECT_BASE` base assertion, `--verify --full` read-back).
+- Balance harness — `godot --headless --path game -- --balance`
+  (`game/tests/balance_harness.gd`): cost-effectiveness per unit and
+  seeded squad-vs-squad matchup matrix reusing the M2 simulation.
 - `generate_hex_terrain.py` — generates `game/data/hex_terrain.json`:
   Small 14×9 / Medium 20×11 / Large 28×17 all sample the mockup's
   authored per-region geography table at their hex density.

@@ -264,24 +264,14 @@ func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
 	var weapon := Data.weapon(str(entry.get("weapon_id", "")))
 	var armour := Data.armour_def(str(entry.get("armour_id", "")))
 	var skill := Data.skill(str(entry.get("skill_id", "")))
-	var damage: Dictionary = weapon.get("damage", {})
-	var accuracy: Dictionary = weapon.get("accuracy", {})
-	var dmg := int(damage.get("infantry", 0) if damage.get("infantry") != null else 0)
-	var acc := int(accuracy.get("infantry", 0) if accuracy.get("infantry") != null else 0)
-	var rng := int(weapon.get("range", 0))
-	# Attachment + skill modifiers (flat, per design).
-	for slot in entry.get("attachments", {}):
-		var att := Data.attachment(str(entry["attachments"][slot]))
-		var mods: Dictionary = att.get("modifiers", {})
-		dmg += int(mods.get("damage", 0))
-		acc += int(mods.get("accuracy", 0))
-		rng += int(mods.get("range", 0))
-	var effects: Dictionary = skill.get("effects", {})
-	acc += int(effects.get("accuracy_modifier", 0))
-	rng += int(effects.get("range_modifier", 0))
-	acc += int(unit.get("inherent_accuracy_modifier", 0))
-	var hp := int(unit.get("hp", 0)) + int(armour.get("hp_modifier", 0))
-	var battle_move := int(unit.get("battle_move", 0)) + int(armour.get("battle_move_modifier", 0))
+	# Resulting Unit totals come from the M2 effective-stats engine,
+	# the same computation the simulation consumes.
+	var eff := GameModel.effective_stats(entry)
+	var dmg := int(eff["damage"].get("infantry", 0) if eff["damage"].get("infantry") != null else 0)
+	var acc := int(eff["accuracy"].get("infantry", 0) if eff["accuracy"].get("infantry") != null else 0)
+	var rng := int(eff["range"])
+	var hp := int(eff["hp"])
+	var battle_move := int(eff["battle_move"])
 	var panel := UI.panel()
 	var pv: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
 	pv.set_content_margin_all(0)
@@ -346,18 +336,8 @@ func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
 		var att := Data.attachment(str(entry["attachments"][slot]))
 		if not att.is_empty():
 			tiles.add_child(_equip_tile(str(slot).replace("_", " ").to_upper(), att))
-	var materials := int(unit.get("materials_cost", 0)) \
-		+ int(weapon.get("materials_modifier", 0)) \
-		+ int(armour.get("materials_modifier", 0)) \
-		+ int(skill.get("materials_cost", 0))
-	var upkeep := int(unit.get("upkeep", 0)) \
-		+ int(weapon.get("upkeep_modifier", 0)) \
-		+ int(armour.get("upkeep_modifier", 0)) \
-		+ int(skill.get("upkeep_cost", 0))
-	for slot in entry.get("attachments", {}):
-		var att := Data.attachment(str(entry["attachments"][slot]))
-		materials += int(att.get("materials_cost", 0))
-		upkeep += int(att.get("upkeep_cost", 0))
+	var materials := int(eff["value"])
+	var upkeep := int(eff["upkeep"])
 	var chips := UI.hbox(8)
 	var chips_margin := MarginContainer.new()
 	chips_margin.add_theme_constant_override("margin_left", 16)

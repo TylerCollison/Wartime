@@ -124,23 +124,5 @@ func _world_card(w: Dictionary) -> Control:
 	foot.add_child(meta)
 	foot.add_child(UI.telemetry("OPEN WORLD →", 11, UI.BRASS))
 	v.add_child(foot)
-	card.add_child(_delete_button(w))
 	return card
 
-## Destructive delete control overlaid on the card banner (warn red).
-## Nested inside the card button: mouse_filter STOP so the press
-## lands on Delete, not on the card's open-world action.
-func _delete_button(w: Dictionary) -> Button:
-	var del := UI.warn_button("Delete")
-	del.name = "DeleteWorldButton"
-	del.set_meta("world_id", str(w["id"]))
-	del.custom_minimum_size = Vector2(96, 46)
-	del.mouse_filter = Control.MOUSE_FILTER_STOP
-	del.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	del.offset_left = -112
-	del.offset_right = -16
-	del.offset_top = 16
-	del.offset_bottom = 62
-	del.pressed.connect(func():
-		confirm_delete_world(w, func(): goto("worlds", params)))
-	return del

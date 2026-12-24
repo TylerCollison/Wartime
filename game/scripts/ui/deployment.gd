@@ -8,6 +8,8 @@ var _checks: Array = []
 var _status_labels: Array = []
 var _count_label: Label
 var _start_btn: Button
+var _stats_box: VBoxContainer
+var _units: Array = []
 
 func _ready() -> void:
 	bg("res://assets/isr-midwest.webp")
@@ -19,12 +21,14 @@ func _ready() -> void:
 	card.add_child(v)
 	v.add_child(UI.title("Deployment", 27))
 	var units := _attacker_units()
+	_units = units
 	for i in units.size():
 		v.add_child(_deploy_row(units[i], i))
 	_count_label = UI.label("", 13, UI.BONE, UI.mono_font())
 	v.add_child(_count_label)
 	v.add_child(UI.title("Stats", 19))
-	v.add_child(_stats_table(units))
+	_stats_box = UI.vbox(4)
+	v.add_child(_stats_box)
 	var row := UI.hbox(9)
 	_start_btn = UI.button("Start Battle →", true)
 	_start_btn.pressed.connect(func():
@@ -32,8 +36,8 @@ func _ready() -> void:
 		if attack.is_empty():
 			goto("tactical_battle", params)
 			return
-		# M1 boundary: selection is real; resolution is the draft
-		# force-value model on the strategic screen (M3 = tactical).
+		# M2 boundary: selection is real; resolution is the approved
+		# simulation on the strategic screen (M3 = tactical).
 		var selected: Array = []
 		for i in _checks.size():
 			if _checks[i].button_pressed:
@@ -123,6 +127,10 @@ func _refresh() -> void:
 			_status_labels[i].add_theme_color_override("font_color", UI.MUTED)
 	_count_label.text = "%d of %d units" % [n, _checks.size()]
 	_start_btn.disabled = n == 0
+	if _stats_box != null:
+		for child in _stats_box.get_children():
+			child.queue_free()
+		_stats_box.add_child(_stats_table(_units))
 
 func _stats_table(units: Array) -> Control:
 	var v := UI.vbox(4)
@@ -133,17 +141,30 @@ func _stats_table(units: Array) -> Control:
 		head.add_child(l)
 	v.add_child(head)
 	v.add_child(UI.hairline())
-	for entry in units:
+	# Effective stats (M2 engine), including the highest accuracy
+	# aura from the other selected units.
+	for i in units.size():
+		var entry: Dictionary = units[i]
 		var unit := Data.unit(str(entry["unit_id"]))
-		var weapon := Data.weapon(str(entry.get("weapon_id", "")))
-		var damage: Dictionary = weapon.get("damage", {})
-		var accuracy: Dictionary = weapon.get("accuracy", {})
+		var aura := 0
+		for j in units.size():
+			if j == i or (_checks.size() > j and not _checks[j].button_pressed):
+				continue
+			var other_eff := GameModel.effective_stats(units[j])
+			var aura_value := int(other_eff["skill_effects"].get("aura_accuracy", 0))
+			if str(other_eff["skill_id"]) == "forward_observer" \
+					and not bool(GameModel.effective_stats(entry)["indirect"]):
+				continue
+			aura = maxi(aura, aura_value)
+		var eff := GameModel.effective_stats(entry, aura)
+		var dmg = eff["damage"].get("infantry")
+		var acc = eff["accuracy"].get("infantry")
 		var row := UI.hbox(12)
 		var cells := [str(unit["name"]),
-			str(damage.get("infantry", "—") if damage.get("infantry") != null else "—"),
-			str(weapon.get("range", "—")),
-			"%s%%" % str(accuracy.get("infantry", "—") if accuracy.get("infantry") != null else "—"),
-			str(int(entry.get("hp", unit.get("hp", 0)))), "%d tiles" % int(unit.get("battle_move", 0))]
+			str(dmg) if dmg != null else "—",
+			str(int(eff["range"])),
+			"%s%%" % str(acc) if acc != null else "—",
+			str(int(entry.get("hp", eff["hp"]))), "%d tiles" % int(eff["battle_move"])]
 		for cell in cells:
 			var l := UI.label(cell, 13, UI.BONE, UI.mono_font())
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

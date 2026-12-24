@@ -118,23 +118,5 @@ func _faction_card(f: Dictionary, index: int) -> Control:
 	v.add_child(UI.flag(f.get("flag_colors", []), Vector2(0, 34)))
 	v.add_child(UI.title(str(f["name"]), 30))
 	v.add_child(UI.muted_label("“%s”" % str(f.get("motto", "")), 13))
-	card.add_child(_delete_button(f))
 	return card
 
-## Destructive delete control overlaid on the card photo (warn red).
-## Nested inside the card button: it keeps mouse_filter STOP so the
-## press lands on Delete, not on the card's open-editor action.
-func _delete_button(f: Dictionary) -> Button:
-	var del := UI.warn_button("Delete")
-	del.name = "DeleteFactionButton"
-	del.set_meta("faction_id", str(f["id"]))
-	del.custom_minimum_size = Vector2(96, 46)
-	del.mouse_filter = Control.MOUSE_FILTER_STOP
-	del.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	del.offset_left = -112
-	del.offset_right = -16
-	del.offset_top = 16
-	del.offset_bottom = 62
-	del.pressed.connect(func():
-		confirm_delete_faction(f, func(): goto("factions", params)))
-	return del

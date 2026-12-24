@@ -65,6 +65,10 @@ func _ready() -> void:
 		elif arg == "--test":
 			_run_tests()
 			return
+		elif arg == "--balance":
+			var harness = load("res://tests/balance_harness.gd")
+			get_tree().quit(0 if harness.run() else 1)
+			return
 	# Screenshot/test entry may open any screen directly.
 	current = start
 	_show(start, _seed_params(start), true)

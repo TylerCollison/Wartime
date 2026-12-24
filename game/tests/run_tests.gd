@@ -1334,12 +1334,18 @@ static func run(main: Control) -> bool:
 	main._show("factions", {}, true)
 	for i in 5:
 		await main.get_tree().process_frame
+	ok = _check("M2 factions list has no delete control",
+		_delete_button_for(main, "DeleteFactionButton", "faction_id", del_f["id"]) == null
+		and _button_with_text(main, "DELETE") == null) and ok
+	main._show("faction_editor", {"faction_id": del_f["id"]}, true)
+	for i in 5:
+		await main.get_tree().process_frame
 	for node in main.find_children("*", "ScrollContainer", true, false):
 		(node as ScrollContainer).scroll_vertical = 100000
 	for i in 4:
 		await main.get_tree().process_frame
 	var del_btn := _delete_button_for(main, "DeleteFactionButton", "faction_id", del_f["id"])
-	ok = _check("M1.3 faction card has delete control", del_btn != null) and ok
+	ok = _check("M2 faction editor has delete control", del_btn != null) and ok
 	if del_btn != null:
 		await _touch_tap(main, del_btn.get_global_rect().get_center())
 		for i in 5:
@@ -1353,12 +1359,12 @@ static func run(main: Control) -> bool:
 			await main.get_tree().process_frame
 		ok = _check("M1.3 delete faction cancel keeps faction",
 			not Store.faction_by_id(del_f["id"]).is_empty()
-			and main.current == "factions") and ok
+			and main.current == "faction_editor") and ok
 		del_btn = _delete_button_for(main, "DeleteFactionButton", "faction_id", del_f["id"])
 		await _touch_tap(main, del_btn.get_global_rect().get_center())
 		for i in 5:
 			await main.get_tree().process_frame
-		var yes_btn := _button_with_text(main, "DELETE FACTION")
+		var yes_btn := _last_button_with_text(main, "DELETE FACTION")
 		ok = _check("M1.3 delete faction confirm present", yes_btn != null) and ok
 		await _touch_tap(main, yes_btn.get_global_rect().get_center())
 		for i in 5:
@@ -1417,10 +1423,16 @@ static func run(main: Control) -> bool:
 	ok = _check("M1.3 faction deletable after world deleted",
 		Store.delete_faction(blk_a["id"]) and Store.delete_faction(blk_b["id"])) and ok
 
-	# Delete world via Worlds list: cancel keeps, confirm deletes,
+	# Delete world via World screen (list has no delete): cancel keeps, confirm deletes,
 	# persists after reload.
 	var del_w2 := Store.create_world("Delete Me World")
 	main._show("worlds", {}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	ok = _check("M2 worlds list has no delete control",
+		_delete_button_for(main, "DeleteWorldButton", "world_id", del_w2["id"]) == null
+		and _button_with_text(main, "DELETE") == null) and ok
+	main._show("world", {"world_id": del_w2["id"]}, true)
 	for i in 5:
 		await main.get_tree().process_frame
 	for node in main.find_children("*", "ScrollContainer", true, false):
@@ -1428,7 +1440,7 @@ static func run(main: Control) -> bool:
 	for i in 4:
 		await main.get_tree().process_frame
 	var wdel_btn := _delete_button_for(main, "DeleteWorldButton", "world_id", del_w2["id"])
-	ok = _check("M1.3 world card has delete control", wdel_btn != null) and ok
+	ok = _check("M2 world screen has delete control", wdel_btn != null) and ok
 	if wdel_btn != null:
 		await _touch_tap(main, wdel_btn.get_global_rect().get_center())
 		for i in 5:
@@ -1445,7 +1457,7 @@ static func run(main: Control) -> bool:
 		await _touch_tap(main, wdel_btn.get_global_rect().get_center())
 		for i in 5:
 			await main.get_tree().process_frame
-		var wyes := _button_with_text(main, "DELETE WORLD")
+		var wyes := _last_button_with_text(main, "DELETE WORLD")
 		await _touch_tap(main, wyes.get_global_rect().get_center())
 		for i in 5:
 			await main.get_tree().process_frame
@@ -1465,6 +1477,101 @@ static func run(main: Control) -> bool:
 		_delete_button_for(main, "DeleteWorldButton", "world_id", keep_w["id"]) != null) and ok
 	Store.delete_world(keep_w["id"])
 	Store.delete_world(del_w["id"])
+
+	# ---- M2 effective stats + auto-resolve simulation ----
+	var eff_entry := {"unit_id": "infantry", "weapon_id": "m4",
+		"armour_id": "inf_light", "skill_id": "marksman",
+		"attachments": {"optic": "acog"}}
+	var eff := GameModel.effective_stats(eff_entry)
+	ok = _check("M2 effective stats fold weapon/attachment/skill/armour",
+		int(eff["damage"]["infantry"]) == 4 and int(eff["accuracy"]["infantry"]) == 66
+		and int(eff["range"]) == 7 and int(eff["battle_move"]) == 5
+		and int(eff["value"]) == 200) and ok
+	var rifleman := {"unit_id": "infantry", "weapon_id": "m4",
+		"armour_id": "inf_med", "skill_id": "", "attachments": {}}
+	var squad3: Array = [rifleman.duplicate(true), rifleman.duplicate(true),
+		rifleman.duplicate(true)]
+	var sim_a := GameModel.simulate_battle(squad3, squad3, {}, 4242)
+	var sim_b := GameModel.simulate_battle(squad3, squad3, {}, 4242)
+	ok = _check("M2 sim deterministic for a seed",
+		sim_a["attacker_hp"] == sim_b["attacker_hp"]
+		and sim_a["defender_hp"] == sim_b["defender_hp"]
+		and int(sim_a["rounds"]) == int(sim_b["rounds"])) and ok
+	var wins := 0
+	var runs := 200
+	for i in runs:
+		if bool(GameModel.simulate_battle(squad3, squad3, {}, 1000 + i * 37)["attacker_wins"]):
+			wins += 1
+	var equal_rate := float(wins) / float(runs)
+	print("M2 equal-force win rate ", equal_rate)
+	ok = _check("M2 equal forces roughly even", equal_rate > 0.3 and equal_rate < 0.7) and ok
+	var fort_wins := 0
+	for i in runs:
+		if bool(GameModel.simulate_battle(squad3, squad3,
+				{"defender_cover": 25.0, "fortified": true}, 1000 + i * 37)["attacker_wins"]):
+			fort_wins += 1
+	print("M2 fortified-defender attacker win rate ", float(fort_wins) / float(runs))
+	ok = _check("M2 fortified defender advantaged", fort_wins < wins) and ok
+	var fighter := [{"unit_id": "fighter", "weapon_id": "aam",
+		"armour_id": "air_med", "skill_id": "", "attachments": {}}]
+	var air_sim := GameModel.simulate_battle(fighter, squad3, {}, 77)
+	ok = _check("M2 air unhit by non-AA weapons",
+		int(air_sim["attacker_killed"]) == 0
+		and int(air_sim["attacker_hp"].get(0, 0)) == 12) and ok
+	var mortar := [{"unit_id": "mortar", "weapon_id": "m81",
+		"armour_id": "inf_med", "skill_id": "", "attachments": {}},
+		{"unit_id": "mortar", "weapon_id": "m81",
+		"armour_id": "inf_med", "skill_id": "", "attachments": {}}]
+	var open_losses := 0.0
+	var urban_losses := 0.0
+	for i in 100:
+		open_losses += float(GameModel.simulate_battle(mortar, squad3, {}, 500 + i * 13)["defender_killed"])
+		urban_losses += float(GameModel.simulate_battle(mortar, squad3,
+			{"defender_cover": 15.0}, 500 + i * 13)["defender_killed"])
+	ok = _check("M2 indirect fire still reduced by cover",
+		urban_losses <= open_losses) and ok
+	var tank := [{"unit_id": "tank", "weapon_id": "ap",
+		"armour_id": "veh_med", "skill_id": "", "attachments": {}}]
+	var break_sim := GameModel.simulate_battle(tank, squad3, {}, 99)
+	ok = _check("M2 break-off or destruction vs overmatch",
+		bool(break_sim["attacker_wins"])
+		and (bool(break_sim["defender_broke"]) or bool(break_sim["defender_destroyed"]))) and ok
+	# Projection performance + shape via a real game attack setup.
+	var proj_fa := Store.create_faction("Proj A", "")
+	var proj_fb := Store.create_faction("Proj B", "")
+	var proj_w := Store.create_world("Proj World")
+	Store.add_faction_to_world(proj_w["id"], proj_fa["id"])
+	Store.add_faction_to_world(proj_w["id"], proj_fb["id"])
+	var proj_game := Store.start_game(proj_w["id"], "midwest",
+		[proj_fa["id"], proj_fb["id"]],
+		{"map_size": "small", "fog": false, "battle_mode": "auto"})
+	var proj_units: Array = []
+	for i in 3:
+		var u := rifleman.duplicate(true)
+		u["hp"] = GameModel.unit_max_hp(u)
+		u["max_hp"] = u["hp"]
+		proj_units.append(u)
+	proj_game["squads"].append({"id": "proj-att", "owner": 0, "name": "A",
+		"emblem": "compass", "hex": 10, "units": proj_units.duplicate(true),
+		"move_left": 3, "attacked": false})
+	proj_game["squads"].append({"id": "proj-def", "owner": 1, "name": "B",
+		"emblem": "compass", "hex": 11, "units": proj_units.duplicate(true),
+		"move_left": 3, "attacked": false})
+	var proj := GameModel.project_attack(proj_game, "proj-att", 11, [], 500)
+	print("M2 projection 500 runs ms ", int(proj.get("elapsed_ms", -1)),
+		" win ", float(proj.get("win_chance", -1)))
+	ok = _check("M2 projection 500 runs shape + performance",
+		int(proj.get("runs", 0)) == 500
+		and float(proj.get("win_chance", -1)) >= 0.0
+		and float(proj.get("win_chance", 2)) <= 1.0
+		and int(proj.get("elapsed_ms", 99999)) < 5000) and ok
+	var resolved := GameModel.resolve_attack(proj_game, "proj-att", 11)
+	ok = _check("M2 resolve_attack runs simulation",
+		bool(resolved.get("ok", false)) and int(resolved.get("rounds", 0)) >= 1) and ok
+	Store.delete_world(proj_w["id"])
+	Store.delete_faction(proj_fa["id"])
+	Store.delete_faction(proj_fb["id"])
+
 
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
@@ -1598,6 +1705,14 @@ static func _button_with_text(main: Control, needle: String) -> Button:
 		if b.is_visible_in_tree() and needle in b.text.to_upper():
 			return b
 	return null
+
+static func _last_button_with_text(main: Control, needle: String) -> Button:
+	var found: Button = null
+	for node in main.find_children("*", "Button", true, false):
+		var b := node as Button
+		if b.is_visible_in_tree() and needle in b.text.to_upper():
+			found = b
+	return found
 
 static func _touch_tap_jitter(main: Control, at: Vector2, jitter: Vector2) -> void:
 	var press := InputEventScreenTouch.new()
