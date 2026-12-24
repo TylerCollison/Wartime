@@ -15,6 +15,11 @@ static func _squads() -> Dictionary:
 			rifle.duplicate(true), rifle.duplicate(true)],
 		"rifles+at": [rifle.duplicate(true), rifle.duplicate(true),
 			_entry("antitank", "javelin", "inf_med")],
+		"aa x3": [_entry("antiair", "stinger", "inf_med"),
+			_entry("antiair", "stinger", "inf_med"),
+			_entry("antiair", "stinger", "inf_med")],
+		"rifles+aa": [rifle.duplicate(true), rifle.duplicate(true),
+			_entry("antiair", "stinger", "inf_med")],
 		"mortars x2": [_entry("mortar", "m81", "inf_med"),
 			_entry("mortar", "m81", "inf_med")],
 		"ifv+rifles": [_entry("ifv", "bush", "veh_med"),
@@ -61,6 +66,17 @@ static func run() -> bool:
 		for e in squads[a]:
 			cost += GameModel.unit_value(e)
 		print("  %-12s (%4d) vs %s" % [a, cost, " · ".join(row)])
+	# Fortified-defender scenario (M2.1: fortification cover 10,
+	# fortified break-off 50%): equal rifles attacking a fortification.
+	var fort_wins := 0
+	for i in 200:
+		if bool(GameModel.simulate_battle(squads["rifles x4"],
+				squads["rifles x4"],
+				{"defender_cover": 10.0, "fortified": true},
+				31000 + i * 101)["attacker_wins"]):
+			fort_wins += 1
+	print("BALANCE fortified equal rifles: attacker %d%% (200 seeded runs, defender cover 10, fortified)"
+		% int(round(float(fort_wins) / 2.0)))
 	if outliers.is_empty():
 		print("BALANCE outliers: none over threshold")
 	else:

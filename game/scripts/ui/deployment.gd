@@ -157,8 +157,9 @@ func _stats_table(units: Array) -> Control:
 				continue
 			aura = maxi(aura, aura_value)
 		var eff := GameModel.effective_stats(entry, aura)
-		var dmg = eff["damage"].get("infantry")
-		var acc = eff["accuracy"].get("infantry")
+		var best := GameModel.best_target(eff)
+		var dmg = eff["damage"].get(best) if best != "" else null
+		var acc = eff["accuracy"].get(best) if best != "" else null
 		var row := UI.hbox(12)
 		var cells := [str(unit["name"]),
 			str(dmg) if dmg != null else "—",

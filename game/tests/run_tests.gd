@@ -6,7 +6,8 @@ extends RefCounted
 
 static func run(main: Control) -> bool:
 	var ok := true
-	ok = _check("data units == 11", Data.units.size() == 11) and ok
+	ok = _check("data units == 12", Data.units.size() == 12) and ok
+	ok = _check("data weapons == 25", Data.weapons.size() == 25) and ok
 	ok = _check("data skills == 17", Data.skills.size() == 17) and ok
 	ok = _check("data techs == 68", Data.techs.size() == 68) and ok
 	ok = _check("data regions == 10", Data.regions.size() == 10) and ok
@@ -49,7 +50,7 @@ static func run(main: Control) -> bool:
 				prereq_earlier = false
 	ok = _check("one unlock per tech (doctrine excepted)", one_unlock) and ok
 	ok = _check("prerequisites not in later columns", prereq_earlier) and ok
-	# Ungated weapons are only the starting M4/AT4 or the default weapon
+	# Ungated weapons are only the starting M4/AT4/Stinger or the default weapon
 	# of a tech-gated unit; ungated buildings only the pre-placed HQ.
 	var weapon_coverage := true
 	for wpn in Data.weapons:
@@ -1508,16 +1509,104 @@ static func run(main: Control) -> bool:
 	var fort_wins := 0
 	for i in runs:
 		if bool(GameModel.simulate_battle(squad3, squad3,
-				{"defender_cover": 25.0, "fortified": true}, 1000 + i * 37)["attacker_wins"]):
+				{"defender_cover": 10.0, "fortified": true}, 1000 + i * 37)["attacker_wins"]):
 			fort_wins += 1
 	print("M2 fortified-defender attacker win rate ", float(fort_wins) / float(runs))
 	ok = _check("M2 fortified defender advantaged", fort_wins < wins) and ok
 	var fighter := [{"unit_id": "fighter", "weapon_id": "aam",
 		"armour_id": "air_med", "skill_id": "", "attachments": {}}]
-	var air_sim := GameModel.simulate_battle(fighter, squad3, {}, 77)
-	ok = _check("M2 air unhit by non-AA weapons",
-		int(air_sim["attacker_killed"]) == 0
-		and int(air_sim["attacker_hp"].get(0, 0)) == 12) and ok
+	# M2.1 ground-vs-air: derived shot at -35% accuracy, damage cap 2;
+	# authored air damage unchanged; indirect cannot target air.
+	var rifle_eff := GameModel.effective_stats(rifleman)
+	ok = _check("M2.1 ground direct-fire vs air -35 acc cap 2",
+		bool(rifle_eff["air_derived"])
+		and int(rifle_eff["damage"]["air"]) == 2
+		and int(rifle_eff["accuracy"]["air"]) == 64 - 35) and ok
+	var ifv_eff := GameModel.effective_stats({"unit_id": "ifv",
+		"weapon_id": "bush", "armour_id": "veh_med", "skill_id": "",
+		"attachments": {}})
+	ok = _check("M2.1 authored air damage unchanged (IFV 25mm)",
+		not bool(ifv_eff["air_derived"])
+		and int(ifv_eff["damage"]["air"]) == 5
+		and int(ifv_eff["accuracy"]["air"]) == 66) and ok
+	var mortar_eff := GameModel.effective_stats({"unit_id": "mortar",
+		"weapon_id": "m81", "armour_id": "inf_med", "skill_id": "",
+		"attachments": {}})
+	ok = _check("M2.1 indirect cannot target air",
+		mortar_eff["damage"]["air"] == null
+		and int(mortar_eff["accuracy"]["infantry"]) == 64) and ok
+	var hell_eff := GameModel.effective_stats({"unit_id": "apache",
+		"weapon_id": "hell", "armour_id": "air_med", "skill_id": "",
+		"attachments": {}})
+	ok = _check("M2.1 air-unit weapon without air damage cannot target air",
+		hell_eff["damage"]["air"] == null) and ok
+	# Anti-Air Gunner: starting unit, Stinger air-only, doctrine unlock.
+	var aa_unit := Data.unit("antiair")
+	var doctrine_unlocks: Array = Data.tech("doctrine").get("unlocks", [])
+	ok = _check("M2.1 anti-air gunner starting + doctrine unlocks it",
+		bool(aa_unit.get("starting", false))
+		and str(aa_unit.get("tech_gate", "x")) == ""
+		and str(aa_unit.get("required_building", "")) == "barracks"
+		and {"kind": "unit", "id": "antiair"} in doctrine_unlocks
+		and {"kind": "weapon", "id": "stinger"} in doctrine_unlocks
+		and bool(Data.weapon("stinger").get("starting", false))) and ok
+	var aa_entry := {"unit_id": "antiair", "weapon_id": "stinger",
+		"armour_id": "inf_med", "skill_id": "", "attachments": {}}
+	var aa_eff := GameModel.effective_stats(aa_entry)
+	ok = _check("M2.1 stinger air-only stats",
+		int(aa_eff["damage"]["air"]) == 4
+		and int(aa_eff["accuracy"]["air"]) == 62
+		and int(aa_eff["range"]) == 5
+		and aa_eff["damage"]["infantry"] == null
+		and aa_eff["damage"]["armour"] == null
+		and GameModel.best_target(aa_eff) == "air") and ok
+	# AA targeting: in a mixed enemy squad the Stinger can only engage
+	# the aircraft (ground units take no damage from it).
+	var mixed := [rifleman.duplicate(true),
+		{"unit_id": "apache", "weapon_id": "rocket",
+			"armour_id": "air_med", "skill_id": "", "attachments": {}}]
+	var aa_sim := GameModel.simulate_battle(
+		[aa_entry.duplicate(true), aa_entry.duplicate(true),
+			aa_entry.duplicate(true)], mixed, {}, 1234)
+	ok = _check("M2.1 AA targets air, cannot hurt ground",
+		int(aa_sim["defender_hp"].get(0, 0)) == 10) and ok
+	# Break-off thresholds from rules (second pass values).
+	var combat_rules: Dictionary = Data.rules.get("combat", {})
+	ok = _check("M2.1 break-off attacker 50 defender 40 fortified 50",
+		is_equal_approx(float(combat_rules.get(
+			"attacker_break_off_fraction", 0)), 0.5)
+		and is_equal_approx(float(combat_rules.get(
+			"defender_break_off_fraction", 0)), 0.4)
+		and is_equal_approx(float(combat_rules.get(
+			"fortified_break_off_fraction", 0)), 0.5)
+		and int(combat_rules.get("cover_cap_percent", 0)) == 25
+		and int(combat_rules["fortification_bonus_percent"]["fortification"]) == 10
+		and int(combat_rules["fortification_bonus_percent"]["fortification_mk_ii"]) == 18) and ok
+	# Indirect opening shot: in round 1 indirect fire shoots before
+	# direct fire at equal range. Crafted effective stats: both sides
+	# one-shot-kill at range 5, so whoever fires first wins untouched.
+	var opening_eff := func(indirect: bool) -> Dictionary:
+		return {"unit_id": "infantry", "weapon_id": "m4",
+			"armour_id": "", "skill_id": "", "target_type": "infantry",
+			"category": "infantry",
+			"damage": {"infantry": 10, "armour": 10, "air": null},
+			"accuracy": {"infantry": 100, "armour": 100, "air": null},
+			"range": 5, "min_range": 0, "indirect": indirect,
+			"air_derived": false, "anti_air": false, "unarmed": false,
+			"hp": 10, "battle_move": 4, "hex_move": 3, "value": 100,
+			"upkeep": 5, "attachments": [], "skill_effects": {}}
+	var opening_entry := func(indirect: bool) -> Dictionary:
+		var e := {"unit_id": "infantry", "weapon_id": "m4",
+			"armour_id": "", "skill_id": "", "attachments": {}}
+		e["_eff"] = opening_eff.call(indirect)
+		return e
+	for seed_i in 20:
+		var opening_sim := GameModel.simulate_battle(
+			[opening_entry.call(true)], [opening_entry.call(false)],
+			{}, 9000 + seed_i)
+		ok = _check("M2.1 indirect opening shot fires first (seed %d)" % seed_i,
+			bool(opening_sim["attacker_wins"])
+			and int(opening_sim["attacker_hp"].get(0, 0)) == 10) and ok
 	var mortar := [{"unit_id": "mortar", "weapon_id": "m81",
 		"armour_id": "inf_med", "skill_id": "", "attachments": {}},
 		{"unit_id": "mortar", "weapon_id": "m81",
@@ -1536,6 +1625,29 @@ static func run(main: Control) -> bool:
 	ok = _check("M2 break-off or destruction vs overmatch",
 		bool(break_sim["attacker_wins"])
 		and (bool(break_sim["defender_broke"]) or bool(break_sim["defender_destroyed"]))) and ok
+	# Starting AA recruitable on turn 1 at the HQ (infantry category,
+	# Barracks doctrine; HQ enables infantry recruitment).
+	var aa_fa := Store.create_faction("AA A", "")
+	var aa_fb := Store.create_faction("AA B", "")
+	var aa_w := Store.create_world("AA World")
+	Store.add_faction_to_world(aa_w["id"], aa_fa["id"])
+	Store.add_faction_to_world(aa_w["id"], aa_fb["id"])
+	var aa_game := Store.start_game(aa_w["id"], "midwest",
+		[aa_fa["id"], aa_fb["id"]],
+		{"map_size": "small", "fog": false, "battle_mode": "auto"})
+	aa_game["players"][0]["templates"].append({"id": "aa-template",
+		"name": "AA", "emblem": "compass", "units": [aa_entry.duplicate(true)]})
+	var aa_hq := -1
+	for idx in aa_game["hexes"].size():
+		if str(aa_game["hexes"][idx]["building"]) == "hq" \
+				and int(aa_game["hexes"][idx]["owner"]) == 0:
+			aa_hq = idx
+	var aa_rec := GameModel.recruit(aa_game, 0, aa_hq, "aa-template")
+	ok = _check("M2.1 starting AA recruitable turn 1 at HQ",
+		bool(aa_rec.get("ok", false))) and ok
+	Store.delete_world(aa_w["id"])
+	Store.delete_faction(aa_fa["id"])
+	Store.delete_faction(aa_fb["id"])
 	# Projection performance + shape via a real game attack setup.
 	var proj_fa := Store.create_faction("Proj A", "")
 	var proj_fb := Store.create_faction("Proj B", "")

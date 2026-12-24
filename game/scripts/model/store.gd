@@ -68,6 +68,7 @@ func _seed() -> void:
 			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
 			{"unit_id": "recon", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
 			{"unit_id": "antitank", "weapon_id": "at4", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "antiair", "weapon_id": "stinger", "armour_id": "", "skill_id": "", "attachments": {}},
 		]},
 		{"id": new_uuid(), "name": "Anvil", "emblem": "anvil", "units": [
 			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},

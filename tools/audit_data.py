@@ -2,7 +2,7 @@
 """Audit game/data/*.json (extracted by tools/extract_mockup_data.py).
 
 Asserts the balance/design invariants the data must keep:
-- counts: 11 units, 17 skills, 68 techs, 10 regions, 45 special
+- counts: 12 units, 25 weapons, 17 skills, 68 techs, 10 regions, 45 special
   buildings with region counts 4/4/3/4/6/4/6/4/6/4 (Tyler approved the
   list 2026-12-23, Fort Knox KY + Oak Ridge TN in the Midwest)
 - special buildings: location + structured effects + numeric effect
@@ -13,8 +13,9 @@ Asserts the balance/design invariants the data must keep:
   gates/unlock targets/region adjacency/special buildings), and tech
   unlocks are consistent in both directions with the gated item
 - every tech unlocks exactly one thing, except the starting Combined
-  Arms Doctrine, which unlocks Barracks + the 3 starting units + their
-  starting weapons
+  Arms Doctrine, which unlocks Barracks + the 4 starting units
+  (Rifleman/Recon Scout/Anti-Tank Gunner/Anti-Air Gunner, Tyler
+  2026-12-24) + their starting weapons (M4/AT4/Stinger)
 - prerequisite graph: targets exist, acyclic, starting tech has none,
   every tech reachable from the starting doctrine, prerequisites never in a
   later layout column (mockup columns are staged, not strict depth:
@@ -25,7 +26,7 @@ Asserts the balance/design invariants the data must keep:
   description/unlocks/why/icon/image) and every unit/weapon/attachment/
   building tech gate matches the mockup; the only extra techs are the
   6 approved armour techs with their approved costs/prerequisites
-- gating coverage: ungated weapons are only starting M4/AT4 or the
+- gating coverage: ungated weapons are only starting M4/AT4/Stinger or the
   default weapon of a tech-gated unit; ungated buildings only the HQ
 - armour: light/standard tier of each category is starting (ungated),
   medium/heavy tiers are tech-gated (Tyler 2026-12-23); skills ungated
@@ -33,9 +34,11 @@ Asserts the balance/design invariants the data must keep:
 - every attachment has a tradeoff (a negative flat modifier OR a
   conditional downside) and a Materials cost > 0, and is tech-gated
   (no attachments at game start)
-- maximum achievable accuracy <= 90% for every unit/weapon/target type
+- maximum achievable accuracy <= 90% for every unit/weapon/target type,
+  including derived ground-vs-air shots (-35% accuracy, damage cap 2;
+  M2.1) for ground direct-fire weapons without authored air damage
 - starting units are recruitable at data level: starting doctrine
-  includes Barracks and the 3 starting units with their starting
+  includes Barracks and the 4 starting units with their starting
   weapons; each starting unit requires Barracks and its starting
   weapon is among its options
 
@@ -119,7 +122,8 @@ def main() -> int:
         print(f"{name}: {len(items)}")
 
     # ---- counts
-    check(len(units) == 11, f"units count {len(units)} != 11")
+    check(len(units) == 12, f"units count {len(units)} != 12")
+    check(len(weapons) == 25, f"weapons count {len(weapons)} != 25")
     check(len(skills) == 17, f"skills count {len(skills)} != 17")
     check(len(techs) == 68, f"techs count {len(techs)} != 68")
     check(len(regions) == 10, f"regions count {len(regions)} != 10")
@@ -283,9 +287,11 @@ def main() -> int:
                     by_id["techs"]["doctrine"]["unlocks"]}
     check(doctrine_set == {("building", "barracks"), ("unit", "infantry"),
                            ("unit", "recon"), ("unit", "antitank"),
-                           ("weapon", "m4"), ("weapon", "at4")},
+                           ("unit", "antiair"),
+                           ("weapon", "m4"), ("weapon", "at4"),
+                           ("weapon", "stinger")},
           f"doctrine unlocks {sorted(doctrine_set)} != Barracks + "
-          f"3 starting units + M4/AT4")
+          f"4 starting units + M4/AT4/Stinger")
     for w in weapons:
         if w["tech_gate"] is None and not w["starting"]:
             check(any(by_id["units"][uid]["tech_gate"] is not None
@@ -399,7 +405,7 @@ def main() -> int:
     doctrine = starting_techs[0] if starting_techs else {"unlocks": []}
     doctrine_unlocks = {(u["kind"], u["id"]) for u in doctrine["unlocks"]}
     starting_units = [u for u in units if u["starting"]]
-    check({u["id"] for u in starting_units} == {"infantry", "recon", "antitank"},
+    check({u["id"] for u in starting_units} == {"infantry", "recon", "antitank", "antiair"},
           f"starting units are {[u['id'] for u in starting_units]}")
     check(("building", "barracks") in doctrine_unlocks,
           "starting doctrine does not unlock Barracks")
@@ -419,10 +425,10 @@ def main() -> int:
                   f"starting doctrine does not unlock weapon {w}")
             check(by_id["weapons"][w]["tech_gate"] is None,
                   f"starting weapon {w} is tech-gated")
-    expected_starting_weapons = {"m4", "at4"}
+    expected_starting_weapons = {"m4", "at4", "stinger"}
     actual_starting_weapons = {w["id"] for w in weapons if w["starting"]}
     check(actual_starting_weapons == expected_starting_weapons,
-          f"starting weapons are {actual_starting_weapons}, expected M4/AT4")
+          f"starting weapons are {actual_starting_weapons}, expected M4/AT4/Stinger")
 
     # ---- maximum achievable accuracy per unit/weapon/target type
     def attachment_acc(a):
@@ -447,7 +453,7 @@ def main() -> int:
             "aircraft": u["category_code"] == "air",
             "infantry": u["category_code"] == "inf",
             "infantry_armour": u["category_code"] in ("inf", "veh"),
-            "artillery_missile": u["id"] in ("artillery", "antitank", "mortar"),
+            "artillery_missile": u["id"] in ("artillery", "antitank", "antiair", "mortar"),
         }.get(scope, False)
 
     def best_special_aura(u):
@@ -472,9 +478,21 @@ def main() -> int:
                 continue
             aura = max(8 if w["indirect"] else 6, best_special_aura(u))
             for target in TARGETS:
-                if w["damage"][target] is None:
+                derived_air = (
+                    target == "air" and w["damage"][target] is None
+                    and u["category"] in ("infantry", "vehicle")
+                    and not w["indirect"] and not w["unarmed"]
+                    and (w["damage"]["infantry"] is not None
+                         or w["damage"]["armour"] is not None))
+                if w["damage"][target] is None and not derived_air:
                     continue
-                base = w["accuracy"][target]
+                if derived_air:
+                    ground_acc = w["accuracy"]["infantry"]
+                    if ground_acc is None:
+                        ground_acc = w["accuracy"]["armour"]
+                    base = ground_acc - 35
+                else:
+                    base = w["accuracy"][target]
                 check(base is not None,
                       f"weapon {wid}: damage vs {target} but no accuracy")
                 best_skill = max([0] + [skill_acc(by_id["skills"][s], target)

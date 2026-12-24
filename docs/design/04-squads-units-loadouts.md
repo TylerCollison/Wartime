@@ -33,13 +33,14 @@
 machine** — not a team or formation. (The original roster's "infantry squad"
 etc. were renamed accordingly on 2026-12-21.)
 
-The current roster is **11 unit types**:
+The current roster is **12 unit types** (Anti-Air Gunner added as a fourth starting unit, Tyler 2026-12-24):
 
 | Unit | Notes |
 | --- | --- |
 | Rifleman | Starting unit. |
 | Recon Scout | Starting unit. |
 | Anti-Tank Gunner | Starting unit. **Anti-tank weapons only** (draft list: Javelin, Carl Gustaf M4, AT4). |
+| Anti-Air Gunner | Starting unit. **Anti-air weapons only** (FIM-92 Stinger MANPADS, air-only damage; Sight/Warhead attachments like the Anti-Tank Gunner). |
 | Mortarman | Indirect fire; attachments are Fire Control and Ammunition types. |
 | Special Forces Operator | Elite infantry. |
 | IFV | Infantry fighting vehicle; transports infantry (draft: carries 3). |
@@ -60,8 +61,12 @@ The current roster is **11 unit types**:
 - **Origin is unrestricted** ([03](03-factions.md#faction-model)): origin is
   descriptive metadata only.
 - Damage is stated **against target type** (infantry / armour / air) on every
-  weapon, and anti-air capability is explicit — only air-capable weapons can
-  hit air units ([11](11-balance.md#anti-air-and-damage-vs-type)).
+  weapon, and anti-air capability is explicit. Ground direct-fire weapons
+  without authored air damage can target air at **−35% accuracy with damage
+  vs air capped at 2** (M2.1, Tyler 2026-12-24; the approved package said
+  −25%, second sim pass moved it — see [11](11-balance.md)); weapons with
+  authored air damage (Stinger, IFV 25mm, Hydra, AMRAAM) keep theirs, and
+  indirect fire cannot target air.
 - **Air units cannot capture or hold hexes** — a hex is captured when a
   non-air unit moves into it (locked 2026-12-23,
   [06](06-strategic-layer.md#squad-movement-on-the-hex-map)).

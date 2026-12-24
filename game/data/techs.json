@@ -27,15 +27,23 @@
           "id": "antitank"
         },
         {
+          "kind": "unit",
+          "id": "antiair"
+        },
+        {
           "kind": "weapon",
           "id": "m4"
         },
         {
           "kind": "weapon",
           "id": "at4"
+        },
+        {
+          "kind": "weapon",
+          "id": "stinger"
         }
       ],
-      "unlocks_text": "Starting units: Rifleman, Recon Scout and Anti-Tank Gunner, each with its one starting weapon and no attachments. Building: Barracks.",
+      "unlocks_text": "Starting units: Rifleman, Recon Scout, Anti-Tank Gunner and Anti-Air Gunner, each with its one starting weapon and no attachments. Building: Barracks.",
       "why_text": "Starting tech — owned by every faction from creation.",
       "column": 0,
       "icon": "⬢",
@@ -858,7 +866,7 @@
       "id": "fort",
       "name": "Fortification",
       "category": "Buildings",
-      "description": "The Fortification building: enemies suffer −15% accuracy against a squad defending on its hex.",
+      "description": "The Fortification building: enemies suffer −10% accuracy against a squad defending on its hex.",
       "prerequisites": [
         "doctrine"
       ],
@@ -884,7 +892,7 @@
       "id": "fort2",
       "name": "Fortification Mk II",
       "category": "Buildings",
-      "description": "Stronger defences: enemies suffer −25% accuracy against the garrison, and it has +2 HP per unit.",
+      "description": "Stronger defences: enemies suffer −18% accuracy against the garrison, and it has +2 HP per unit.",
       "prerequisites": [
         "fort"
       ],

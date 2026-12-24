@@ -51,13 +51,18 @@ func _ready() -> void:
 	right.add_child(UI.title("Weapons this unit can carry", 19))
 	for weapon_id in unit.get("weapon_options", []):
 		var weapon := Data.weapon(str(weapon_id))
-		right.add_child(_option_row(weapon, _gate_text(f, weapon, "weapon")))
+		right.add_child(_option_row(weapon, "%s · %s" % [
+			str(weapon.get("effect_text", "")),
+			_gate_text(f, weapon, "weapon")]))
 	right.add_child(UI.title("Attachment types available to this unit", 19))
 	for slot in unit.get("attachment_types", []):
 		right.add_child(UI.label(_slot_label(str(slot)), 14, UI.BONE, UI.text_medium_font()))
 		for att in Data.attachments:
-			if str(att.get("slot", "")) == str(slot):
-				right.add_child(_option_row(att, _gate_text(f, att, "attachment")))
+			if str(slot) in att.get("slots", []) \
+					and str(unit.get("id", "")) in att.get("units", []):
+				right.add_child(_option_row(att, "%s · %s" % [
+					str(att.get("conditional_effect_text", "")),
+					_gate_text(f, att, "attachment")]))
 	right.add_child(UI.title("Skills this unit can take", 19))
 	for skill_id in unit.get("skill_options", []):
 		var skill := Data.skill(str(skill_id))
@@ -95,7 +100,11 @@ func _gate_text(f: Dictionary, row: Dictionary, kind: String) -> String:
 		tech.get("name", gate), int(tech.get("gold_cost", 0))]
 
 func _slot_label(slot: String) -> String:
-	return slot.replace("_", " ").capitalize()
+	return {"atsight": "Sight", "warhead": "Warhead",
+		"mfire": "Fire Control", "ammo": "Ammunition",
+		"voptic": "Vehicle Optics", "firecontrol": "Fire Control",
+		"defensive": "Defensive System"}.get(slot,
+		slot.replace("_", " ").capitalize())
 
 func _option_row(row: Dictionary, gate_text: String) -> Control:
 	var h := UI.hbox(11)

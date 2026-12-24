@@ -10,6 +10,7 @@
       "units": [
         "infantry",
         "recon",
+        "antiair",
         "sf"
       ],
       "effects": {
@@ -31,6 +32,7 @@
       "units": [
         "infantry",
         "antitank",
+        "antiair",
         "mortar",
         "sf"
       ],
@@ -76,6 +78,7 @@
         "infantry",
         "recon",
         "antitank",
+        "antiair",
         "mortar",
         "ifv",
         "apache",
@@ -338,9 +341,11 @@
       "id": "interceptor",
       "name": "Interceptor",
       "unit_categories": [
-        "air"
+        "air",
+        "inf"
       ],
       "units": [
+        "antiair",
         "fighter"
       ],
       "effects": {

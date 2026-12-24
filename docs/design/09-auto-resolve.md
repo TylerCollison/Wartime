@@ -1,12 +1,13 @@
 # Auto-resolve simulation design
 
 **Status: approved by the designer on 2026-12-21; implemented in M2
-(2026-12-23)** — effective-stats engine, seeded round-by-round
-simulation, ~500-run Monte Carlo projection in the confirmation
-pop-up, balance harness (`--balance`). Fight mode resolves through
-the same simulation after Deployment until M3 tactical battle.
-All numbers below are **draft**, for playtesting to tune. Cover
-stacking cap implemented at 30% (draft, in `game_rules.json`).
+(2026-12-23); M2.1 rebalance 2026-12-24** — effective-stats engine,
+seeded round-by-round simulation, ~500-run Monte Carlo projection in
+the confirmation pop-up, balance harness (`--balance`). Fight mode
+resolves through the same simulation after Deployment until M3
+tactical battle. All numbers below are **draft**, for playtesting to
+tune. Cover stacking cap implemented at 25% (draft, in
+`game_rules.json`).
 
 Applies to games in **Auto-Resolve** battle mode, and as the projection
 engine behind the attack confirmation.
@@ -24,9 +25,14 @@ Each round:
 
 1. **Firing order is by range** — longer-range units fire first. Outranged
    short-range units spend round 1 **closing**, using their Battle Move.
+   **Indirect-fire units take an opening shot in round 1** before any
+   direct fire or closing (M2.1), if the target is inside their range
+   and outside their minimum range.
 2. **Targeting:** each unit targets the enemy it deals the **most expected
-   damage** to. Damage is split by target type (infantry / armour / air);
-   **air units can only be hit by air-capable weapons**.
+   damage** to. Damage is split by target type (infantry / armour / air).
+   Ground direct-fire weapons without authored air damage can target air
+   at **−35% accuracy, damage vs air capped at 2**; authored anti-air
+   weapons keep their values; indirect fire cannot target air (M2.1).
 3. **Hit chance** = accuracy modified by the defender's hex cover (below).
 4. **Conditional effects translate directly** from their written rules:
    smoke blocks targeting for a round; APS/flares negate the first
@@ -42,20 +48,22 @@ Draft cover modifiers to attacker hit chance, by defender's hex:
 | Forest | −10% |
 | Urban | −15% |
 | Hills | −5% |
-| Fortification | −15% |
-| Fortification Mk II | −25% |
+| Fortification | −10% |
+| Fortification Mk II | −18% |
 
-- Cover modifiers **stack, capped** (cap value draft).
+- Cover modifiers **stack, capped at 25%** (draft).
 - **Indirect fire ignores half** the cover penalty.
 - Accuracy itself is balanced so the maximum achievable stack is 90%, with
   no hard cap ([11](11-balance.md#accuracy-no-cap-90-maximum-by-design)).
 
 ## Break-off and outcomes
 
-- A squad that loses **50% of its starting value withdraws**: the attacker
-  back to its origin hex; the defender to an adjacent enterable hex, or it
-  is **destroyed if none exists**.
-- A **fortified defender holds to 65%** loss before withdrawing.
+- A squad that loses its break-off share of starting value withdraws:
+  **attacker 50%, defender 40%** (M2.1 second pass; package was 50%/45%).
+  The attacker withdraws back to its origin hex; the defender to an
+  adjacent enterable hex, or it is **destroyed if none exists**.
+- A **fortified defender holds to 50%** loss before withdrawing (M2.1;
+  package was 60%).
 - **Survivors keep their remaining HP** on the hex map; dead units are
   removed from the squad.
 - **Attacker wins** = defender gone or withdrawn, and the attacker advances

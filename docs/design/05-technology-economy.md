@@ -45,8 +45,11 @@ Two currencies, deliberately separated:
 
 ### Starting state
 
-- Only **Rifleman, Recon Scout, and Anti-Tank Gunner** start unlocked, each
-  with **exactly one starting weapon** (M4 / M4 / AT4) and **no attachments**.
+- Only **Rifleman, Recon Scout, Anti-Tank Gunner, and Anti-Air Gunner**
+  start unlocked (Anti-Air Gunner added Tyler 2026-12-24), each with
+  **exactly one starting weapon** (M4 / M4 / AT4 / FIM-92 Stinger) and
+  **no attachments**. The starting Combined Arms Doctrine unlocks all
+  four units, their starting weapons, and the Barracks.
 - Every other unit, every non-starting weapon, and **all attachments** sit
   behind a paid tech.
 - **Armour is locked behind techs** (locked 2026-12-23): the light/standard

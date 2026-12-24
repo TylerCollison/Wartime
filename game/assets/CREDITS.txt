@@ -16,6 +16,11 @@ unit-recon.webp — Recon Scout
 unit-antitank.webp — Anti-Tank Gunner (Javelin)
   Source page: https://armyinform.com.ua/2021/06/22/upershe-operatory-ptrk-dzhavelin-yaki-navchalysya-u-shkoli-protytankovoyi-artyleriyi-zdijsnyly-bojovi-pusky-raket/?utm_source=mainnews&utm_medium=article&utm_campaign=traficsource
 
+unit-antiair.webp — Anti-Air Gunner (FIM-92 Stinger)
+  File:2nd LAAD Stinger Missile Live-fire Sweden (8631973).jpg | Public domain | U.S. Marine Corps photo by Sgt. Scott Jenkins
+  https://commons.wikimedia.org/wiki/File:2nd_LAAD_Stinger_Missile_Live-fire_Sweden_(8631973).jpg
+  Cropped to the operator and launcher, resized to 1200x800.
+
 unit-mortar.webp — Mortarman
   File:Defense.gov News Photo 081026-M-8774P-089.jpg | Public domain | Lance Cpl. Chad J. Pulliam, U.S. Marine Corps
   https://commons.wikimedia.org/wiki/File:USMC_mortarmen_in_Helmand_province_Afghanistan1.jpg
@@ -79,6 +84,11 @@ wpn-javelin.webp — FGM-148 Javelin
 
 wpn-at4.webp — AT4
   Source page: https://www.ima-usa.com/products/original-u-s-m163-at-4-recoilless-smoothbore-84mm-anti-tank-launcher-with-sling-inert-22
+
+wpn-stinger.webp — FIM-92 Stinger
+  File:2nd LAAD Stinger Missile Live-fire Sweden (8631973).jpg | Public domain | U.S. Marine Corps photo by Sgt. Scott Jenkins
+  https://commons.wikimedia.org/wiki/File:2nd_LAAD_Stinger_Missile_Live-fire_Sweden_(8631973).jpg
+  Cropped to the launcher and operator, resized to 1200x800.
 
 wpn-m81.webp — 81mm Mortar (M252)
   File:190314-F-YH552-0064 - ‘3 Geronimo’ paratroopers fire 81 mm mortars at JBER (Image 11 of 21).jpg | Public domain | Alejandro Pena

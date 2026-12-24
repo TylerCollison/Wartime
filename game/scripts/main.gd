@@ -94,7 +94,11 @@ func _seed_params(screen: String) -> Dictionary:
 		p["squad_id"] = Store.factions[0]["squads"][0]["id"]
 	p["unit_index"] = 0
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--tech="):
+		if arg.begins_with("--unit="):
+			p["unit_id"] = arg.trim_prefix("--unit=")
+		elif arg.begins_with("--unit-index="):
+			p["unit_index"] = int(arg.trim_prefix("--unit-index="))
+		elif arg.begins_with("--tech="):
 			p["tech_id"] = arg.trim_prefix("--tech=")
 			p["show_detail"] = true
 	return p

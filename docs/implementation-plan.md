@@ -35,7 +35,19 @@ simulation after Deployment until M3. Balance harness `--balance`
 Draft balance flags: air dominates non-AA squads (by design of
 anti-air gating), fortified defender very strong, SF/Honey Badger
 squads weak vs rifles (closing round), indirect squads weak vs
-rifles — numbers remain Tyler's to tune.
+rifles — numbers remain Tyler's to tune. **M2.1 rebalance + Anti-Air
+Gunner complete 2026-12-24** (release `m2.1-2026-12-24`): Tyler's
+approved package applied (ground direct-fire vs air, fortification
+cover/break-off, indirect accuracy/cost + opening shot, SF/Honey
+Badger, Tank, Anti-Tank/Recon costs; Honey Badger accuracy raise
+blocked by the 90% max-stack audit), new starting Anti-Air Gunner
+(FIM-92 Stinger, air-only) integrated through mockup data, catalog,
+details, loadout, doctrine and harness; second sim-driven adjustment
+pass (ground-vs-air −35%, defender/fortified break-off 40%/50%,
+Honey Badger range 5, Stinger dmg 4/rng 5/acc 62) after the first
+rerun missed the equal-rifles, fortified, SF and air targets.
+Before/after matrix in [design/11](design/11-balance.md#m21-rebalance-2026-12-24).
+258 headless tests.
 
 This plan is grounded in the design docs and does not invent locked
 decisions — where the design is open
@@ -190,7 +202,8 @@ Proposed approach (implementation choice, not design-locked):
   consume it.
 - Auto-resolve per [design/09](design/09-auto-resolve.md): round-by-round,
   range order, expected-damage targeting, cover modifiers, conditional
-  effects, 50%/65% break-off, HP carry-over.
+  effects, break-off attacker 50% / defender 40% / fortified 50%
+  (M2.1), indirect opening shot, ground-vs-air −35%/cap 2, HP carry-over.
 - **Deterministic seeded RNG** for every simulation run: the Monte Carlo
   projection (~500 runs) and the one real attack run take explicit seeds,
   so any result is reproducible from (state, seed) for debugging and tests.

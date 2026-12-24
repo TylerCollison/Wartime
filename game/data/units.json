@@ -63,8 +63,8 @@
         "hex_move": 5,
         "battle_move": 6,
         "squad_cost": 3,
-        "materials_cost": 160,
-        "upkeep": 8,
+        "materials_cost": 175,
+        "upkeep": 9,
         "squad_sight": 3,
         "inherent_accuracy_modifier": 0
       },
@@ -114,8 +114,8 @@
         "hex_move": 3,
         "battle_move": 4,
         "squad_cost": 3,
-        "materials_cost": 220,
-        "upkeep": 10,
+        "materials_cost": 240,
+        "upkeep": 12,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
       },
@@ -150,6 +150,51 @@
       "starting": true
     },
     {
+      "id": "antiair",
+      "name": "Anti-Air Gunner",
+      "category": "infantry",
+      "category_code": "inf",
+      "description": "An anti-air gunner is one infantryman armed with a man-portable air-defence system — a FIM-92 Stinger, a shoulder-fired infrared-homing missile that locks onto an aircraft’s heat signature. He engages helicopters and low-flying aircraft from cover at a few kilometres, then displaces before the return fire arrives; his missile is built to kill aircraft and cannot be used against ground targets.",
+      "strength_text": "Decisive against aircraft, defenceless against ground fire — priced for the air threat it removes.",
+      "stats": {
+        "hp": 8,
+        "hex_move": 3,
+        "battle_move": 4,
+        "squad_cost": 3,
+        "materials_cost": 240,
+        "upkeep": 12,
+        "squad_sight": 2,
+        "inherent_accuracy_modifier": 0
+      },
+      "required_building": "barracks",
+      "weapon_options": [
+        "stinger"
+      ],
+      "attachment_types": [
+        "atsight",
+        "warhead"
+      ],
+      "skill_options": [
+        "interceptor",
+        "scout",
+        "medic",
+        "marksman"
+      ],
+      "armour_options": [
+        "inf_light",
+        "inf_med",
+        "inf_heavy"
+      ],
+      "transport": {
+        "carried_by_transport": true,
+        "is_transport": false,
+        "transport_capacity": null
+      },
+      "image": "unit-antiair.webp",
+      "tech_gate": null,
+      "starting": true
+    },
+    {
       "id": "mortar",
       "name": "Mortarman",
       "category": "infantry",
@@ -161,7 +206,7 @@
         "hex_move": 2,
         "battle_move": 3,
         "squad_cost": 4,
-        "materials_cost": 260,
+        "materials_cost": 230,
         "upkeep": 12,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
@@ -253,9 +298,9 @@
         "hp": 18,
         "hex_move": 4,
         "battle_move": 4,
-        "squad_cost": 8,
-        "materials_cost": 650,
-        "upkeep": 32,
+        "squad_cost": 9,
+        "materials_cost": 730,
+        "upkeep": 37,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
       },
@@ -301,8 +346,8 @@
         "hex_move": 3,
         "battle_move": 3,
         "squad_cost": 6,
-        "materials_cost": 480,
-        "upkeep": 24,
+        "materials_cost": 430,
+        "upkeep": 22,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
       },
@@ -344,12 +389,12 @@
       "description": "The AH-64E Apache Guardian is the United States Army’s attack helicopter. It hunts armour with AGM-114 Hellfire missiles and a 30mm chain gun slaved to the crew’s helmets, using terrain to mask its approach and strike where armour is thin. It cannot hold ground and is vulnerable to air defence and fighters.",
       "strength_text": "Fast, long-reaching anti-armour — premium cost, and it cannot capture or hold ground.",
       "stats": {
-        "hp": 12,
+        "hp": 10,
         "hex_move": 8,
         "battle_move": 8,
         "squad_cost": 8,
-        "materials_cost": 700,
-        "upkeep": 35,
+        "materials_cost": 800,
+        "upkeep": 40,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
       },
@@ -438,11 +483,11 @@
       "description": "A special forces operator is a single soldier selected and trained well beyond line infantry — the likes of US Army Special Forces, Rangers or the SAS. Operators are used for direct-action raids, special reconnaissance and work behind enemy lines, and are individually far more capable, and far more expensive to replace, than a rifleman.",
       "strength_text": "Elite infantry — +3% accuracy and concealed-unit detection within 2 hexes built in, faster and tougher than a rifleman at a premium.",
       "stats": {
-        "hp": 10,
+        "hp": 12,
         "hex_move": 4,
         "battle_move": 5,
         "squad_cost": 4,
-        "materials_cost": 260,
+        "materials_cost": 240,
         "upkeep": 12,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 3
@@ -493,8 +538,8 @@
         "hex_move": 10,
         "battle_move": 9,
         "squad_cost": 9,
-        "materials_cost": 820,
-        "upkeep": 38,
+        "materials_cost": 920,
+        "upkeep": 46,
         "squad_sight": 2,
         "inherent_accuracy_modifier": 0
       },

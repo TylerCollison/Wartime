@@ -1,8 +1,9 @@
 # Balance state
 
-**All numbers are draft.** Balance so far is a **static audit** (2026-12-21)
-and a **balance pass** applying its recommendations plus additional flagged
-fixes (2026-12-22), directed by the designer. There has been **no
+**All numbers are draft.** Balance so far is a **static audit** (2026-12-21),
+a **balance pass** applying its recommendations plus additional flagged
+fixes (2026-12-22), and the **M2.1 simulation-driven rebalance**
+(2026-12-24, below), all directed by the designer. There has been **no
 playtesting** yet; expect tuning.
 
 The audit found the skeleton sound — upkeep around 5% of recruit cost
@@ -64,8 +65,9 @@ principles behind it, so future tuning keeps the intent.
 
 ## Indirect fire
 
-- Minimum range; half cover penalty; **no firing after moving**; mortar
-  output capped below artillery.
+- Minimum range; half cover penalty; **no firing after moving**; **opening
+  shot** in round 1 before direct fire / shorter-ranged attackers close
+  (M2.1); mortar output capped below artillery.
 - Stabilizer's "no penalty for firing after moving" explicitly does **not**
   override the indirect-fire ban.
 
@@ -86,9 +88,54 @@ require saving across games. See
 
 ## Anti-air and damage-vs-type
 
-- Anti-air is defined (draft examples: IFV 25mm, Hydra cannon, AMRAAM).
+- Anti-air is defined (IFV 25mm, FIM-92 Stinger, Hydra cannon, AMRAAM).
 - **Damage-vs-type** (infantry / armour / air) is stated on every weapon.
+- Ground direct-fire weapons without authored air damage target air at
+  **−35% accuracy, damage vs air capped at 2** (M2.1); indirect fire
+  cannot target air.
 - **Air units cannot capture or hold hexes.**
+
+## M2.1 rebalance (2026-12-24)
+
+Tyler approved the recommended package plus a new initially-unlocked
+**Anti-Air Gunner** (FIM-92 Stinger, air-only). Applied exactly, then
+simulations reran (balance harness, 200 seeded runs per matchup, open
+ground); targets badly missed triggered the allowed smaller second
+pass. Upkeep set to ~5% of new costs (Apache 40, Fighter 46, Mortarman
+12, Artillery 22, SF 12, Tank 37, Anti-Tank Gunner 12, Recon Scout 9,
+Anti-Air Gunner 12).
+
+Package: Apache HP 12→10, cost 700→800; Fighter 820→920; fortification
+cover −15→−10, Mk II −25→−18, cover cap 30→25; M252 accuracy 58→64,
+M109 howitzer 56→62, Mortarman 260→230, Artillery 480→430, indirect
+opening shot; Honey Badger damage vs infantry 4→5 (accuracy 65→70
+**not applied**: it stacks to 95% — 70+3 inherent+12 attachments+4
+Marksman+6 Spotter — over the 90% designed maximum, so 65 stands);
+SF HP 10→12, cost 260→240; Tank 650→730, squad cost 8→9; Anti-Tank
+Gunner 220→240, Recon Scout 160→175. IFV/Drone unchanged.
+
+First rerun missed targets (equal rifles attacker 31% open vs 40–45%
+target, 13% vs fortification vs 20–30%; SF x3 7% vs rifles x4; Apache
+9% / Fighter 2% vs rifles x4 — ground fire crushed air; AA x3 98–100%
+vs air), so the second pass changed: ground-vs-air penalty −25%→**−35%**
+(cap 2 unchanged); break-off defender 45%→**40%**, fortified defender
+60%→**50%** (attacker 50% unchanged); Honey Badger range 4→**5**;
+Stinger finalised at **dmg 4 vs air, rng 5, acc 62%** (draft was
+7/6/68). Anti-Air Gunner: HP 8, Hex Move 3, Battle Move 4, squad cost
+3, 240 Materials, upkeep 12, Barracks, starting unit with the Stinger
+as its one starting weapon, Sight/Warhead attachments, skills
+Interceptor/Scout/Medic/Marksman, infantry armour options.
+
+Before → after (attacker win %, harness squads): Apache vs rifles x4
+100→24, Fighter vs rifles x4 100→9, Apache vs IFV+rifles 86→64,
+Fighter vs IFV+rifles 23→9; AA x3 vs Apache —→82, vs Fighter —→100
+(dedicated AA hard-counters the Fighter, whose ground damage is weak;
+flagged, not tuned further), rifles+AA vs Apache —→86; SF x3 vs
+rifles x4 0→71; mortars x2 vs rifles x4 5→18, artillery vs rifles x4
+2→17 (improved, still support); tank vs rifles x4 99→99, vs IFV+rifles
+84→84; equal rifles mirror 31→45 open, fortified (cover 10) ~5→21.
+Maximum achievable accuracy remains 90% by design (audit, including
+derived ground-vs-air stacks).
 
 ## Other pass changes (draft)
 
@@ -97,7 +144,7 @@ require saving across games. See
   Operator made worth its cost (+3% inherent accuracy, detection, cheaper);
   drone sensor pod unarmed; Medic / Driver-Mechanic heal limits; Supply
   Depot payback (150 cost, +25/turn, max two); Fortification −15% / Mk II
-  −25% stated; Gold formula scaled by player count/map size with
+  −25% stated (M2.1: −10% / −18%); Gold formula scaled by player count/map size with
   peak/final-average territory, lower destruction cap, concession placement
   ([05](05-technology-economy.md#gold--the-meta-currency)).
 - Barracks moved into starting technology, closing the new-faction deadlock

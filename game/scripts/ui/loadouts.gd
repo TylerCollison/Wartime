@@ -83,7 +83,11 @@ func _ready() -> void:
 				_rebuild(), 340))
 	# Attachments per type
 	for slot in unit.get("attachment_types", []):
-		var label := str(slot).replace("_", " ").capitalize()
+		var label: String = {"atsight": "Sight", "warhead": "Warhead",
+			"mfire": "Fire Control", "ammo": "Ammunition",
+			"voptic": "Vehicle Optics", "firecontrol": "Fire Control",
+			"defensive": "Defensive System"}.get(str(slot),
+			str(slot).replace("_", " ").capitalize())
 		v.add_child(_section_head("Attachments — " + label, ""))
 		var grid := _grid(164)
 		v.add_child(grid)
@@ -93,7 +97,7 @@ func _ready() -> void:
 			Store.save_state()
 			_rebuild()))
 		for att in Data.attachments:
-			if str(att.get("slot", "")) != str(slot):
+			if str(slot) not in att.get("slots", []):
 				continue
 			if unit["id"] not in att.get("units", []):
 				continue
@@ -267,8 +271,9 @@ func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
 	# Resulting Unit totals come from the M2 effective-stats engine,
 	# the same computation the simulation consumes.
 	var eff := GameModel.effective_stats(entry)
-	var dmg := int(eff["damage"].get("infantry", 0) if eff["damage"].get("infantry") != null else 0)
-	var acc := int(eff["accuracy"].get("infantry", 0) if eff["accuracy"].get("infantry") != null else 0)
+	var best := GameModel.best_target(eff)
+	var dmg := int(eff["damage"].get(best, 0) if best != "" and eff["damage"].get(best) != null else 0)
+	var acc := int(eff["accuracy"].get(best, 0) if best != "" and eff["accuracy"].get(best) != null else 0)
 	var rng := int(eff["range"])
 	var hp := int(eff["hp"])
 	var battle_move := int(eff["battle_move"])
@@ -310,9 +315,9 @@ func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
 	bars_margin.add_theme_constant_override("margin_bottom", 15)
 	bars_margin.add_child(bars)
 	mid.add_child(bars_margin)
-	bars.add_child(_stat_bar("DAMAGE", dmg, 12, UI.RED, str(dmg)))
+	bars.add_child(_stat_bar("DAMAGE VS " + best.to_upper() if best != "" else "DAMAGE", dmg, 12, UI.RED, str(dmg)))
 	bars.add_child(_stat_bar("RANGE", rng, 10, UI.BRASS, str(rng)))
-	bars.add_child(_stat_bar("ACCURACY", acc, 100, UI.GREEN, "%d%%" % acc))
+	bars.add_child(_stat_bar("ACCURACY VS " + best.to_upper() if best != "" else "ACCURACY", acc, 100, UI.GREEN, "%d%%" % acc))
 	bars.add_child(_stat_bar("HP", hp, 22, UI.BLUE, str(hp)))
 	bars.add_child(_stat_bar("BATTLE MOVE", battle_move, 10, UI.GREEN, str(battle_move)))
 	bars.add_child(_stat_bar("HEX MOVE", int(unit.get("hex_move", 0)), 10, UI.BRASS,

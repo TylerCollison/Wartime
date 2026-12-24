@@ -850,7 +850,7 @@ static func fog_state(game: Dictionary, pi: int, idx: int) -> String:
 ## simulation (docs/design/09-auto-resolve.md). Fight mode uses the
 ## same simulation after Deployment until M3 tactical battle.
 
-const GUIDED_WEAPONS := ["javelin", "tow", "hell", "helllite"]
+const GUIDED_WEAPONS := ["javelin", "tow", "hell", "helllite", "stinger"]
 const SHAPED_CHARGE_WEAPONS := ["at4", "gustaf", "javelin", "tow", "hell", "helllite", "heat"]
 const ANTI_ARMOUR_WEAPONS := ["javelin", "at4", "gustaf", "tow", "hell", "helllite", "heat"]
 
@@ -891,9 +891,33 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 	var effects: Dictionary = skill.get("effects", {})
 	var damage := {}
 	var accuracy := {}
+	# M2.1: ground direct-fire weapons without authored air damage can
+	# target air at -35% accuracy, damage vs air capped at 2 (rules in
+	# game_rules.json). Authored air damage keeps its values; indirect
+	# fire and air-unit weapons without authored air damage cannot
+	# target air. Derived values fold skill/attachment modifiers like
+	# authored ones, then the cap is re-applied below.
+	var combat_rules: Dictionary = Data.rules.get("combat", {})
+	var air_cap := int(combat_rules.get("ground_air_damage_cap", 2))
+	var air_penalty := int(combat_rules.get(
+		"ground_air_accuracy_penalty_percent", 35))
+	var ground_dmg = weapon.get("damage", {}).get("infantry")
+	if ground_dmg == null:
+		ground_dmg = weapon.get("damage", {}).get("armour")
+	var ground_acc = weapon.get("accuracy", {}).get("infantry")
+	if ground_acc == null:
+		ground_acc = weapon.get("accuracy", {}).get("armour")
+	var air_derived := str(unit.get("category", "")) in ["infantry", "vehicle"] \
+		and not bool(weapon.get("indirect", false)) \
+		and not bool(weapon.get("unarmed", false)) \
+		and weapon.get("damage", {}).get("air") == null \
+		and ground_dmg != null and ground_acc != null
 	for target in ["infantry", "armour", "air"]:
 		var base_dmg = weapon.get("damage", {}).get(target)
 		var base_acc = weapon.get("accuracy", {}).get(target)
+		if target == "air" and air_derived:
+			base_dmg = mini(int(ground_dmg), air_cap)
+			base_acc = int(ground_acc) - air_penalty
 		if base_dmg == null or base_acc == null:
 			damage[target] = null
 			accuracy[target] = null
@@ -933,6 +957,8 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 		if accuracy[target] != null:
 			accuracy[target] = int(accuracy[target]) + aura_accuracy
 			damage[target] = maxi(int(damage[target]), 0)
+	if air_derived and damage["air"] != null:
+		damage["air"] = mini(int(damage["air"]), air_cap)
 	return {
 		"unit_id": str(entry.get("unit_id", "")),
 		"weapon_id": str(weapon.get("id", "")),
@@ -944,6 +970,7 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 		"range": maxi(range_tiles, 0),
 		"min_range": int(weapon.get("min_range", 0) if weapon.get("min_range") != null else 0),
 		"indirect": bool(weapon.get("indirect", false)),
+		"air_derived": air_derived,
 		"anti_air": bool(weapon.get("anti_air", false)),
 		"unarmed": bool(weapon.get("unarmed", false)),
 		"hp": unit_max_hp(entry),
@@ -953,6 +980,21 @@ static func effective_stats(entry: Dictionary, aura_accuracy: int = 0,
 		"attachments": attachment_ids,
 		"skill_effects": effects,
 	}
+
+## Target type with the highest expected damage (for stat displays;
+## air-only weapons like the Stinger report vs air, not 0 vs infantry).
+static func best_target(eff: Dictionary) -> String:
+	var best := ""
+	var best_expected := -1.0
+	for target in ["infantry", "armour", "air"]:
+		if eff["damage"].get(target) == null:
+			continue
+		var expected := float(eff["damage"][target]) \
+			* float(eff["accuracy"][target]) / 100.0
+		if expected > best_expected:
+			best_expected = expected
+			best = target
+	return best
 
 static func special_aura_for(game: Dictionary, pi: int, entry: Dictionary) -> int:
 	var best := 0
@@ -1120,6 +1162,9 @@ static func _damage_dealt(shooter: Dictionary, target: Dictionary,
 				int(teffects["anti_armour_damage_reduction"]))
 	if dmg > 0:
 		dmg = maxi(dmg - reduction, 1)
+	if ttype == "air" and bool(eff.get("air_derived", false)):
+		dmg = mini(dmg, int(Data.rules.get("combat", {}).get(
+			"ground_air_damage_cap", 2)))
 	return maxi(dmg, 0)
 
 static func _can_target(shooter: Dictionary, target: Dictionary,
@@ -1176,9 +1221,14 @@ static func simulate_battle(attacker_entries: Array, defender_entries: Array,
 		_finish_sim(result, combatants)
 		return result
 	var combat_rules: Dictionary = Data.rules.get("combat", {})
-	var break_attacker := float(combat_rules.get("break_off_fraction", 0.5))
-	var break_defender := float(combat_rules.get("fortified_break_off_fraction", 0.65)) \
-		if bool(context.get("fortified", false)) else break_attacker
+	# M2.1 break-off: attacker 50% of starting value lost, defender
+	# 40%, fortified defender 50% (game_rules.json; second pass).
+	var break_attacker := float(combat_rules.get(
+		"attacker_break_off_fraction", 0.5))
+	var break_defender := float(combat_rules.get(
+		"fortified_break_off_fraction", 0.50)) \
+		if bool(context.get("fortified", false)) else float(
+			combat_rules.get("defender_break_off_fraction", 0.40))
 	var max_rounds := int(combat_rules.get("max_rounds", 30))
 	var smoke_rounds := {}
 	for round_no in range(1, max_rounds + 1):
@@ -1194,10 +1244,18 @@ static func simulate_battle(attacker_entries: Array, defender_entries: Array,
 					int(c["hp"]) + int(effects["self_repair_hp"]))
 		var order := _side_alive(combatants, 0) + _side_alive(combatants, 1)
 		# Range order; equal range shuffled with the seeded RNG so
-		# neither side systematically fires first.
+		# neither side systematically fires first. M2.1: in round 1
+		# indirect-fire units take their opening shot before any
+		# direct-fire unit fires or shorter-ranged attackers close
+		# (they still need the target inside range and outside their
+		# minimum range; later rounds use plain range order).
 		for c in order:
 			c["_tie"] = rng.randf()
+		var opening := round_no == 1
 		order.sort_custom(func(a, b):
+			if opening and bool(a["eff"]["indirect"]) \
+					!= bool(b["eff"]["indirect"]):
+				return bool(a["eff"]["indirect"])
 			if int(a["eff"]["range"]) != int(b["eff"]["range"]):
 				return int(a["eff"]["range"]) > int(b["eff"]["range"])
 			return float(a["_tie"]) < float(b["_tie"]))

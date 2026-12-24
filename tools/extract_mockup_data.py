@@ -29,12 +29,16 @@ Representation choices / assumptions (also see tools/audit_data.py):
   "none"/baseline option of each slot is not an attachment.
 - Weapons whose label says "dmg N vs ground" deal N to both infantry and
   armour (the mockup never splits ground damage further); "cannot target
-  air" becomes damage.air = null. Accuracy is stored per target type;
+  air" becomes damage.air = null. Ground direct-fire labels instead say
+  "air: -35% acc, dmg capped 2" (M2.1): damage.air stays null in data and
+  the derived air shot is computed in GameModel.effective_stats from
+  game_rules.json, so authored air damage remains distinguishable. The
+  Stinger label ("dmg 4 vs air, cannot target ground") parses to air-only. Accuracy is stored per target type;
   a single authored accuracy applies to every targetable type, the
   Fighter AIM-120 split (71 vs air / 69 vs ground) is parsed as authored.
 - A weapon with no tech gate on a tech-gated unit (e.g. the Tank's APFSDS)
   is that unit's default weapon: tech_gate = null, starting = false,
-  default_for_units lists the unit(s). Only M4 and AT4 are `starting`.
+  default_for_units lists the unit(s). Only M4, AT4 and the Stinger are `starting` (the four starting units' weapons).
 - Armour has no tech gate in the mockup; per Tyler 2026-12-23 armour is
   locked behind techs, so tools/authored_overlay.json (authored data not
   in the mockup) gates the medium/heavy tier of each category behind one
