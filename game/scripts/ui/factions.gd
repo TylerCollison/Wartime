@@ -60,13 +60,15 @@ func _empty_card() -> Control:
 
 func _make_create_panel() -> PanelContainer:
 	var panel := UI.panel()
+	panel.custom_minimum_size = Vector2(620, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var s: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
-	s.border_color = Color(UI.BRASS, 0.72)
+	s.border_color = UI.HAIRLINE
 	s.border_width_left = 3
 	panel.add_theme_stylebox_override("panel", s)
 	var v := UI.vbox(8)
 	panel.add_child(v)
-	v.add_child(UI.title("Create New Faction", 27))
+	v.add_child(UI.title("Create New Faction", 24))
 	var fields := UI.hbox(12)
 	var name_box := UI.vbox(6)
 	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -86,7 +88,7 @@ func _make_create_panel() -> PanelContainer:
 	chips.add_child(UI.chip("Gold is earned from game results"))
 	v.add_child(chips)
 	var row := UI.hbox(9)
-	var create := UI.button("Create Faction & Open Its Editor →", true)
+	var create := UI.dialog_button("Create Faction & Open Its Editor →")
 	create.pressed.connect(func():
 		var name_text := _name_edit.text.strip_edges()
 		var motto := _motto_edit.text.strip_edges()

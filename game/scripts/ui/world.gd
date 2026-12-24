@@ -44,8 +44,10 @@ func _ready() -> void:
 	scroll_v.add_child(head)
 	scroll_v.add_child(UI.hairline())
 	_add_panel = UI.panel()
+	_add_panel.custom_minimum_size = Vector2(640, 0)
+	_add_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var aps: StyleBoxFlat = _add_panel.get_theme_stylebox("panel").duplicate()
-	aps.border_color = Color(UI.BRASS, 0.72)
+	aps.border_color = UI.HAIRLINE
 	aps.border_width_left = 3
 	_add_panel.add_theme_stylebox_override("panel", aps)
 	_add_panel.visible = false
@@ -288,7 +290,7 @@ func _refresh_add_panel() -> void:
 	var w := world()
 	var v := UI.vbox(8)
 	_add_panel.add_child(v)
-	v.add_child(UI.title("Add Faction to " + str(w.get("name", "")), 27))
+	v.add_child(UI.title("Add Faction to " + str(w.get("name", "")), 24))
 	var joinable := 0
 	for f in Store.factions:
 		var already: bool = f["id"] in w.get("faction_ids", [])
@@ -349,16 +351,16 @@ func _new_game_popup() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := UI.panel()
-	panel.custom_minimum_size = Vector2(620, 0)
+	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
 	var v := UI.vbox(8)
 	var scroll := UI.scroll(v)
 	panel.add_child(scroll)
 	_cap_overlay_height(scroll, v)
-	v.add_child(UI.title("New Regional Game", 33))
+	v.add_child(UI.title("New Regional Game", 27))
 	var region_box := UI.panel()
 	var rbs: StyleBoxFlat = region_box.get_theme_stylebox("panel").duplicate()
-	rbs.border_color = Color(UI.BRASS, 0.58)
+	rbs.border_color = Color(UI.BRASS_DARK, 0.8)
 	rbs.border_width_left = 3
 	region_box.add_theme_stylebox_override("panel", rbs)
 	region_box.add_child(UI.label(str(region.get("name", "")), 22, UI.BONE, UI.display_font()))
@@ -400,7 +402,7 @@ func _new_game_popup() -> void:
 	v.add_child(UI.telemetry("BATTLE MODE", 10, UI.MUTED))
 	v.add_child(_seg(["Fight", "Auto-Resolve"], 0))
 	var row := UI.hbox(9)
-	var start := UI.button("Start Game →", true)
+	var start := UI.dialog_button("Start Game →")
 	start.disabled = w.get("faction_ids", []).size() < 2
 	start.pressed.connect(func():
 		goto("strategic", {"world_id": w["id"], "region_id": _selected_region}))

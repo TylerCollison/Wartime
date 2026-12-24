@@ -6,6 +6,7 @@ extends Button
 ## letter-spacing .07em, uppercase, min-height 46px.
 
 var primary := false
+var muted_primary := false  # dialog primary: muted brass, less intense (Tyler M0.7)
 var warn := false
 var selected := false  # segmented / toggle-on state (brass fill)
 var node_state := ""
@@ -82,6 +83,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(3, r.size.y)), Color(UI.HAIRLINE, alpha))
 	elif warn:
 		_draw_chamfer(r, Color(0.9333, 0.3529, 0.3725), Color(0.8980, 0.2824, 0.3020), alpha)
+	elif muted_primary:
+		var mtop := Color(0.4510, 0.3686, 0.1647) if hover else Color(0.3961, 0.3176, 0.1373)
+		var mbot := Color(0.3843, 0.3059, 0.1294) if hover else Color(0.3373, 0.2667, 0.1098)
+		_draw_chamfer(r, mtop, mbot, alpha)
 	elif _is_on():
 		var top := Color(0.9373, 0.7529, 0.4157) if hover else Color(0.8902, 0.7020, 0.3333)
 		var bot := Color(0.8784, 0.6745, 0.2784) if hover else UI.BRASS
@@ -100,7 +105,7 @@ func _draw() -> void:
 		draw_rect(r, UI.BRASS, false, 2.0)
 	# Script _draw paints over the base Button text, so draw it here.
 	# Text colour follows fill, like the mockup.
-	var col := UI.SIGNAL_INK if (node_state == "owned" or (_is_on() and not warn)) else (Color.WHITE if warn else UI.BONE)
+	var col := UI.BONE if muted_primary else (UI.SIGNAL_INK if (node_state == "owned" or (_is_on() and not warn)) else (Color.WHITE if warn else UI.BONE))
 	if disabled:
 		col = Color(col, 0.55)
 	if text != "":

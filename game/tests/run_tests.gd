@@ -515,6 +515,48 @@ static func run(main: Control) -> bool:
 			ok = _check("panel close button tap closes panel",
 				_button_with_text(main, "CLOSE") == null
 				and main.current == "world") and ok
+	# Add Faction confirm pop-up: cancel keeps membership, confirm adds.
+	var empty_wid: String = Store.worlds[2]["id"]
+	main._show("world", {"world_id": empty_wid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	add_btn = _button_with_text(main, "ADD FACTION")
+	if add_btn != null:
+		await _touch_tap(main, add_btn.get_global_rect().get_center())
+		for i in 4:
+			await main.get_tree().process_frame
+		var row_btn: Button = null
+		for node in main.find_children("*", "Button", true, false):
+			var b := node as Button
+			if b.is_visible_in_tree() and not b.disabled and b.custom_minimum_size.y == 66.0:
+				row_btn = b
+				break
+		ok = _check("add faction row found", row_btn != null) and ok
+		if row_btn != null:
+			await _touch_tap(main, row_btn.get_global_rect().get_center())
+			for i in 4:
+				await main.get_tree().process_frame
+			var cancel_btn := _button_with_text(main, "CANCEL")
+			ok = _check("confirm pop-up opened", cancel_btn != null
+				and _button_with_text(main, "YES") != null) and ok
+			if cancel_btn != null:
+				await _touch_tap(main, cancel_btn.get_global_rect().get_center())
+				for i in 4:
+					await main.get_tree().process_frame
+				ok = _check("confirm cancel adds nobody",
+					Store.world_by_id(empty_wid)["faction_ids"].is_empty()) and ok
+			# Reopen and confirm for real.
+			await _touch_tap(main, row_btn.get_global_rect().get_center())
+			for i in 4:
+				await main.get_tree().process_frame
+			var yes_btn := _button_with_text(main, "YES")
+			if yes_btn != null:
+				await _touch_tap(main, yes_btn.get_global_rect().get_center())
+				for i in 5:
+					await main.get_tree().process_frame
+				ok = _check("confirm yes adds faction",
+					Store.world_by_id(empty_wid)["faction_ids"].size() == 1
+					and main.current == "world") and ok
 	# Drag starting on a card scrolls without navigating (overflow).
 	var extra2 := []
 	for i in 9:

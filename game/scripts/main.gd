@@ -193,6 +193,17 @@ func _capture(path: String) -> void:
 				break
 			for i in 4:
 				await get_tree().process_frame
+	# --press=<text>: press the first button whose text contains it
+	# (screenshots of pop-ups/panels, e.g. Add Faction).
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--press="):
+			var want := arg.trim_prefix("--press=").to_upper()
+			for node in find_children("*", "Button", true, false):
+				if want in (node as Button).text.to_upper():
+					(node as Button).pressed.emit()
+					break
+			for i in 6:
+				await get_tree().process_frame
 	# --open-color-picker: open the first colour picker popup
 	# (screenshots of the picker presentation).
 	if "--open-color-picker" in OS.get_cmdline_user_args():

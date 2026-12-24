@@ -89,6 +89,13 @@ const _WButton := preload("res://scripts/ui/wbutton.gd")
 static func button(text: String, primary: bool = false) -> Button:
 	return _WButton.new(text, primary)
 
+## Dialog primary action: muted brass fill (Tyler M0.7 — pop-ups
+## were too intense at full brass).
+static func dialog_button(text: String) -> Button:
+	var b: Button = _WButton.new(text, false)
+	b.set("muted_primary", true)
+	return b
+
 static func warn_button(text: String) -> Button:
 	var b: Button = _WButton.new(text, false)
 	b.set("warn", true)

@@ -25,15 +25,16 @@ unit-ifv.webp — IFV (M2 Bradley)
   https://commons.wikimedia.org/wiki/File:M2A4E1_Bradley_with_Trophy.jpg
 
 unit-tank.webp — Tank (M1A2 Abrams)
-  Source page: https://vehicleaura.com/leopard-2-vs-m1-abrams/
+  File:M1A2 Abrams firing.jpg | Public domain | Sgt. Joaquin Vasquez-Duran
+  https://commons.wikimedia.org/wiki/File:M1A2_Abrams_firing.jpg
 
 unit-artillery.webp — Artillery (M109)
   File:M109A7 Self-propelled Howitzer.jpg | Public domain | US Army, Yuma Proving Ground
   https://commons.wikimedia.org/wiki/File:M109A7_Self-propelled_Howitzer.jpg
 
 unit-apache.webp — Attack Helicopter (AH-64E Apache)
-  File:AH-64E Apache-Guardian-0006.jpg | Public domain | US Army
-  https://commons.wikimedia.org/wiki/File:AH-64E_Apache-Guardian-0006.jpg
+  File:A Boeing AH-64E Apache Guardian (V6).jpg | CC0 | Phấn Nguyễn Thị
+  https://commons.wikimedia.org/wiki/File:A_Boeing_AH-64E_Apache_Guardian_(V6).jpg
 
 unit-drone.webp — Drone (MQ-9 Reaper)
   File:First MQ-9 Reaper at Creech AFB 2007.jpg | Public domain | United States Air Force photo by Senior Airman Larry E. Reid Jr.
@@ -73,13 +74,15 @@ wpn-honeybadger.webp — AAC Honey Badger
   Source page: https://arsenalis.org/arsenal
 
 wpn-javelin.webp — FGM-148 Javelin
-  Source page: https://kurator.biz/index.htm
+  File:FGM-148 Javelin missile launch.jpg | Public domain | Lance Cpl. Jonathan Willcox
+  https://commons.wikimedia.org/wiki/File:FGM-148_Javelin_missile_launch.jpg
 
 wpn-at4.webp — AT4
   Source page: https://www.ima-usa.com/products/original-u-s-m163-at-4-recoilless-smoothbore-84mm-anti-tank-launcher-with-sling-inert-22
 
 wpn-m81.webp — 81mm Mortar (M252)
-  Source page: https://447bg.org/artillery/m252-81mm-mortar/
+  File:190314-F-YH552-0064 - ‘3 Geronimo’ paratroopers fire 81 mm mortars at JBER (Image 11 of 21).jpg | Public domain | Alejandro Pena
+  https://commons.wikimedia.org/wiki/File:190314-F-YH552-0064_-_%E2%80%983_Geronimo%E2%80%99_paratroopers_fire_81_mm_mortars_at_JBER_(Image_11_of_21).jpg
 
 wpn-m120.webp — 120mm Mortar (M120)
   File:160808-F-VH066-018.jpg | Public domain | USAF
@@ -89,13 +92,14 @@ wpn-bush.webp — 25mm Bushmaster (M242, Bradley turret)
   Source page: https://www.ien.com/operations/news/20845621/aerospacedefense-firm-plans-expansion-project-in-arizona
 
 wpn-tow.webp — BGM-71 TOW launcher
-  File:BGM-71 TOW, exhibited in the War Remnants Museum in Ho Chi Minh City.jpg | CC BY 4.0 | Photographer: Mosbatho 
+  File:BGM-71 TOW Italian Army.jpg | Public domain | PO3 Jeffery Russell
+  https://commons.wikimedia.org/wiki/File:BGM-71_TOW_Italian_Army.jpg
 
   https://commons.wikimedia.org/wiki/File:BGM-71_TOW,_exhibited_in_the_War_Remnants_Museum_in_Ho_Chi_Minh_City.jpg
 
-wpn-ap.webp — 120mm APFSDS (M829A2)
-  File:120mm M829A2 APFSDS-T.jpg | Public domain | US Army
-  https://commons.wikimedia.org/wiki/File:120mm_M829A2_APFSDS-T.jpg
+wpn-ap.webp — 120mm APFSDS (FSDS-T cutaway, left)
+  File:120mm Fin Stabilised Discarding Sabot - Tracer FSDS-T (left) & 105mm Armour Piercing Fin Stabilised Discarding Sabot - Tracer APFSDS-T.JPG | CC0 | Alf van Beem
+  https://commons.wikimedia.org/wiki/File:120mm_Fin_Stabilised_Discarding_Sabot_-_Tracer_FSDS-T_(left)_%26_105mm_Armour_Piercing_Fin_Stabilised_Discarding_Sabot_-_Tracer_APFSDS-T.JPG
 
 wpn-heat.webp — 120mm HEAT-MP-T / MPAT (M830A1 cutaway)
   Source page: https://turdef.com/article/israel-urgently-buys-13-981-units-of-120mm-mpat
@@ -123,8 +127,8 @@ wpn-sensor.webp — Sensor pod (MQ-9 MTS turret)
   Source page: https://hackread.com/pentagon-expand-drone-surveillance/
 
 wpn-aam.webp — Air-to-air missile (AIM-120 AMRAAM)
-  File:20180328 AIM-120 Udvar-Hazy.jpg | CC0 | Balon Greyjoy
-  https://commons.wikimedia.org/wiki/File:20180328_AIM-120_Udvar-Hazy.jpg
+  File:AIM-120A AMRAAM AAM.jpg | CC BY 2.0 | Cliff
+  https://commons.wikimedia.org/wiki/File:AIM-120A_AMRAAM_AAM.jpg
 
 wpn-strike.webp — Strike bomb (GBU-12 Paveway II)
   File:GBU-12 profile view picture.jpg | Public domain | 
@@ -291,8 +295,8 @@ skill-loader.webp — Skill Loader
   https://commons.wikimedia.org/wiki/File:M109BREECH.JPG
 
 skill-gunner.webp — Skill Gunner
-  File:M2A3 Bradley Thermal Sight.jpg | Public domain | Spc. David Poleski
-  https://commons.wikimedia.org/wiki/File:M2A3_Bradley_Thermal_Sight.jpg
+  File:M1A1 Abrams with Integrated Management System new Tank Urban Survivability Kit Dec. 2007.jpg | Public domain | Staff Sergeant Jason T. Bailey (U.S. Air Force)
+  https://commons.wikimedia.org/wiki/File:M1A1_Abrams_with_Integrated_Management_System_new_Tank_Urban_Survivability_Kit_Dec._2007.jpg
 
 skill-driver-mechanic.webp — Skill Driver Mechanic
   File:Leclerc-IMG 1717.jpg | CC BY-SA 2.0 fr | Rama

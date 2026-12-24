@@ -57,18 +57,20 @@ func _empty_card() -> Control:
 
 func _make_create_panel() -> PanelContainer:
 	var panel := UI.panel()
+	panel.custom_minimum_size = Vector2(520, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var s: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
-	s.border_color = Color(UI.BRASS, 0.72)
+	s.border_color = UI.HAIRLINE
 	s.border_width_left = 3
 	panel.add_theme_stylebox_override("panel", s)
 	var v := UI.vbox(8)
 	panel.add_child(v)
-	v.add_child(UI.title("Create New World", 27))
+	v.add_child(UI.title("Create New World", 24))
 	v.add_child(UI.telemetry("WORLD NAME", 10, UI.MUTED))
 	_name_edit = UI.line_edit("New Campaign")
 	v.add_child(_name_edit)
 	var row := UI.hbox(9)
-	var create := UI.button("Create World & Open It →", true)
+	var create := UI.dialog_button("Create World & Open It →")
 	create.pressed.connect(func():
 		var name_text := _name_edit.text.strip_edges()
 		var w := Store.create_world(name_text if name_text != "" else "Untitled World")
