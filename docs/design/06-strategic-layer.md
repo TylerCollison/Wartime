@@ -180,7 +180,7 @@ First-player advantage / turn-order compensation remains
 
 Implemented in M1 with these flagged defaults where the design was
 silent: starting Materials **500** (mockup figure); map sizes Small
-10×6 / Medium 14×8 / Large 20×12 hexes (quadrupled 2026-12-23,
+14×9 / Medium 20×11 / Large 28×17 hexes (quadrupled, then doubled in area, 2026-12-23,
 Tyler M1 feedback); hex income **10 Materials/turn
 per controlled hex, 25 for urban** (inferred from the mockup Turn
 Economy line "City hexes (2) + controlled hexes (10) +150"); the **HQ

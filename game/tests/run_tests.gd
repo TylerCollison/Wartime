@@ -796,7 +796,7 @@ static func run(main: Control) -> bool:
 	var m1_fids: Array = [Store.factions[0]["id"], Store.factions[1]["id"]]
 	var game := Store.start_game(str(m1_world["id"]), "midwest", m1_fids,
 		{"map_size": "medium", "fog": true, "battle_mode": "auto", "seed": 42})
-	ok = _check("M1.1 game created 14x8", game["hexes"].size() == 112) and ok
+	ok = _check("M1.2 game created 20x11", game["hexes"].size() == 220) and ok
 	var hq_hexes: Array = []
 	var special_count := 0
 	for idx in game["hexes"].size():
@@ -816,8 +816,8 @@ static func run(main: Control) -> bool:
 	var large_game := GameModel.new_game(m1_world, "midwest", m1_fids,
 		{m1_fids[0]: Store.factions[0], m1_fids[1]: Store.factions[1]},
 		{"map_size": "large", "fog": false, "battle_mode": "fight"})
-	ok = _check("M1.1 map sizes 10x6/20x12", small_game["hexes"].size() == 60
-		and large_game["hexes"].size() == 240) and ok
+	ok = _check("M1.2 map sizes 14x9/28x17", small_game["hexes"].size() == 126
+		and large_game["hexes"].size() == 476) and ok
 	# Economy: HQ income in breakdown; settle at end of turn.
 	var econ := GameModel.income_breakdown(game, 0)
 	ok = _check("M1 income includes HQ +100", int(econ["income"]) >= 100) and ok
@@ -890,7 +890,7 @@ static func run(main: Control) -> bool:
 	var saved_text := FileAccess.get_file_as_string(Store.save_path)
 	var parsed = JSON.parse_string(saved_text)
 	ok = _check("M1 game survives JSON round-trip",
-		parsed["worlds"][0]["games"]["midwest"]["hexes"].size() == 112) and ok
+		parsed["worlds"][0]["games"]["midwest"]["hexes"].size() == 220) and ok
 	var resumed := Store.game_in_progress(str(m1_world["id"]), "midwest")
 	ok = _check("M1 resume from world", not resumed.is_empty()
 		and int(resumed["turn"]) == int(game["turn"])) and ok
@@ -982,10 +982,11 @@ static func run(main: Control) -> bool:
 	var board = load("res://scripts/ui/hex_board.gd").new()
 	board.game = large_game
 	board.size = Vector2(1280, 720)
-	var rect0: Rect2 = board.map_rect()
-	board.set_view(Vector2(120, -40), 1.0)
-	var rect_pan: Rect2 = board.map_rect()
 	board.set_view(Vector2.ZERO, 2.0)
+	var rect0: Rect2 = board.map_rect()
+	board.set_view(Vector2(120, -40), 2.0)
+	var rect_pan: Rect2 = board.map_rect()
+	board.set_view(Vector2.ZERO, 4.0)
 	var rect_zoom: Rect2 = board.map_rect()
 	ok = _check("M1.1 backdrop pans locked to hex grid",
 		(rect_pan.position - rect0.position).is_equal_approx(Vector2(120, -40))
@@ -1018,13 +1019,13 @@ static func run(main: Control) -> bool:
 		for b in hq4:
 			if a != b:
 				min_hq_dist = mini(min_hq_dist, GameModel.hex_distance(large4, a, b))
-	ok = _check("M1.1 large HQs far apart", min_hq_dist >= 8) and ok
+	ok = _check("M1.2 large HQs far apart", min_hq_dist >= 8) and ok
 	# Gold: components sum to total; reference rescaled with map sizes.
 	var gb := GameModel.gold_breakdown(large4, 0, 1)
 	ok = _check("M1.1 gold breakdown sums to total",
 		int(gb["placement_gold"]) + int(gb["territory_gold"])
 		+ int(gb["destruction_gold"]) + int(gb["special_gold"]) == int(gb["total"])
-		and int(Data.rules["gold"]["scale_reference_hexes"]) == 112) and ok
+		and int(Data.rules["gold"]["scale_reference_hexes"]) == 220) and ok
 	# Old-save compatibility: a pre-M1.1 5x3 game (no elimination
 	# queue) still loads, plays a turn, and eliminates cleanly.
 	var old_game := Store.start_game(str(m1_world["id"]), "great_plains", m1_fids,
@@ -1175,6 +1176,90 @@ static func run(main: Control) -> bool:
 	ok = _check("M1.1 economy overlay text removed",
 		balance_seen and not removed_text) and ok
 
+
+	# ---------------- M1.2 Tyler feedback ----------------
+	# Min zoom: board always fills map area; pan cannot lose board.
+	for res in [Vector2(1280, 720), Vector2(1920, 1080), Vector2(2400, 1080)]:
+		for g in [small_game, game, large_game]:
+			var b2 = load("res://scripts/ui/hex_board.gd").new()
+			b2.game = g
+			b2.size = res
+			b2.set_view(Vector2(99999, 99999), 0.1)
+			var mr: Rect2 = b2.board_rect()
+			var fit := Rect2(8, 62, res.x - 16, res.y - 62 - 88)
+			ok = _check("M1.2 min zoom fills screen %s %dx%d" % [str(res), int(g["cols"]), int(g["rows"])],
+				mr.position.x <= fit.position.x + 1.0
+				and mr.position.y <= fit.position.y + 1.0
+				and mr.end.x >= fit.end.x - 1.0
+				and mr.end.y >= fit.end.y - 1.0) and ok
+			b2.free()
+	# Removed texts: New Game map-size label, tech era bar.
+	main._show("world", {"world_id": str(m1_world["id"])}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var new_game_btn := _button_with_text(main, "START NEW GAME")
+	if new_game_btn == null:
+		new_game_btn = _button_with_text(main, "NEW GAME")
+	if new_game_btn != null:
+		new_game_btn.pressed.emit()
+		for i in 5:
+			await main.get_tree().process_frame
+	var density_text := false
+	for node in main.find_children("*", "Label", true, false):
+		if "SAME REGION" in (node as Label).text.to_upper() \
+				or "HEX DENSITY" in (node as Label).text.to_upper():
+			density_text = true
+	ok = _check("M1.2 same-region/hex-density text removed", not density_text) and ok
+	main._show("technology", {"faction_id": fid}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var era_text := false
+	for node in main.find_children("*", "Label", true, false):
+		if "MODERN ERA" in (node as Label).text.to_upper():
+			era_text = true
+	ok = _check("M1.2 era bar text removed", not era_text) and ok
+	# Loadout: skill None clears skill; selection preserves scroll.
+	var lo_entry: Dictionary = Store.squad_by_id(fid, squad_id)["units"][0]
+	lo_entry["skill_id"] = "marksman"
+	Store.save_state()
+	var cost_with_skill := GameModel.unit_value(lo_entry)
+	main._show("loadouts", {"faction_id": fid, "squad_id": squad_id, "unit_index": 0}, true)
+	for i in 6:
+		await main.get_tree().process_frame
+	var lo_scroll := _find_scrollable(main)
+	ok = _check("M1.2 loadout scrollable", lo_scroll != null) and ok
+	if lo_scroll != null:
+		lo_scroll.scroll_vertical = 900
+		for i in 4:
+			await main.get_tree().process_frame
+		var before_scroll := lo_scroll.scroll_vertical
+		# Pick a weapon card visible after scrolling is hard to aim;
+		# press the skill None card directly (first NoneCard in the
+		# skill section is after attachment none cards in tree order,
+		# so use the one whose card height is 340).
+		var skill_none: Button = null
+		for node in main.find_children("NoneCard", "Button", true, false):
+			if (node as Button).custom_minimum_size.y >= 340.0:
+				skill_none = node
+				break
+		ok = _check("M1.2 skill None card present", skill_none != null) and ok
+		if skill_none != null:
+			skill_none.pressed.emit()
+			for i in 10:
+				await main.get_tree().process_frame
+			ok = _check("M1.2 skill None clears skill + cost",
+				str(Store.squad_by_id(fid, squad_id)["units"][0].get("skill_id", "?")) == ""
+				and GameModel.unit_value(
+					Store.squad_by_id(fid, squad_id)["units"][0]) < cost_with_skill) and ok
+			var after_scroll := _find_scrollable(main)
+			ok = _check("M1.2 loadout selection preserves scroll",
+				after_scroll != null
+				and abs(after_scroll.scroll_vertical - before_scroll) <= 2) and ok
+	# Save/load round-trip with no skill.
+	Store.save_state()
+	var parsed2 = JSON.parse_string(FileAccess.get_file_as_string(Store.save_path))
+	ok = _check("M1.2 no-skill save round-trip",
+		str(parsed2["factions"][0]["squads"][0]["units"][0].get("skill_id", "?")) == "") and ok
 
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):

@@ -1,152 +1,189 @@
 {
  "alaska": {
   "small": [
-   "ohhhhhoooo",
-   "offfffffff",
-   "offfffffff",
-   "wfhhhhhhff",
-   "wfffhhwwww",
-   "wfffhwwwww"
-  ],
-  "medium": [
    "oohhhhhhoooooo",
    "oohhhhhhoooooo",
    "ooffffffffffff",
    "ooffffffffffff",
+   "wwffhhhhhhhhff",
    "wwffhhhhhhhhff",
    "wwffhhhhhhhhff",
    "wwffffhhwwwwww",
    "wwffffhhwwwwww"
   ],
-  "large": [
+  "medium": [
    "ooohhhhhhhhhoooooooo",
    "oohhhhhhhhhooooooooo",
    "ooohhhhhhhhhoooooooo",
    "ooffffffffffffffffff",
    "ooofffffffffffffffff",
-   "ooffffffffffffffffff",
-   "wwwfffhhhhhhhhhhhhff",
    "wwfffhhhhhhhhhhhhfff",
    "wwwfffhhhhhhhhhhhhff",
-   "wwffffffhhhwwwwwwwww",
+   "wwfffhhhhhhhhhhhhfff",
    "wwwffffffhhhwwwwwwww",
-   "wwffffffhhhwwwwwwwww"
+   "wwffffffhhhwwwwwwwww",
+   "wwwffffffhhhwwwwwwww"
+  ],
+  "large": [
+   "oooohhhhhhhhhhhhoooooooooooo",
+   "oooohhhhhhhhhhhhoooooooooooo",
+   "oooohhhhhhhhhhhhoooooooooooo",
+   "oooohhhhhhhhhhhhoooooooooooo",
+   "ooooffffffffffffffffffffffff",
+   "ooooffffffffffffffffffffffff",
+   "ooooffffffffffffffffffffffff",
+   "ooooffffffffffffffffffffffff",
+   "wwwwffffhhhhhhhhhhhhhhhhffff",
+   "wwwwffffhhhhhhhhhhhhhhhhffff",
+   "wwwwffffhhhhhhhhhhhhhhhhffff",
+   "wwwwffffhhhhhhhhhhhhhhhhffff",
+   "wwwwffffhhhhhhhhhhhhhhhhffff",
+   "wwwwffffffffhhhhwwwwwwwwwwww",
+   "wwwwffffffffhhhhwwwwwwwwwwww",
+   "wwwwffffffffhhhhwwwwwwwwwwww",
+   "wwwwffffffffhhhhwwwwwwwwwwww"
   ]
  },
  "western_canada": {
   "small": [
-   "fhhfffffff",
-   "hffffooooo",
-   "hfffffoooo",
-   "hhooouuooo",
-   "hhhuoooooo",
-   "hhuuoooooo"
-  ],
-  "medium": [
    "ffhhffffffffff",
    "ffhhffffffffff",
    "hhffffffoooooo",
    "hhffffffoooooo",
+   "hhhhoooouuoooo",
    "hhhhoooouuoooo",
    "hhhhoooouuoooo",
    "hhhhuuoooooooo",
    "hhhhuuoooooooo"
   ],
-  "large": [
+  "medium": [
    "fffhhhffffffffffffff",
    "ffhhhfffffffffffffff",
    "fffhhhffffffffffffff",
    "hhfffffffffooooooooo",
    "hhhfffffffffoooooooo",
-   "hhfffffffffooooooooo",
-   "hhhhhhoooooouuuooooo",
    "hhhhhoooooouuuoooooo",
    "hhhhhhoooooouuuooooo",
-   "hhhhhuuuoooooooooooo",
+   "hhhhhoooooouuuoooooo",
    "hhhhhhuuuooooooooooo",
-   "hhhhhuuuoooooooooooo"
+   "hhhhhuuuoooooooooooo",
+   "hhhhhhuuuooooooooooo"
+  ],
+  "large": [
+   "ffffhhhhffffffffffffffffffff",
+   "ffffhhhhffffffffffffffffffff",
+   "ffffhhhhffffffffffffffffffff",
+   "ffffhhhhffffffffffffffffffff",
+   "hhhhffffffffffffoooooooooooo",
+   "hhhhffffffffffffoooooooooooo",
+   "hhhhffffffffffffoooooooooooo",
+   "hhhhffffffffffffoooooooooooo",
+   "hhhhhhhhoooooooouuuuoooooooo",
+   "hhhhhhhhoooooooouuuuoooooooo",
+   "hhhhhhhhoooooooouuuuoooooooo",
+   "hhhhhhhhoooooooouuuuoooooooo",
+   "hhhhhhhhoooooooouuuuoooooooo",
+   "hhhhhhhhuuuuoooooooooooooooo",
+   "hhhhhhhhuuuuoooooooooooooooo",
+   "hhhhhhhhuuuuoooooooooooooooo",
+   "hhhhhhhhuuuuoooooooooooooooo"
   ]
  },
  "eastern_canada": {
   "small": [
-   "ffffffffff",
-   "ffffffffff",
-   "ffffffffff",
-   "fuffhffuff",
-   "wffuffufff",
-   "wfuufuufff"
-  ],
-  "medium": [
    "ffffffffffffff",
    "ffffffffffffff",
    "ffffffffffffff",
    "ffffffffffffff",
+   "ffuuffhhffuuff",
    "ffuuffhhffuuff",
    "ffuuffhhffuuff",
    "wwffuuffuuffff",
    "wwffuuffuuffff"
   ],
-  "large": [
+  "medium": [
    "ffffffffffffffffffff",
    "ffffffffffffffffffff",
    "ffffffffffffffffffff",
    "ffffffffffffffffffff",
    "ffffffffffffffffffff",
-   "ffffffffffffffffffff",
-   "fffuuufffhhhfffuuuff",
    "ffuuufffhhhfffuuufff",
    "fffuuufffhhhfffuuuff",
-   "wwfffuuufffuuuffffff",
+   "ffuuufffhhhfffuuufff",
    "wwwfffuuufffuuufffff",
-   "wwfffuuufffuuuffffff"
+   "wwfffuuufffuuuffffff",
+   "wwwfffuuufffuuufffff"
+  ],
+  "large": [
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffffffffffffffffffffffffff",
+   "ffffuuuuffffhhhhffffuuuuffff",
+   "ffffuuuuffffhhhhffffuuuuffff",
+   "ffffuuuuffffhhhhffffuuuuffff",
+   "ffffuuuuffffhhhhffffuuuuffff",
+   "ffffuuuuffffhhhhffffuuuuffff",
+   "wwwwffffuuuuffffuuuuffffffff",
+   "wwwwffffuuuuffffuuuuffffffff",
+   "wwwwffffuuuuffffuuuuffffffff",
+   "wwwwffffuuuuffffuuuuffffffff"
   ]
  },
  "pacific_northwest": {
   "small": [
-   "fffuhhoooo",
-   "ffffooooff",
-   "ffffooooof",
-   "wffffoooff",
-   "fuufoooooo",
-   "fuffoooooo"
-  ],
-  "medium": [
    "ffffuuhhoooooo",
    "ffffuuhhoooooo",
    "ffffffooooooff",
    "ffffffooooooff",
+   "wwffffffooooff",
    "wwffffffooooff",
    "wwffffffooooff",
    "ffuuffoooooooo",
    "ffuuffoooooooo"
   ],
-  "large": [
+  "medium": [
    "ffffffuuuhhhoooooooo",
    "fffffuuuhhhooooooooo",
    "ffffffuuuhhhoooooooo",
    "ffffffffooooooooofff",
    "fffffffffoooooooooff",
-   "ffffffffooooooooofff",
-   "wwwfffffffffooooooff",
    "wwfffffffffoooooofff",
    "wwwfffffffffooooooff",
-   "ffuuufffoooooooooooo",
+   "wwfffffffffoooooofff",
    "fffuuufffooooooooooo",
-   "ffuuufffoooooooooooo"
+   "ffuuufffoooooooooooo",
+   "fffuuufffooooooooooo"
+  ],
+  "large": [
+   "ffffffffuuuuhhhhoooooooooooo",
+   "ffffffffuuuuhhhhoooooooooooo",
+   "ffffffffuuuuhhhhoooooooooooo",
+   "ffffffffuuuuhhhhoooooooooooo",
+   "ffffffffffffooooooooooooffff",
+   "ffffffffffffooooooooooooffff",
+   "ffffffffffffooooooooooooffff",
+   "ffffffffffffooooooooooooffff",
+   "wwwwffffffffffffooooooooffff",
+   "wwwwffffffffffffooooooooffff",
+   "wwwwffffffffffffooooooooffff",
+   "wwwwffffffffffffooooooooffff",
+   "wwwwffffffffffffooooooooffff",
+   "ffffuuuuffffoooooooooooooooo",
+   "ffffuuuuffffoooooooooooooooo",
+   "ffffuuuuffffoooooooooooooooo",
+   "ffffuuuuffffoooooooooooooooo"
   ]
  },
  "great_plains": {
   "small": [
-   "hhhoooooou",
-   "oooooooouu",
-   "ooooooooou",
-   "oooooooouu",
-   "ooooooohhu",
-   "ooooooohuu"
-  ],
-  "medium": [
    "hhhhoooooooouu",
    "hhhhoooooooouu",
+   "oooooooooooouu",
    "oooooooooooouu",
    "oooooooooooouu",
    "oooooooooooouu",
@@ -154,7 +191,7 @@
    "oooooooooohhuu",
    "oooooooooohhuu"
   ],
-  "large": [
+  "medium": [
    "hhhhhhoooooooooooouu",
    "hhhhhoooooooooooouuu",
    "hhhhhhoooooooooooouu",
@@ -163,180 +200,253 @@
    "ooooooooooooooooouuu",
    "oooooooooooooooooouu",
    "ooooooooooooooooouuu",
-   "oooooooooooooooooouu",
-   "oooooooooooooohhhuuu",
    "ooooooooooooooohhhuu",
-   "oooooooooooooohhhuuu"
+   "oooooooooooooohhhuuu",
+   "ooooooooooooooohhhuu"
+  ],
+  "large": [
+   "hhhhhhhhoooooooooooooooouuuu",
+   "hhhhhhhhoooooooooooooooouuuu",
+   "hhhhhhhhoooooooooooooooouuuu",
+   "hhhhhhhhoooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooooooouuuu",
+   "oooooooooooooooooooohhhhuuuu",
+   "oooooooooooooooooooohhhhuuuu",
+   "oooooooooooooooooooohhhhuuuu",
+   "oooooooooooooooooooohhhhuuuu"
   ]
  },
  "midwest": {
   "small": [
-   "offooouwwf",
-   "oooouwwfoo",
-   "oooouuwffo",
-   "ooooouuooo",
-   "foouoooooo",
-   "fouuoooooo"
-  ],
-  "medium": [
    "ooffoooouuwwff",
    "ooffoooouuwwff",
    "oooooouuwwffoo",
    "oooooouuwwffoo",
+   "oooooooouuoooo",
    "oooooooouuoooo",
    "oooooooouuoooo",
    "ffoouuoooooooo",
    "ffoouuoooooooo"
   ],
-  "large": [
+  "medium": [
    "ooofffoooooouuuwwwff",
    "oofffoooooouuuwwwfff",
    "ooofffoooooouuuwwwff",
    "oooooooouuuwwwfffooo",
    "ooooooooouuuwwwfffoo",
-   "oooooooouuuwwwfffooo",
-   "oooooooooooouuuooooo",
    "ooooooooooouuuoooooo",
    "oooooooooooouuuooooo",
-   "ffooouuuoooooooooooo",
+   "ooooooooooouuuoooooo",
    "fffooouuuooooooooooo",
-   "ffooouuuoooooooooooo"
+   "ffooouuuoooooooooooo",
+   "fffooouuuooooooooooo"
+  ],
+  "large": [
+   "ooooffffoooooooouuuuwwwwffff",
+   "ooooffffoooooooouuuuwwwwffff",
+   "ooooffffoooooooouuuuwwwwffff",
+   "ooooffffoooooooouuuuwwwwffff",
+   "oooooooooooouuuuwwwwffffoooo",
+   "oooooooooooouuuuwwwwffffoooo",
+   "oooooooooooouuuuwwwwffffoooo",
+   "oooooooooooouuuuwwwwffffoooo",
+   "oooooooooooooooouuuuoooooooo",
+   "oooooooooooooooouuuuoooooooo",
+   "oooooooooooooooouuuuoooooooo",
+   "oooooooooooooooouuuuoooooooo",
+   "oooooooooooooooouuuuoooooooo",
+   "ffffoooouuuuoooooooooooooooo",
+   "ffffoooouuuuoooooooooooooooo",
+   "ffffoooouuuuoooooooooooooooo",
+   "ffffoooouuuuoooooooooooooooo"
   ]
  },
  "northeast": {
   "small": [
-   "fffhffffff",
-   "offfffffww",
-   "offffffffw",
-   "fhuuuuuuww",
-   "fuuuuuuwww",
-   "fuuuuuuwww"
-  ],
-  "medium": [
    "ffffhhffffffff",
    "ffffhhffffffff",
    "ooffffffffffww",
    "ooffffffffffww",
+   "ffhhuuuuuuuuww",
    "ffhhuuuuuuuuww",
    "ffhhuuuuuuuuww",
    "ffuuuuuuuuwwww",
    "ffuuuuuuuuwwww"
   ],
-  "large": [
+  "medium": [
    "ffffffhhhfffffffffff",
    "fffffhhhffffffffffff",
    "ffffffhhhfffffffffff",
    "oofffffffffffffffwww",
    "ooofffffffffffffffww",
-   "oofffffffffffffffwww",
-   "fffhhhuuuuuuuuuuuuww",
    "ffhhhuuuuuuuuuuuuwww",
    "fffhhhuuuuuuuuuuuuww",
-   "ffuuuuuuuuuuuuwwwwww",
+   "ffhhhuuuuuuuuuuuuwww",
    "fffuuuuuuuuuuuuwwwww",
-   "ffuuuuuuuuuuuuwwwwww"
+   "ffuuuuuuuuuuuuwwwwww",
+   "fffuuuuuuuuuuuuwwwww"
+  ],
+  "large": [
+   "ffffffffhhhhffffffffffffffff",
+   "ffffffffhhhhffffffffffffffff",
+   "ffffffffhhhhffffffffffffffff",
+   "ffffffffhhhhffffffffffffffff",
+   "ooooffffffffffffffffffffwwww",
+   "ooooffffffffffffffffffffwwww",
+   "ooooffffffffffffffffffffwwww",
+   "ooooffffffffffffffffffffwwww",
+   "ffffhhhhuuuuuuuuuuuuuuuuwwww",
+   "ffffhhhhuuuuuuuuuuuuuuuuwwww",
+   "ffffhhhhuuuuuuuuuuuuuuuuwwww",
+   "ffffhhhhuuuuuuuuuuuuuuuuwwww",
+   "ffffhhhhuuuuuuuuuuuuuuuuwwww",
+   "ffffuuuuuuuuuuuuuuuuwwwwwwww",
+   "ffffuuuuuuuuuuuuuuuuwwwwwwww",
+   "ffffuuuuuuuuuuuuuuuuwwwwwwww",
+   "ffffuuuuuuuuuuuuuuuuwwwwwwww"
   ]
  },
  "california_southwest": {
   "small": [
-   "hhhooooooh",
-   "hooouooooo",
-   "hooouuoooo",
-   "wooooooooo",
-   "uuuoooooou",
-   "uuoooooouu"
-  ],
-  "medium": [
    "hhhhoooooooohh",
    "hhhhoooooooohh",
    "hhoooouuoooooo",
    "hhoooouuoooooo",
+   "wwoooooooooooo",
    "wwoooooooooooo",
    "wwoooooooooooo",
    "uuuuoooooooouu",
    "uuuuoooooooouu"
   ],
-  "large": [
+  "medium": [
    "hhhhhhoooooooooooohh",
    "hhhhhoooooooooooohhh",
    "hhhhhhoooooooooooohh",
    "hhoooooouuuooooooooo",
    "hhhoooooouuuoooooooo",
-   "hhoooooouuuooooooooo",
-   "wwwooooooooooooooooo",
    "wwoooooooooooooooooo",
    "wwwooooooooooooooooo",
-   "uuuuuoooooooooooouuu",
+   "wwoooooooooooooooooo",
    "uuuuuuoooooooooooouu",
-   "uuuuuoooooooooooouuu"
+   "uuuuuoooooooooooouuu",
+   "uuuuuuoooooooooooouu"
+  ],
+  "large": [
+   "hhhhhhhhoooooooooooooooohhhh",
+   "hhhhhhhhoooooooooooooooohhhh",
+   "hhhhhhhhoooooooooooooooohhhh",
+   "hhhhhhhhoooooooooooooooohhhh",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu"
   ]
  },
  "southeast": {
   "small": [
-   "ohhhhhhffh",
-   "hooouooooo",
-   "hooouuoooo",
-   "wooooooooo",
-   "uuuoooooou",
-   "uuoooooouu"
-  ],
-  "medium": [
    "oohhhhhhhhffhh",
    "oohhhhhhhhffhh",
    "hhoooouuoooooo",
    "hhoooouuoooooo",
+   "wwoooooooooooo",
    "wwoooooooooooo",
    "wwoooooooooooo",
    "uuuuoooooooouu",
    "uuuuoooooooouu"
   ],
-  "large": [
+  "medium": [
    "ooohhhhhhhhhhhhfffhh",
    "oohhhhhhhhhhhhfffhhh",
    "ooohhhhhhhhhhhhfffhh",
    "hhoooooouuuooooooooo",
    "hhhoooooouuuoooooooo",
-   "hhoooooouuuooooooooo",
-   "wwwooooooooooooooooo",
    "wwoooooooooooooooooo",
    "wwwooooooooooooooooo",
-   "uuuuuoooooooooooouuu",
+   "wwoooooooooooooooooo",
    "uuuuuuoooooooooooouu",
-   "uuuuuoooooooooooouuu"
+   "uuuuuoooooooooooouuu",
+   "uuuuuuoooooooooooouu"
+  ],
+  "large": [
+   "oooohhhhhhhhhhhhhhhhffffhhhh",
+   "oooohhhhhhhhhhhhhhhhffffhhhh",
+   "oooohhhhhhhhhhhhhhhhffffhhhh",
+   "oooohhhhhhhhhhhhhhhhffffhhhh",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "hhhhoooooooouuuuoooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "wwwwoooooooooooooooooooooooo",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu",
+   "uuuuuuuuoooooooooooooooouuuu"
   ]
  },
  "mexico_central_america": {
   "small": [
-   "hhhooohooo",
-   "fhhhuhhfww",
-   "fhhhuuhffw",
-   "wfuuhhhfff",
-   "wfffuuffff",
-   "wfffufffff"
-  ],
-  "medium": [
    "hhhhoooohhoooo",
    "hhhhoooohhoooo",
    "ffhhhhuuhhffww",
    "ffhhhhuuhhffww",
+   "wwffuuhhhhffff",
    "wwffuuhhhhffff",
    "wwffuuhhhhffff",
    "wwffffuuffffff",
    "wwffffuuffffff"
   ],
-  "large": [
+  "medium": [
    "hhhhhhoooooohhhooooo",
    "hhhhhoooooohhhoooooo",
    "hhhhhhoooooohhhooooo",
    "ffhhhhhhuuuhhhfffwww",
    "fffhhhhhhuuuhhhfffww",
-   "ffhhhhhhuuuhhhfffwww",
-   "wwwfffuuuhhhhhhfffff",
    "wwfffuuuhhhhhhffffff",
    "wwwfffuuuhhhhhhfffff",
-   "wwffffffuuufffffffff",
+   "wwfffuuuhhhhhhffffff",
    "wwwffffffuuuffffffff",
-   "wwffffffuuufffffffff"
+   "wwffffffuuufffffffff",
+   "wwwffffffuuuffffffff"
+  ],
+  "large": [
+   "hhhhhhhhoooooooohhhhoooooooo",
+   "hhhhhhhhoooooooohhhhoooooooo",
+   "hhhhhhhhoooooooohhhhoooooooo",
+   "hhhhhhhhoooooooohhhhoooooooo",
+   "ffffhhhhhhhhuuuuhhhhffffwwww",
+   "ffffhhhhhhhhuuuuhhhhffffwwww",
+   "ffffhhhhhhhhuuuuhhhhffffwwww",
+   "ffffhhhhhhhhuuuuhhhhffffwwww",
+   "wwwwffffuuuuhhhhhhhhffffffff",
+   "wwwwffffuuuuhhhhhhhhffffffff",
+   "wwwwffffuuuuhhhhhhhhffffffff",
+   "wwwwffffuuuuhhhhhhhhffffffff",
+   "wwwwffffuuuuhhhhhhhhffffffff",
+   "wwwwffffffffuuuuffffffffffff",
+   "wwwwffffffffuuuuffffffffffff",
+   "wwwwffffffffuuuuffffffffffff",
+   "wwwwffffffffuuuuffffffffffff"
   ]
  }
 }

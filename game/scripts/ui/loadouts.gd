@@ -6,6 +6,8 @@ extends Screen
 ## with stat bars, equip tiles, cost chips. Writes straight to the
 ## squad-unit instance; no Save button.
 
+var _scroll: ScrollContainer
+
 func _ready() -> void:
 	bg()
 	var f := faction()
@@ -16,7 +18,8 @@ func _ready() -> void:
 	var root := UI.screen_root()
 	add_child(root)
 	var card := UI.panel()
-	root.add_child(UI.scroll(card))
+	_scroll = UI.scroll(card)
+	root.add_child(_scroll)
 	var v := UI.vbox(10)
 	card.add_child(v)
 	var head := UI.hbox(12)
@@ -41,7 +44,7 @@ func _ready() -> void:
 			func():
 				entry["weapon_id"] = weapon_id
 				Store.save_state()
-				goto("loadouts", params)))
+				_rebuild()))
 	# Armour
 	v.add_child(_section_head("Armour", _selected_image(unit, entry, "armour")))
 	var armour_grid := _grid(164)
@@ -54,11 +57,19 @@ func _ready() -> void:
 			func():
 				entry["armour_id"] = armour_id
 				Store.save_state()
-				goto("loadouts", params)))
+				_rebuild()))
 	# Skill
 	v.add_child(_section_head("Skill", _selected_image(unit, entry, "skill")))
 	var skill_grid := _grid(238)
 	v.add_child(skill_grid)
+	# None option for skills, like attachments (Tyler M1.2):
+	# clears the skill and its cost/effects.
+	skill_grid.add_child(_none_card(
+		str(entry.get("skill_id", "")) == "" or str(entry.get("skill_id", "")) == "none",
+		func():
+			entry["skill_id"] = ""
+			Store.save_state()
+			_rebuild(), Vector2(238, 340)))
 	for skill_id in unit.get("skill_options", []):
 		var skill := Data.skill(str(skill_id))
 		skill_grid.add_child(_option_card(f, skill,
@@ -69,7 +80,7 @@ func _ready() -> void:
 			func():
 				entry["skill_id"] = skill_id
 				Store.save_state()
-				goto("loadouts", params), 340))
+				_rebuild(), 340))
 	# Attachments per type
 	for slot in unit.get("attachment_types", []):
 		var label := str(slot).replace("_", " ").capitalize()
@@ -80,7 +91,7 @@ func _ready() -> void:
 		grid.add_child(_none_card(current == "" or current == "none", func():
 			entry["attachments"][slot] = ""
 			Store.save_state()
-			goto("loadouts", params)))
+			_rebuild()))
 		for att in Data.attachments:
 			if str(att.get("slot", "")) != str(slot):
 				continue
@@ -94,8 +105,28 @@ func _ready() -> void:
 				func():
 					entry["attachments"][slot] = att_id
 					Store.save_state()
-					goto("loadouts", params)))
+					_rebuild()))
 	v.add_child(_result_panel(unit, entry))
+	# Selection rebuilds this screen; restore the scroll position
+	# captured before the rebuild so it doesn't snap to the top
+	# (Tyler M1.2). Deferred a few frames: card heights settle as
+	# fluid photos resize.
+	var restore := int(params.get("_scroll", 0))
+	if restore > 0:
+		_restore_scroll(restore)
+
+func _restore_scroll(target: int) -> void:
+	for i in 6:
+		await get_tree().process_frame
+		if not is_instance_valid(_scroll):
+			return
+		_scroll.scroll_vertical = target
+
+## Rebuild after a selection, carrying the current scroll offset.
+func _rebuild() -> void:
+	var p := params.duplicate()
+	p["_scroll"] = _scroll.scroll_vertical if _scroll != null else 0
+	goto("loadouts", p)
 
 func _selected_image(unit: Dictionary, entry: Dictionary, kind: String) -> String:
 	match kind:
@@ -186,9 +217,11 @@ func _option_card(f: Dictionary, row: Dictionary, sub: String,
 		b.add_child(badge)
 	return b
 
-func _none_card(selected: bool, on_pick: Callable) -> Control:
+func _none_card(selected: bool, on_pick: Callable,
+		card_size: Vector2 = Vector2(164, 282)) -> Control:
 	var b := UI.button("")
-	b.custom_minimum_size = Vector2(164, 282)
+	b.name = "NoneCard"
+	b.custom_minimum_size = card_size
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if selected:
@@ -219,7 +252,7 @@ func _none_card(selected: bool, on_pick: Callable) -> Control:
 	v.add_child(img_box)
 	img_box.resized.connect(func():
 		if img_box.size.x >= 120.0:
-			b.custom_minimum_size.y = maxf(282.0,
+			b.custom_minimum_size.y = maxf(card_size.y,
 				img_box.custom_minimum_size.y + 154.0))
 	var none_label := UI.label("None", 15, UI.BONE, UI.text_medium_font())
 	none_label.name = "NoneLabel"
@@ -376,5 +409,5 @@ func _equip_tile(category: String, row: Dictionary) -> Control:
 	v.add_child(UI.subject_photo("res://assets/photos/" + str(row.get("image", "")),
 		Vector2(0, 108)))
 	v.add_child(UI.telemetry(category, 9, UI.MUTED))
-	v.add_child(UI.wrap_label(str(row.get("name", "—")), 12, UI.BONE))
+	v.add_child(UI.wrap_label(str(row.get("name", "None")) if not row.is_empty() else "None", 12, UI.BONE))
 	return p

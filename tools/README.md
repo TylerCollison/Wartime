@@ -65,5 +65,5 @@ func _capture(path: String) -> void:
   TylerCollison/Wartime via the Git Data API (modes preserved, unchanged
   blobs reused, `EXPECT_BASE` base assertion, `--verify --full` read-back).
 - `generate_hex_terrain.py` — generates `game/data/hex_terrain.json`:
-  Small 10×6 / Medium 14×8 / Large 20×12 all sample the mockup's
+  Small 14×9 / Medium 20×11 / Large 28×17 all sample the mockup's
   authored per-region geography table at their hex density.

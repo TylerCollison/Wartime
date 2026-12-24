@@ -5,8 +5,8 @@ The mockup's authored REGION_TERRAIN (7x4) is the geography table: each
 cell's terrain read off the geography under it on the region basemap
 (Lake Michigan water, Milwaukee/Chicago/Peoria urban, etc.). Map size
 is hex density over the same region (locked 2026-12-23; sizes
-quadrupled 2026-12-23 per Tyler M1 feedback), so Small (10x6), Medium
-(14x8) and Large (20x12) all sample the authored table at the hex
+quadrupled then doubled in area 2026-12-23 per Tyler
+M1/M1.2 feedback), so Small (14x9), Medium (20x11) and Large (28x17) all sample the authored table at the hex
 centre's normalised position (nearest authored cell). That keeps all
 three densities registered to the same geography instead of inventing
 three separate maps.
@@ -27,7 +27,7 @@ MEDIUM = {
     "southeast": ["ohhhhfh", "hoouooo", "woooooo", "uuoooou"],
     "mexico_central_america": ["hhoohoo", "fhhuhfw", "wfuhhff", "wffufff"],
 }
-SIZES = {"small": (10, 6), "medium": (14, 8), "large": (20, 12)}
+SIZES = {"small": (14, 9), "medium": (20, 11), "large": (28, 17)}
 
 
 def sample(rows, cols, nrows):

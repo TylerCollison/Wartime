@@ -106,8 +106,8 @@ func _build() -> void:
 	zoom_in.pressed.connect(func(): _tree.zoom_by(1.25))
 	sub.add_child(zoom_in)
 	hv.add_child(sub)
-	# Mockup era bar; no tier/column labels (tiers removed 2026-12-21).
-	v.add_child(UI.telemetry("MODERN ERA — COMBINED ARMS TREE", 11, UI.MUTED))
+	# No era/tier/column labels (tiers removed 2026-12-21; era bar
+	# text removed 2026-12-23 per Tyler M1.2 feedback).
 	# Pan/zoom tree fills the rest of the screen.
 	_tree = TechTreeScript.new()
 	_tree.name = "TechTree"

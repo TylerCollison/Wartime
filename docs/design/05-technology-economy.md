@@ -38,9 +38,10 @@ Two currencies, deliberately separated:
   coverage on every run. One presentation fix from the audit: locked
   armour cards in Loadouts now show the same "Locked — buy … (… Gold)"
   note as locked weapons/attachments, and the Technology
-  screen's "TIER 1–4" column labels (tier labels were removed
-  2026-12-21; the mockup has only the "Modern Era — Combined Arms
-  Tree" era bar) were removed.
+  screen's "TIER 1–4" column labels were removed (tier labels
+  removed 2026-12-21). The mockup era-bar text was restored by the
+  audit, then removed again 2026-12-23 per Tyler (M1.2 feedback):
+  no era/tier labels on the Technology screen.
 
 ### Starting state
 

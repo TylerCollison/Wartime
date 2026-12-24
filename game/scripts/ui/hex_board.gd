@@ -42,8 +42,60 @@ func refresh() -> void:
 ## Screenshot harness / tests: set pan+zoom directly.
 func set_view(pan: Vector2, zoom: float) -> void:
 	_pan = pan
-	_zoom = clampf(zoom, 0.5, 4.0)
+	_zoom = zoom
+	_clamp_view()
 	queue_redraw()
+
+## Board extent in board space (hex grid incl. margins).
+func board_rect() -> Rect2:
+	var geo := _geometry()
+	if game.is_empty():
+		return Rect2(Vector2.ZERO, size)
+	return Rect2(geo[2], Vector2(geo[0] * (float(game["cols"]) + 0.5),
+		geo[1] * (float(game["rows"]) + 0.35)))
+
+func _fit_rect() -> Rect2:
+	return Rect2(8, 62, size.x - 16, size.y - 62 - 88)
+
+## Minimum zoom: the board must always fill the map area between
+## HUD and action bar (Tyler M1.2: cannot zoom out until the board
+## no longer fills the screen). _geometry fits the whole board at
+## zoom 1 (contain); cover needs the larger of the two axis fits.
+func min_zoom() -> float:
+	if game.is_empty() or size.x <= 0.0 or size.y <= 0.0:
+		return 1.0
+	var cols := float(game["cols"])
+	var rows := float(game["rows"])
+	var fit := _fit_rect()
+	var fit_dx := minf(fit.size.x / (cols + 0.5),
+		fit.size.y / (rows + 0.35) * 84.0 / 74.0)
+	var cover_dx := maxf(fit.size.x / (cols + 0.5),
+		fit.size.y / (rows + 0.35) * 84.0 / 74.0)
+	return cover_dx / fit_dx if fit_dx > 0.0 else 1.0
+
+## Clamp zoom to [min_zoom, 4] and pan so the board always covers
+## the map area (cannot be lost offscreen).
+func _clamp_view() -> void:
+	if game.is_empty() or size.x <= 0.0 or size.y <= 0.0:
+		_zoom = clampf(_zoom, 0.5, 4.0)
+		return
+	_zoom = clampf(_zoom, min_zoom(), 4.0)
+	var cols := float(game["cols"])
+	var rows := float(game["rows"])
+	var fit := _fit_rect()
+	var dx := minf(fit.size.x / (cols + 0.5),
+		fit.size.y / (rows + 0.35) * 84.0 / 74.0) * _zoom
+	var dy := dx * 74.0 / 84.0
+	var board_w := dx * (cols + 0.5)
+	var board_h := dy * (rows + 0.35)
+	# Origin (before pan) centres the board in fit; pan range keeps
+	# board edges covering fit on both axes.
+	var base_x := fit.position.x + (fit.size.x - board_w) * 0.5
+	var base_y := fit.position.y + (fit.size.y - board_h) * 0.5
+	_pan.x = clampf(_pan.x, fit.position.x + fit.size.x - board_w - base_x,
+		fit.position.x - base_x)
+	_pan.y = clampf(_pan.y, fit.position.y + fit.size.y - board_h - base_y,
+		fit.position.y - base_y)
 
 ## Backdrop rect in board space. Derived from the same geometry as
 ## the hex centres (origin/dx/dy incl. pan+zoom), aligned to the
@@ -64,7 +116,7 @@ func _geometry() -> Array:
 	var cols := float(game["cols"])
 	var rows := float(game["rows"])
 	# Fit the whole board between HUD (top) and action bar (bottom).
-	var fit := Rect2(8, 62, size.x - 16, size.y - 62 - 88)
+	var fit := _fit_rect()
 	var dx := minf(fit.size.x / (cols + 0.5),
 		fit.size.y / (rows + 0.35) * 84.0 / 74.0)
 	dx *= _zoom
@@ -96,6 +148,7 @@ func _texture(path: String) -> Texture2D:
 	return _tex_cache[path]
 
 func _draw() -> void:
+	_clamp_view()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.031, 0.067, 0.102))
 	if game.is_empty():
 		return
@@ -225,15 +278,18 @@ func _gui_input(event: InputEvent) -> void:
 			var old_dist: float = old.distance_to(other)
 			var new_dist: float = points[0].distance_to(points[1])
 			if old_dist > 0.0:
-				_zoom = clampf(_zoom * new_dist / old_dist, 0.5, 4.0)
+				_zoom *= new_dist / old_dist
+				_clamp_view()
 				queue_redraw()
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			_zoom = clampf(_zoom * 1.1, 0.5, 4.0)
+			_zoom *= 1.1
+			_clamp_view()
 			queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			_zoom = clampf(_zoom / 1.1, 0.5, 4.0)
+			_zoom /= 1.1
+			_clamp_view()
 			queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
@@ -253,4 +309,5 @@ func _gui_input(event: InputEvent) -> void:
 			_dragged = true
 		if _dragged:
 			_pan += event.relative
+			_clamp_view()
 			queue_redraw()

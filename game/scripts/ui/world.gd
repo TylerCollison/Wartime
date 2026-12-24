@@ -375,7 +375,7 @@ func _new_game_popup() -> void:
 	region_box.add_theme_stylebox_override("panel", rbs)
 	region_box.add_child(UI.label(str(region.get("name", "")), 22, UI.BONE, UI.display_font()))
 	v.add_child(region_box)
-	v.add_child(UI.telemetry("MAP SIZE — SAME REGION, HEX DENSITY", 10, UI.MUTED))
+	v.add_child(UI.telemetry("MAP SIZE", 10, UI.MUTED))
 	var size_seg := _seg(["Small", "Medium", "Large"], 1)
 	v.add_child(size_seg)
 	v.add_child(UI.telemetry("PLAYERS", 10, UI.MUTED))

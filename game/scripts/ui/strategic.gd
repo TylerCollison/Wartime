@@ -155,13 +155,13 @@ func _refresh() -> void:
 	var size_label := str(Data.rules.get("map_sizes", {}).get(str(game["map_size"]), {})
 		.get("label", "Medium"))
 	if bool(game["fog"]):
-		var fog_chip := _hud_chip("%s · %s density · Fog ON ⓘ" % [
+		var fog_chip := _hud_chip("%s · %s · Fog ON ⓘ" % [
 			region.get("name", ""), size_label])
 		fog_chip.pressed.connect(_fog_overlay)
 		_hud.add_child(fog_chip)
 	else:
 		# Fog off: plain label, no info screen to open (Tyler M1 #3).
-		_hud.add_child(_hud_label("%s · %s density · Fog OFF" % [
+		_hud.add_child(_hud_label("%s · %s · Fog OFF" % [
 			region.get("name", ""), size_label]))
 	_hud.add_child(_hud_label("P%d %s — Turn %d" % [int(game["current"]) + 1,
 		_player()["name"], int(game["turn"])]))
