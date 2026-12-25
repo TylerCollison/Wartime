@@ -223,8 +223,8 @@ func _unit_row(f: Dictionary, squad: Dictionary, index: int) -> Control:
 
 func _loadout_text(entry: Dictionary) -> String:
 	var parts := []
-	if str(entry.get("weapon_id", "")) != "":
-		parts.append(str(Data.weapon(str(entry["weapon_id"])).get("name", entry["weapon_id"])))
+	parts.append(str(Data.weapon(GameModel.default_weapon_id(entry)).get("name", "")))
+	parts.append(str(Data.armour_def(GameModel.default_armour_id(entry)).get("name", "")))
 	for slot in entry.get("attachments", {}):
 		var att_id := str(entry["attachments"][slot])
 		if att_id != "" and att_id != "none":

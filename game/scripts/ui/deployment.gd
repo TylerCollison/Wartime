@@ -73,11 +73,11 @@ func _attacker_units() -> Array:
 			return out
 	# Shell default pool (River Rats composition from the mockup).
 	return [
-		{"unit_id": "infantry", "weapon_id": "m4", "skill_id": "marksman"},
-		{"unit_id": "recon", "weapon_id": "m4", "skill_id": "scout"},
-		{"unit_id": "antitank", "weapon_id": "at4", "skill_id": ""},
-		{"unit_id": "mortar", "weapon_id": "", "skill_id": ""},
-		{"unit_id": "ifv", "weapon_id": "", "skill_id": ""},
+		{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "inf_light", "skill_id": "marksman", "attachments": {}},
+		{"unit_id": "recon", "weapon_id": "m4", "armour_id": "inf_light", "skill_id": "scout", "attachments": {}},
+		{"unit_id": "antitank", "weapon_id": "at4", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
+		{"unit_id": "mortar", "weapon_id": "m81", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
+		{"unit_id": "ifv", "weapon_id": "bush", "armour_id": "veh_light", "skill_id": "", "attachments": {}},
 	].filter(func(e): return not Data.unit(str(e["unit_id"])).is_empty())
 
 func _deploy_row(entry: Dictionary, index: int) -> Control:

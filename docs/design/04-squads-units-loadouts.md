@@ -153,3 +153,5 @@ ones. Concretely:
   disabled in Loadouts with the tech name and Gold cost.
 
 M2.3: squad names are editable after creation in the Squad Editor; deleting a squad asks for confirmation; Squad Editor scroll position is preserved across changes; Add to Squad sits at the top of Unit Details; whole catalog cards are tap targets; skill Materials/upkeep costs are included in every displayed squad/unit total (root cause was Squad Editor totals using base unit cost).
+
+M2.4: one cost computation (`GameModel.cost_breakdown`) prices base + weapon + armour + skill + attachments for Materials and upkeep; blank weapon/armour entries resolve to the unit's defaults everywhere (stats and cost alike — previously a blank entry fought in light armour but was priced without its −20 Materials / −1 upkeep, and catalog/Unit Details showed bare base cost while the Squad Editor charged the default-loadout price). Catalog and Unit Details now show the default-loadout cost; Unit Details option rows state component costs and list armour options.

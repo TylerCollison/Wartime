@@ -78,10 +78,15 @@ func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 	v.add_child(chips)
 	v.add_child(UI.title(str(unit["name"]), 25))
 	var building := str(Data.building(str(unit.get("required_building", ""))).get("name", ""))
+	# Price the default loadout (first weapon + light/standard
+	# armour) the unit is actually added with, not the bare base
+	# cost (Tyler M2.4: catalog said 180, squad editor charged 160).
+	var default_entry := GameModel.default_entry(str(unit.get("id", "")))
 	var meta := "Hex Move %d · Battle Move %d · HP %d · %d Materials · Upkeep %d/turn · Needs: %s" % [
 		int(unit.get("hex_move", 0)), int(unit.get("battle_move", 0)),
-		int(unit.get("hp", 0)), int(unit.get("materials_cost", 0)),
-		int(unit.get("upkeep", 0)), building]
+		GameModel.unit_max_hp(default_entry),
+		GameModel.unit_value(default_entry),
+		GameModel.unit_upkeep(default_entry), building]
 	var transport: Dictionary = unit.get("transport", {})
 	if transport.get("is_transport", false):
 		meta += " · Transport (carries up to %d infantry)" % int(transport.get("transport_capacity", 0))

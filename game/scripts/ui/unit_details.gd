@@ -53,8 +53,10 @@ func _ready() -> void:
 	right.add_child(UI.title("Weapons this unit can carry", 19))
 	for weapon_id in unit.get("weapon_options", []):
 		var weapon := Data.weapon(str(weapon_id))
-		right.add_child(_option_row(weapon, "%s · %s" % [
+		right.add_child(_option_row(weapon, "%s%s · %s" % [
 			str(weapon.get("effect_text", "")),
+			_cost_text(int(weapon.get("materials_modifier", 0)),
+				int(weapon.get("upkeep_modifier", 0))),
 			_gate_text(f, weapon, "weapon")]))
 	right.add_child(UI.title("Attachment types available to this unit", 19))
 	for slot in unit.get("attachment_types", []):
@@ -62,9 +64,17 @@ func _ready() -> void:
 		for att in Data.attachments:
 			if str(slot) in att.get("slots", []) \
 					and str(unit.get("id", "")) in att.get("units", []):
-				right.add_child(_option_row(att, "%s · %s" % [
+				right.add_child(_option_row(att, "%s%s · %s" % [
 					str(att.get("conditional_effect_text", "")),
+					_cost_text(int(att.get("materials_cost", 0)),
+						int(att.get("upkeep_cost", 0))),
 					_gate_text(f, att, "attachment")]))
+	right.add_child(UI.title("Armour options", 19))
+	for armour_id in unit.get("armour_options", []):
+		var armour := Data.armour_def(str(armour_id))
+		right.add_child(_option_row(armour, "%s · %s" % [
+			str(armour.get("effect_text", "")),
+			_gate_text(f, armour, "armour")]))
 	right.add_child(UI.title("Skills this unit can take", 19))
 	for skill_id in unit.get("skill_options", []):
 		var skill := Data.skill(str(skill_id))
@@ -74,7 +84,9 @@ func _ready() -> void:
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(UI.label(str(skill.get("name", "")), 14, UI.BONE, UI.text_medium_font()))
-		info.add_child(UI.wrap_label(str(skill.get("effect_text", "")), 13, UI.MUTED))
+		info.add_child(UI.wrap_label("%s%s" % [str(skill.get("effect_text", "")),
+			_cost_text(int(skill.get("materials_cost", 0)),
+				int(skill.get("upkeep_cost", 0)))], 13, UI.MUTED))
 		row.add_child(info)
 		right.add_child(row)
 
@@ -116,7 +128,16 @@ func _option_row(row: Dictionary, gate_text: String) -> Control:
 	h.add_child(label)
 	return h
 
+func _cost_text(materials: int, upkeep: int) -> String:
+	var text := ""
+	if materials != 0:
+		text += " · %+d Materials" % materials
+	if upkeep != 0:
+		text += " · %+d upkeep" % upkeep
+	return text
+
 func _stat_grid(unit: Dictionary) -> Control:
+	var default_entry := GameModel.default_entry(str(unit.get("id", "")))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8)
@@ -126,10 +147,10 @@ func _stat_grid(unit: Dictionary) -> Control:
 		["HEX MOVE", str(int(unit.get("hex_move", 0))), "Strategic — hex grid only · squad uses the lowest"],
 		["BATTLE MOVE", str(int(unit.get("battle_move", 0))), "Tactical — squad battles only · separate stat"],
 		["REQUIRED BUILDING", building, "Must control it in a game to recruit"],
-		["HIT POINTS", str(int(unit.get("hp", 0))), "Base, before armour"],
+		["HIT POINTS", str(GameModel.unit_max_hp(default_entry)), "Default loadout"],
 		["SQUAD COST", str(int(unit.get("squad_cost", 0))), "Of 20 per squad"],
-		["MATERIALS COST", str(int(unit.get("materials_cost", 0))), "Toward squad recruit total"],
-		["UPKEEP", "%d / turn" % int(unit.get("upkeep", 0)), "Materials, in a game"],
+		["MATERIALS COST", str(GameModel.unit_value(default_entry)), "Default loadout, toward squad recruit total"],
+		["UPKEEP", "%d / turn" % GameModel.unit_upkeep(default_entry), "Default loadout, Materials in a game"],
 		["CATEGORY", str(unit.get("category", "")).capitalize(), "Armour options; attachments are set per unit"],
 	]
 	var transport: Dictionary = unit.get("transport", {})

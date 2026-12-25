@@ -1942,6 +1942,121 @@ static func run(main: Control) -> bool:
 	Store.delete_faction(m23_fb["id"])
 
 
+
+	# ---------------- M2.4 loadout cost matrix ----------------
+	# Blank weapon/armour entries price the defaults they fight in
+	# (root cause: effective stats defaulted, cost did not).
+	var m24_blank_ok := true
+	for m24_unit in Data.units:
+		var m24_blank := {"unit_id": m24_unit["id"], "weapon_id": "",
+			"armour_id": "", "skill_id": "", "attachments": {}}
+		var m24_dflt := GameModel.default_entry(str(m24_unit["id"]))
+		if GameModel.unit_value(m24_blank) != GameModel.unit_value(m24_dflt) \
+				or GameModel.unit_upkeep(m24_blank) != GameModel.unit_upkeep(m24_dflt) \
+				or GameModel.unit_max_hp(m24_blank) != GameModel.unit_max_hp(m24_dflt):
+			m24_blank_ok = false
+	ok = _check("M2.4 m24_blank entry prices default loadout (all units)",
+		m24_blank_ok) and ok
+	ok = _check("M2.4 default Rifleman 160 Materials / 8 upkeep",
+		GameModel.unit_value(GameModel.default_entry("infantry")) == 160
+		and GameModel.unit_upkeep(GameModel.default_entry("infantry")) == 8) and ok
+	# Every component delta equals its data value, one at m24_a time.
+	var m24_delta_ok := true
+	for m24_unit in Data.units:
+		var m24_base := GameModel.default_entry(str(m24_unit["id"]))
+		var m24_base_v := GameModel.unit_value(m24_base)
+		var m24_base_u := GameModel.unit_upkeep(m24_base)
+		for m24_wid in m24_unit.get("weapon_options", []):
+			var m24_e := m24_base.duplicate(true)
+			m24_e["weapon_id"] = m24_wid
+			var m24_w := Data.weapon(str(m24_wid))
+			var m24_dw := Data.weapon(str(m24_base["weapon_id"]))
+			if GameModel.unit_value(m24_e) - m24_base_v != int(m24_w.get("materials_modifier", 0)) - int(m24_dw.get("materials_modifier", 0)) \
+					or GameModel.unit_upkeep(m24_e) - m24_base_u != int(m24_w.get("upkeep_modifier", 0)) - int(m24_dw.get("upkeep_modifier", 0)):
+				m24_delta_ok = false
+		for m24_aid in m24_unit.get("armour_options", []):
+			var m24_e2 := m24_base.duplicate(true)
+			m24_e2["armour_id"] = m24_aid
+			var m24_a := Data.armour_def(str(m24_aid))
+			var m24_da := Data.armour_def(str(m24_base["armour_id"]))
+			if GameModel.unit_value(m24_e2) - m24_base_v != int(m24_a.get("materials_modifier", 0)) - int(m24_da.get("materials_modifier", 0)) \
+					or GameModel.unit_upkeep(m24_e2) - m24_base_u != int(m24_a.get("upkeep_modifier", 0)) - int(m24_da.get("upkeep_modifier", 0)):
+				m24_delta_ok = false
+		for m24_sid in m24_unit.get("skill_options", []):
+			var m24_e3 := m24_base.duplicate(true)
+			m24_e3["skill_id"] = m24_sid
+			var m24_sk := Data.skill(str(m24_sid))
+			if GameModel.unit_value(m24_e3) - m24_base_v != int(m24_sk.get("materials_cost", 0)) \
+					or GameModel.unit_upkeep(m24_e3) - m24_base_u != int(m24_sk.get("upkeep_cost", 0)):
+				m24_delta_ok = false
+		for m24_att in Data.attachments:
+			if str(m24_unit["id"]) not in m24_att.get("units", []):
+				continue
+			var m24_slot := ""
+			for m24_cand in m24_unit.get("attachment_types", []):
+				if str(m24_cand) in m24_att.get("slots", []):
+					m24_slot = str(m24_cand)
+			if m24_slot == "":
+				continue
+			var m24_e4 := m24_base.duplicate(true)
+			m24_e4["attachments"] = {m24_slot: m24_att["id"]}
+			if GameModel.unit_value(m24_e4) - m24_base_v != int(m24_att.get("materials_cost", 0)) \
+					or GameModel.unit_upkeep(m24_e4) - m24_base_u != int(m24_att.get("upkeep_cost", 0)):
+				m24_delta_ok = false
+	ok = _check("M2.4 every loadout component delta matches data",
+		m24_delta_ok) and ok
+	# Fully customised m24_unit vs baseline, every surface agrees:
+	# AK-47 -20/-1, heavy plates +30/+1, Anti-Armour Specialist
+	# +20/+1, Thermal 40/+1, Suppressor 25, Foregrip 10.
+	var m24_custom := {"unit_id": "infantry", "weapon_id": "ak47",
+		"armour_id": "inf_heavy", "skill_id": "anti_armour_specialist",
+		"attachments": {"optic": "thermal", "muzzle": "supp",
+			"grip": "fore"}, "hp": 12, "max_hp": 12}
+	var m24_eff := GameModel.effective_stats(m24_custom)
+	ok = _check("M2.4 customised m24_unit 285 Materials / 11 upkeep everywhere",
+		GameModel.unit_value(m24_custom) == 285
+		and GameModel.unit_upkeep(m24_custom) == 11
+		and int(m24_eff["value"]) == 285 and int(m24_eff["upkeep"]) == 11
+		and GameModel.template_cost([m24_custom]) == 285
+		and is_equal_approx(GameModel.squad_value(
+			{"units": [m24_custom]}), 285.0)) and ok
+	var m24_none := m24_custom.duplicate(true)
+	m24_none["skill_id"] = ""
+	m24_none["attachments"] = {"optic": "", "muzzle": "none", "grip": ""}
+	ok = _check("M2.4 None skill/attachments cost 0",
+		GameModel.unit_value(m24_none) == 190
+		and GameModel.unit_upkeep(m24_none) == 9) and ok
+	# Recruit deduction equals displayed (preview) cost exactly.
+	var m24_f := Store.create_faction("M24 Faction", "")
+	var m24_fb := Store.create_faction("M24 B", "")
+	var m24_w := Store.create_world("M24 World")
+	Store.add_faction_to_world(m24_w["id"], m24_f["id"])
+	Store.add_faction_to_world(m24_w["id"], m24_fb["id"])
+	var m24_game := Store.start_game(m24_w["id"], "midwest",
+		[m24_f["id"], m24_fb["id"]],
+		{"map_size": "small", "fog": false, "battle_mode": "auto",
+			"seed": 11})
+	var m24_hq := -1
+	for m24_idx in m24_game["hexes"].size():
+		if str(m24_game["hexes"][m24_idx]["building"]) == "hq" \
+				and int(m24_game["hexes"][m24_idx]["owner"]) == 0:
+			m24_hq = m24_idx
+	m24_game["players"][0]["templates"] = [{"id": "m24-tmpl",
+		"name": "Custom", "emblem": "shield",
+		"units": [m24_custom.duplicate(true)]}]
+	m24_game["players"][0]["materials"] = 5000
+	var m24_preview := GameModel.recruit_cost(m24_game, 0,
+		m24_game["players"][0]["templates"][0]["units"], false)
+	var m24_rec := GameModel.recruit(m24_game, 0, m24_hq, "m24-tmpl")
+	ok = _check("M2.4 recruit deduction equals displayed cost",
+		m24_preview == 285 and bool(m24_rec.get("ok", false))
+		and int(m24_rec.get("cost", -1)) == m24_preview
+		and int(m24_game["players"][0]["materials"]) == 5000 - m24_preview
+		and GameModel.upkeep_total(m24_game, 0) == 11) and ok
+	Store.delete_world(m24_w["id"])
+	Store.delete_faction(m24_f["id"])
+	Store.delete_faction(m24_fb["id"])
+
 	# Clean scratch save; restore default path.
 	if FileAccess.file_exists(Store.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Store.save_path))

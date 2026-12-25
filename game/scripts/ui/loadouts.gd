@@ -40,7 +40,7 @@ func _ready() -> void:
 		weapon_grid.add_child(_option_card(f, weapon,
 			str(weapon.get("effect_text", "")) + _cost_text(
 				int(weapon.get("materials_modifier", 0)), int(weapon.get("upkeep_modifier", 0))),
-			str(entry.get("weapon_id", "")) == weapon_id, "weapon",
+			GameModel.default_weapon_id(entry) == weapon_id, "weapon",
 			func():
 				entry["weapon_id"] = weapon_id
 				Store.save_state()
@@ -53,7 +53,7 @@ func _ready() -> void:
 		var armour := Data.armour_def(str(armour_id))
 		armour_grid.add_child(_option_card(f, armour,
 			str(armour.get("effect_text", "")),
-			str(entry.get("armour_id", "")) == armour_id, "armour",
+			GameModel.default_armour_id(entry) == armour_id, "armour",
 			func():
 				entry["armour_id"] = armour_id
 				Store.save_state()
@@ -135,9 +135,9 @@ func _rebuild() -> void:
 func _selected_image(unit: Dictionary, entry: Dictionary, kind: String) -> String:
 	match kind:
 		"weapon":
-			return str(Data.weapon(str(entry.get("weapon_id", ""))).get("image", ""))
+			return str(Data.weapon(GameModel.default_weapon_id(entry)).get("image", ""))
 		"armour":
-			return str(Data.armour_def(str(entry.get("armour_id", ""))).get("image", ""))
+			return str(Data.armour_def(GameModel.default_armour_id(entry)).get("image", ""))
 		"skill":
 			return str(Data.skill(str(entry.get("skill_id", ""))).get("image", ""))
 	return ""
@@ -265,8 +265,8 @@ func _none_card(selected: bool, on_pick: Callable,
 	return b
 
 func _result_panel(unit: Dictionary, entry: Dictionary) -> Control:
-	var weapon := Data.weapon(str(entry.get("weapon_id", "")))
-	var armour := Data.armour_def(str(entry.get("armour_id", "")))
+	var weapon := Data.weapon(GameModel.default_weapon_id(entry))
+	var armour := Data.armour_def(GameModel.default_armour_id(entry))
 	var skill := Data.skill(str(entry.get("skill_id", "")))
 	# Resulting Unit totals come from the M2 effective-stats engine,
 	# the same computation the simulation consumes.

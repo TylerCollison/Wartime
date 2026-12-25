@@ -29,6 +29,7 @@ func load_state(seed_demo: bool = false) -> void:
 		if parsed is Dictionary and int(parsed.get("schema_version", 0)) == SCHEMA_VERSION:
 			factions = parsed.get("factions", [])
 			worlds = parsed.get("worlds", [])
+			_normalize_entries()
 			settings = parsed.get("settings", {"text_scale": 1.0})
 			UI.text_scale = clampf(float(settings.get("text_scale", 1.0)), 0.8, 1.4)
 			return
@@ -42,6 +43,31 @@ func load_state(seed_demo: bool = false) -> void:
 		_seed()
 	else:
 		save_state()
+
+## Fill blank weapon/armour ids with the unit's defaults so the
+## Loadout screen shows the selected card and every cost surface
+## prices the loadout the unit actually fights in (Tyler M2.4:
+## blank entries fought in default light armour but were priced
+## without its -20 Materials / -1 upkeep). Covers faction squads,
+## in-progress game templates and fielded squads.
+func _normalize_entries() -> void:
+	var squads: Array = []
+	for f in factions:
+		squads.append_array(f.get("squads", []))
+	for w in worlds:
+		for region_id in w.get("games", {}):
+			var game: Dictionary = w["games"][region_id]
+			squads.append_array(game.get("squads", []))
+			for player in game.get("players", []):
+				squads.append_array(player.get("templates", []))
+	for squad in squads:
+		for entry in squad.get("units", []):
+			if str(entry.get("weapon_id", "")) == "":
+				entry["weapon_id"] = GameModel.default_weapon_id(entry)
+			if str(entry.get("armour_id", "")) == "":
+				entry["armour_id"] = GameModel.default_armour_id(entry)
+			if not entry.has("attachments"):
+				entry["attachments"] = {}
 
 func save_state() -> void:
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
@@ -71,13 +97,13 @@ func _seed() -> void:
 	]
 	factions[0]["squads"] = [
 		{"id": new_uuid(), "name": "River Rats", "emblem": "rat", "units": [
-			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
-			{"unit_id": "recon", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
-			{"unit_id": "antitank", "weapon_id": "at4", "armour_id": "", "skill_id": "", "attachments": {}},
-			{"unit_id": "antiair", "weapon_id": "stinger", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
+			{"unit_id": "recon", "weapon_id": "m4", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
+			{"unit_id": "antitank", "weapon_id": "at4", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
+			{"unit_id": "antiair", "weapon_id": "stinger", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
 		]},
 		{"id": new_uuid(), "name": "Anvil", "emblem": "anvil", "units": [
-			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "", "skill_id": "", "attachments": {}},
+			{"unit_id": "infantry", "weapon_id": "m4", "armour_id": "inf_light", "skill_id": "", "attachments": {}},
 		]},
 	]
 

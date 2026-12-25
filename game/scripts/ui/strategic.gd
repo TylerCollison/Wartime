@@ -789,8 +789,8 @@ func _recruit_details_overlay(template: Dictionary, cost: int, upkeep: int) -> v
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(UI.label(str(unit["name"]).to_upper(), 17, UI.BONE, UI.display_font()))
 		var bits := []
-		if str(entry.get("weapon_id", "")) != "":
-			bits.append(str(Data.weapon(str(entry["weapon_id"])).get("name", "")))
+		bits.append(str(Data.weapon(GameModel.default_weapon_id(entry)).get("name", "")))
+		bits.append(str(Data.armour_def(GameModel.default_armour_id(entry)).get("name", "")))
 		for slot in entry.get("attachments", {}):
 			var att_id := str(entry["attachments"][slot])
 			if att_id != "" and att_id != "none":

@@ -188,30 +188,85 @@ static func _touch_peak(game: Dictionary, pi: int) -> void:
 
 # ---------------------------------------------------------------- costs
 
-static func unit_value(entry: Dictionary) -> int:
+## Default weapon/armour for an entry that does not name one.
+## Effective stats always fell back to the first option, but the
+## cost functions did not (Tyler M2.4): a blank-armour entry fought
+## in light armour (-20 Materials / -1 upkeep, +1 Battle Move) yet
+## was priced as if it wore none, and identical units cost
+## different amounts depending on which creation path made them
+## (starting/demo squads blank vs catalog adds explicit). Every
+## cost/stat surface now resolves defaults through these helpers.
+static func default_weapon_id(entry: Dictionary) -> String:
 	var unit := Data.unit(str(entry.get("unit_id", "")))
-	var total := int(unit.get("materials_cost", 0))
-	total += int(Data.weapon(str(entry.get("weapon_id", ""))).get("materials_modifier", 0))
-	total += int(Data.armour_def(str(entry.get("armour_id", ""))).get("materials_modifier", 0))
-	total += int(Data.skill(str(entry.get("skill_id", ""))).get("materials_cost", 0))
+	var wid := str(entry.get("weapon_id", ""))
+	if wid != "" and not Data.weapon(wid).is_empty():
+		return wid
+	var options: Array = unit.get("weapon_options", [])
+	return str(options[0]) if not options.is_empty() else ""
+
+static func default_armour_id(entry: Dictionary) -> String:
+	var unit := Data.unit(str(entry.get("unit_id", "")))
+	var aid := str(entry.get("armour_id", ""))
+	if aid != "" and not Data.armour_def(aid).is_empty():
+		return aid
+	var options: Array = unit.get("armour_options", [])
+	return str(options[0]) if not options.is_empty() else ""
+
+## A fresh entry in the unit's default loadout (first weapon and
+## armour options, no skill, no attachments) — the baseline the
+## catalog / Unit Details prices describe.
+static func default_entry(unit_id: String) -> Dictionary:
+	var unit := Data.unit(unit_id)
+	return {"unit_id": unit_id,
+		"weapon_id": str(unit.get("weapon_options", [""])[0]),
+		"armour_id": str(unit.get("armour_options", [""])[0]),
+		"skill_id": "", "attachments": {}}
+
+## The single loadout cost computation: base + weapon modifier +
+## armour modifier + skill + every attachment, for Materials and
+## upkeep alike. Option cards state these same component values;
+## Resulting Unit, Squad Editor, recruitment, deduction, force
+## value and destruction value all read unit_value/unit_upkeep.
+static func cost_breakdown(entry: Dictionary) -> Dictionary:
+	var unit := Data.unit(str(entry.get("unit_id", "")))
+	var weapon := Data.weapon(default_weapon_id(entry))
+	var armour := Data.armour_def(default_armour_id(entry))
+	var skill := Data.skill(str(entry.get("skill_id", "")))
+	var att_materials := 0
+	var att_upkeep := 0
 	for slot in entry.get("attachments", {}):
-		total += int(Data.attachment(str(entry["attachments"][slot])).get("materials_cost", 0))
-	return maxi(total, 0)
+		var att := Data.attachment(str(entry["attachments"][slot]))
+		att_materials += int(att.get("materials_cost", 0))
+		att_upkeep += int(att.get("upkeep_cost", 0))
+	return {
+		"base_materials": int(unit.get("materials_cost", 0)),
+		"weapon_materials": int(weapon.get("materials_modifier", 0)),
+		"armour_materials": int(armour.get("materials_modifier", 0)),
+		"skill_materials": int(skill.get("materials_cost", 0)),
+		"attachment_materials": att_materials,
+		"base_upkeep": int(unit.get("upkeep", 0)),
+		"weapon_upkeep": int(weapon.get("upkeep_modifier", 0)),
+		"armour_upkeep": int(armour.get("upkeep_modifier", 0)),
+		"skill_upkeep": int(skill.get("upkeep_cost", 0)),
+		"attachment_upkeep": att_upkeep,
+	}
+
+static func unit_value(entry: Dictionary) -> int:
+	var b := cost_breakdown(entry)
+	return maxi(int(b["base_materials"]) + int(b["weapon_materials"])
+		+ int(b["armour_materials"]) + int(b["skill_materials"])
+		+ int(b["attachment_materials"]), 0)
 
 static func unit_upkeep(entry: Dictionary) -> int:
-	var unit := Data.unit(str(entry.get("unit_id", "")))
-	var total := int(unit.get("upkeep", 0))
-	total += int(Data.weapon(str(entry.get("weapon_id", ""))).get("upkeep_modifier", 0))
-	total += int(Data.armour_def(str(entry.get("armour_id", ""))).get("upkeep_modifier", 0))
-	total += int(Data.skill(str(entry.get("skill_id", ""))).get("upkeep_cost", 0))
-	for slot in entry.get("attachments", {}):
-		total += int(Data.attachment(str(entry["attachments"][slot])).get("upkeep_cost", 0))
-	return maxi(total, 0)
+	var b := cost_breakdown(entry)
+	return maxi(int(b["base_upkeep"]) + int(b["weapon_upkeep"])
+		+ int(b["armour_upkeep"]) + int(b["skill_upkeep"])
+		+ int(b["attachment_upkeep"]), 0)
 
 static func unit_max_hp(entry: Dictionary) -> int:
 	var unit := Data.unit(str(entry.get("unit_id", "")))
 	return maxi(1, int(unit.get("hp", 1))
-		+ int(Data.armour_def(str(entry.get("armour_id", ""))).get("hp_modifier", 0)))
+		+ int(Data.armour_def(default_armour_id(entry)).get("hp_modifier", 0)))
 
 static func squad_value(squad: Dictionary) -> float:
 	# Force value: loadout-adjusted Materials value x HP fraction.
@@ -325,7 +380,7 @@ static func _loadout_discount(game: Dictionary, pi: int, units: Array, cost: int
 		for entry in units:
 			if str(Data.unit(str(entry.get("unit_id", ""))).get("category", "")) != "infantry":
 				continue
-			eligible += int(Data.weapon(str(entry.get("weapon_id", ""))).get("materials_modifier", 0))
+			eligible += int(Data.weapon(default_weapon_id(entry)).get("materials_modifier", 0))
 			for slot in entry.get("attachments", {}):
 				eligible += int(Data.attachment(str(entry["attachments"][slot])).get("materials_cost", 0))
 		if eligible <= 0:
@@ -862,19 +917,11 @@ static func target_type(entry: Dictionary) -> String:
 		return "air"
 	return "infantry"
 
-static func _default_weapon_id(unit: Dictionary, entry: Dictionary) -> String:
-	var wid := str(entry.get("weapon_id", ""))
-	if wid != "" and not Data.weapon(wid).is_empty():
-		return wid
-	var options: Array = unit.get("weapon_options", [])
-	return str(options[0]) if not options.is_empty() else ""
+static func _default_weapon_id(_unit: Dictionary, entry: Dictionary) -> String:
+	return default_weapon_id(entry)
 
-static func _default_armour_id(unit: Dictionary, entry: Dictionary) -> String:
-	var aid := str(entry.get("armour_id", ""))
-	if aid != "" and not Data.armour_def(aid).is_empty():
-		return aid
-	var options: Array = unit.get("armour_options", [])
-	return str(options[0]) if not options.is_empty() else ""
+static func _default_armour_id(_unit: Dictionary, entry: Dictionary) -> String:
+	return default_armour_id(entry)
 
 ## The single effective-stats computation. Flat modifiers fold in;
 ## conditional effects are returned as flags/ids for the simulation

@@ -35,6 +35,12 @@ principles behind it, so future tuning keeps the intent.
 
 ## Loadout costs
 
+- M2.4 audit: every component delta (weapon/armour/skill/attachment,
+  all units) verified against data; blank-entry default resolution
+  was the bug (see [04](04-squads-units-loadouts.md#loadouts)).
+  Default Rifleman (M4 + Light) is 160 Materials / 8 upkeep, not the
+  180/9 bare base the catalog used to show.
+
 - Attachments, armour, and skill choices all **cost Materials** (some also
   upkeep), folded into loadout and squad totals. Before the pass they were
   free once the tech was bought, which made strictly-better options strictly
