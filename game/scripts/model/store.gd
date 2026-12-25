@@ -8,6 +8,7 @@ const SCHEMA_VERSION := 1
 
 var factions: Array = []
 var worlds: Array = []
+var settings: Dictionary = {"text_scale": 1.0}
 var save_path := SAVE_PATH  # overridable in tests
 
 func _ready() -> void:
@@ -28,11 +29,15 @@ func load_state(seed_demo: bool = false) -> void:
 		if parsed is Dictionary and int(parsed.get("schema_version", 0)) == SCHEMA_VERSION:
 			factions = parsed.get("factions", [])
 			worlds = parsed.get("worlds", [])
+			settings = parsed.get("settings", {"text_scale": 1.0})
+			UI.text_scale = clampf(float(settings.get("text_scale", 1.0)), 0.8, 1.4)
 			return
 	# Fresh install: empty. Only the explicit dev flag seeds examples,
 	# in memory only (never written over a real save by seeding itself).
 	factions = []
 	worlds = []
+	settings = {"text_scale": 1.0}
+	UI.text_scale = 1.0
 	if seed_demo:
 		_seed()
 	else:
@@ -45,6 +50,7 @@ func save_state() -> void:
 			"schema_version": SCHEMA_VERSION,
 			"factions": factions,
 			"worlds": worlds,
+			"settings": settings,
 		}, "\t"))
 
 func _seed() -> void:
@@ -78,11 +84,41 @@ func _seed() -> void:
 func _make_faction(name: String, motto: String, c1: String, c2: String, gold: int, wins: int, losses: int) -> Dictionary:
 	return {
 		"id": new_uuid(), "name": name, "motto": motto,
-		"flag_colors": [c1, c2], "gold": gold,
+		"flag_colors": [c1, c2], "flag_symbol": "star", "gold": gold,
 		"record": {"wins": wins, "losses": losses},
 		"owned_techs": Data.starting_tech_ids(),
 		"squads": [],
 	}
+
+## Starting squads for a brand-new faction (Tyler M2.3): only the
+## four starting units with starting weapons, no attachments/skills,
+## each within the 20 squad-cost cap.
+static func starting_squads() -> Array:
+	var defs := [
+		["Rifle Squad", "shield", ["infantry", "infantry", "infantry", "infantry"]],
+		["Recon Squad", "eye", ["recon", "recon", "infantry", "infantry"]],
+		["Anti-Armour Squad", "spearhead", ["antitank", "antitank", "infantry", "infantry"]],
+		["Air Defence Squad", "radar", ["antiair", "antiair", "infantry", "infantry"]],
+		["Combined Arms Squad", "chevrons",
+			["infantry", "infantry", "recon", "antitank", "antiair"]],
+	]
+	var out: Array = []
+	for def in defs:
+		var units: Array = []
+		for uid in def[2]:
+			var unit := Data.unit(str(uid))
+			units.append({"unit_id": uid,
+				"weapon_id": unit.get("weapon_options", [""])[0],
+				"armour_id": unit.get("armour_options", [""])[0],
+				"skill_id": "", "attachments": {}})
+		out.append({"id": new_uuid(), "name": def[0],
+			"emblem": def[1], "units": units})
+	return out
+
+func set_text_scale(scale: float) -> void:
+	settings["text_scale"] = clampf(scale, 0.8, 1.4)
+	UI.text_scale = float(settings["text_scale"])
+	save_state()
 
 func _make_world(name: String, faction_ids: Array, owners: Dictionary) -> Dictionary:
 	return {
@@ -99,6 +135,7 @@ func faction_by_id(id: String) -> Dictionary:
 
 func create_faction(name: String, motto: String) -> Dictionary:
 	var f := _make_faction(name, motto, "#55622F", "#9A7B2D", 0, 0, 0)
+	f["squads"] = starting_squads()
 	factions.append(f)
 	save_state()
 	return f
@@ -209,6 +246,14 @@ func create_squad(faction_id: String, name_text: String, emblem: String) -> Dict
 	f["squads"].append(squad)
 	save_state()
 	return squad
+
+func rename_squad(faction_id: String, squad_id: String, name_text: String) -> void:
+	var squad := squad_by_id(faction_id, squad_id)
+	if squad.is_empty():
+		return
+	var cleaned := name_text.strip_edges()
+	squad["name"] = cleaned if cleaned != "" else "Untitled Squad"
+	save_state()
 
 func delete_squad(faction_id: String, squad_id: String) -> void:
 	var f := faction_by_id(faction_id)

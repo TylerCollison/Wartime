@@ -12,6 +12,7 @@ var _hex1: Label
 var _hex2: Label
 var _preview: HBoxContainer
 var _header_name: Label
+var _flag_symbol := "star"
 
 func _ready() -> void:
 	bg()
@@ -108,6 +109,9 @@ func _identity_card(f: Dictionary) -> Control:
 	color_row.add_child(_color_field("COLOUR 1 — LEFT STRIPE", _color1, _hex1))
 	color_row.add_child(_color_field("COLOUR 2 — RIGHT STRIPE", _color2, _hex2))
 	v.add_child(color_row)
+	_flag_symbol = str(f.get("flag_symbol", "star"))
+	v.add_child(UI.telemetry("FLAG SYMBOL", 10, UI.MUTED))
+	v.add_child(_symbol_picker())
 	v.add_child(UI.telemetry("FLAG PREVIEW", 10, UI.MUTED))
 	_preview = UI.hbox(0)
 	_preview.custom_minimum_size = Vector2(0, 104)
@@ -123,6 +127,7 @@ func _identity_card(f: Dictionary) -> Control:
 			"motto": _motto_edit.text,
 			"flag_colors": ["#" + _color1.color.to_html(false).to_upper(),
 				"#" + _color2.color.to_html(false).to_upper()],
+			"flag_symbol": _flag_symbol,
 		})
 		apply_btn.text = "✓ Applied")
 	row.add_child(apply_btn)
@@ -132,6 +137,40 @@ func _identity_card(f: Dictionary) -> Control:
 	row.add_child(back)
 	v.add_child(row)
 	return card
+
+func _symbol_picker() -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for symbol in UI.FLAG_SYMBOLS:
+		var b := UI.button("")
+		b.name = "FlagSymbol_" + symbol
+		b.custom_minimum_size = Vector2(52, 44)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if symbol == _flag_symbol:
+			b.set("selected", true)
+		var sym := UI.flag_symbol(symbol, 36)
+		sym.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sym.offset_left = 8
+		sym.offset_right = -8
+		sym.offset_top = 4
+		sym.offset_bottom = -4
+		if sym is Label:
+			(sym as Label).add_theme_color_override("font_color", UI.BONE)
+		else:
+			(sym as TextureRect).modulate = Color(1, 1, 1)
+		b.add_child(sym)
+		var chosen: String = symbol
+		b.pressed.connect(func():
+			_flag_symbol = chosen
+			_refresh_preview()
+			for other in grid.get_children():
+				(other as Button).set("selected",
+					other.name == "FlagSymbol_" + chosen)
+				(other as Button).queue_redraw())
+		grid.add_child(b)
+	return grid
 
 func _color_picker(hex: String) -> ColorPickerButton:
 	var picker := ColorPickerButton.new()
@@ -206,13 +245,9 @@ func _refresh_preview() -> void:
 	# zero offsets put the label's top-left at the stripe centre
 	# (Tyler M0.2: star not centred) — use full-rect + centred
 	# alignment, like the mockup flex centring.
-	var star := UI.label("★", 30, UI.SIGNAL_INK, UI.display_bold_font())
-	star.name = "FlagStar"
-	star.set_anchors_preset(Control.PRESET_FULL_RECT)
-	star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	centre.add_child(star)
+	var sym := UI.flag_symbol(_flag_symbol, 104)
+	sym.name = "FlagStar"
+	centre.add_child(sym)
 	var right := ColorRect.new()
 	right.color = _color2.color
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

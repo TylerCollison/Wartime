@@ -2921,7 +2921,7 @@ input[type="color"]::-webkit-color-swatch{border:1px solid rgba(232,238,242,.3);
   var selectedHexIdx=9, actionMode=false, hexHighlights={}, hexEls=[];
   // Per-turn limits and the bottom action bar.
   // builtThisTurn: each player can build at most ONE building per turn.
-  // recruitedAt: each HQ / Barracks hex can recruit at most ONE squad per turn.
+  // Recruitment has no per-turn limit (Tyler M2.3); cost/occupancy/gates apply.
   // actionsForIdx: the hex whose bottom-bar action buttons are currently shown
   // (set only by tapping an already-selected hex a second time).
   var builtThisTurn=false, recruitedAt={}, actionsForIdx=null;
@@ -3463,8 +3463,8 @@ input[type="color"]::-webkit-color-swatch{border:1px solid rgba(232,238,242,.3);
   // Inspect: tile information — hex type, ownership, building (with effects)
   // and squad (with unit information and stats).
   var BUILDING_EFFECTS={
-    'HQ':'Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here (at most one per turn) · If a player loses all their HQs they are eliminated.',
-    'Barracks':'Infantry barracks — included in Combined Arms Doctrine, so every faction can build one from its first game. Effect: infantry units can be recruited in this game · Squads can be recruited here (at most one per turn).',
+    'HQ':'Command centre for this sector. Effect: +100 Materials/turn income · Squads can be recruited here · If a player loses all their HQs they are eliminated.',
+    'Barracks':'Infantry barracks — included in Combined Arms Doctrine, so every faction can build one from its first game. Effect: infantry units can be recruited in this game · Squads can be recruited here.',
     'Vehicle Factory':'Vehicle depot and assembly plant. Effect: vehicle units (IFV, Tank, Artillery) can be recruited in this game.',
     'Airfield':'Air operations base. Effect: aircraft units (Helicopter, Drone, Fighter) can be recruited in this game.',
     'Supply Depot':'Logistics depot. Effect: +25 Materials/turn · at most two Supply Depots per player pay out (+50/turn maximum). Costs 150 Materials to build, so it pays for itself in six turns.',
@@ -3635,7 +3635,7 @@ input[type="color"]::-webkit-color-swatch{border:1px solid rgba(232,238,242,.3);
         renderHexes();
         refreshHexPanel(recruitHexIdx); updateActionBar(); renderSquadRecruit();
         closeOverlay('recruitOverlay');
-        setActionMsg('\u2713 \u201c'+sq.name+'\u201d recruited at '+hexData[recruitHexIdx][3]+' for '+t.mat.toLocaleString()+' Materials, and deployed onto that hex under its '+squadSymbolLabel(sq.icon)+' emblem. That is this HQ / Barracks\u2019 one recruitment for this turn \u2014 each HQ and Barracks can recruit at most one squad per turn. Its units fight with the loadouts set for them in that squad, and it moves on this map at Squad Hex Move '+(mv?mv.move:'\u2014')+'.');
+        setActionMsg('\u2713 \u201c'+sq.name+'\u201d recruited at '+hexData[recruitHexIdx][3]+' for '+t.mat.toLocaleString()+' Materials, and deployed onto that hex under its '+squadSymbolLabel(sq.icon)+' emblem. Its units fight with the loadouts set for them in that squad, and it moves on this map at Squad Hex Move '+(mv?mv.move:'\u2014')+'.');
       });
       row.appendChild(main); row.appendChild(b);
       host.appendChild(row);

@@ -107,4 +107,7 @@ func _unit_card(f: Dictionary, squad: Dictionary, unit: Dictionary) -> Control:
 			card.custom_minimum_size.y = maxf(need, 444.0)
 	photo.resized.connect(sync_height)
 	sync_height.call_deferred()
+	# Whole card is the tap target (Tyler M2.3): no child may eat
+	# a tap anywhere on the unit box.
+	UI.make_mouse_transparent(card)
 	return card

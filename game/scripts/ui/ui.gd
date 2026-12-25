@@ -30,6 +30,31 @@ const GRAPHITE := DEEP
 const PANEL_SOLID := PANEL
 const BRASS_DARK := Color(0.6039, 0.4824, 0.1765)
 
+## Tyler M2.3 text-size setting: multiplier applied to every UI
+## label/button/line-edit font size. Set from Store.settings on
+## load and from the Settings screen; screens rebuild on change.
+static var text_scale := 1.0
+
+static func scaled(size: int) -> int:
+	return maxi(8, int(round(float(size) * text_scale)))
+
+## Vertical shift needed so a focused field clears the Android
+## on-screen keyboard (Tyler M2.3). Pure layout math, headless-
+## testable; main.gd feeds it the real keyboard height.
+static func keyboard_shift(field_bottom: float, viewport_height: float,
+		keyboard_height: float) -> float:
+	if keyboard_height <= 0.0:
+		return 0.0
+	var visible_bottom := viewport_height - keyboard_height - 12.0
+	return clampf(field_bottom - visible_bottom, 0.0, keyboard_height)
+
+## Make every descendant mouse-transparent so a card button owns
+## its whole rect (Tyler M2.3 catalog dead zones).
+static func make_mouse_transparent(root: Control) -> void:
+	for n in root.find_children("*", "Control", true, false):
+		if not n is BaseButton:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 static func font(path: String) -> Font:
 	if ResourceLoader.exists(path):
 		return load(path)
@@ -56,7 +81,7 @@ static func mono_medium_font() -> Font:
 static func label(text: String, size: int = 16, color: Color = BONE, f: Font = null) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", scaled(size))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_override("font", f if f else text_font())
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -92,6 +117,12 @@ static func button(text: String, primary: bool = false) -> Button:
 static func warn_button(text: String) -> Button:
 	var b: Button = _WButton.new(text, false)
 	b.set("warn", true)
+	return b
+
+## Cancel buttons carry a red border everywhere (Tyler M2.3).
+static func cancel_button(text: String = "Cancel") -> Button:
+	var b: Button = _WButton.new(text, false)
+	b.set("cancel", true)
 	return b
 
 static func seg_button(text: String) -> Button:
@@ -299,7 +330,12 @@ static func emblem(path: String, min_size: Vector2 = Vector2.ZERO) -> TextureRec
 ## stripe (flex .5), colour 2 stripe (flex 1.2), hairline border.
 ## The star lives only on the Faction Editor preview (mockup
 ## #flagPreview), centred in the bone stripe.
-static func flag(colors: Array, size: Vector2 = Vector2(44, 28)) -> Control:
+const FLAG_SYMBOLS := ["star", "chevrons", "wings", "shield",
+	"spearhead", "anchor", "gear", "flame", "falcon", "compass",
+	"mountain", "eye"]
+
+static func flag(colors: Array, size: Vector2 = Vector2(44, 28),
+		symbol: String = "star") -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 0)
 	h.custom_minimum_size = size
@@ -310,14 +346,42 @@ static func flag(colors: Array, size: Vector2 = Vector2(44, 28)) -> Control:
 	else:
 		for c in colors:
 			stripes.append([c, 1.0])
-	for spec in stripes:
+	for i in stripes.size():
+		var spec: Array = stripes[i]
 		var r := ColorRect.new()
 		r.color = Color.html(str(spec[0])) if str(spec[0]).begins_with("#") else MUTED
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.size_flags_stretch_ratio = float(spec[1])
 		r.custom_minimum_size = Vector2(0, size.y)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(r)
+		if i == 1 and stripes.size() == 3:
+			r.add_child(flag_symbol(symbol, size.y))
 	return h
+
+## Flag centre symbol (Tyler M2.3: changeable; star default).
+## Star is a glyph; others reuse the drawn squad emblems, tinted
+## dark so they read on the bone centre stripe.
+static func flag_symbol(symbol: String, height: float) -> Control:
+	if symbol == "" or symbol == "star":
+		var star := label("★", maxi(10, int(height * 0.62)), SIGNAL_INK,
+			display_bold_font())
+		star.name = "FlagSymbol"
+		star.set_anchors_preset(Control.PRESET_FULL_RECT)
+		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return star
+	var tex := emblem("res://assets/emblems/%s.svg" % symbol)
+	tex.name = "FlagSymbol"
+	tex.modulate = Color(0.25, 0.22, 0.18)
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var pad := height * 0.16
+	tex.offset_left = pad
+	tex.offset_right = -pad
+	tex.offset_top = pad
+	tex.offset_bottom = -pad
+	return tex
 
 static func wrap_label(text: String, size: int = 14, color: Color = MUTED) -> Label:
 	var l := label(text, size, color)
@@ -386,9 +450,9 @@ static func line_edit(text: String = "") -> LineEdit:
 	# shows it on focus.
 	e.clear_button_enabled = true
 	e.virtual_keyboard_enabled = true
-	e.custom_minimum_size = Vector2(0, 42)
+	e.custom_minimum_size = Vector2(0, maxf(42.0, 42.0 * text_scale))
 	e.add_theme_font_override("font", text_font())
-	e.add_theme_font_size_override("font_size", 16)
+	e.add_theme_font_size_override("font_size", scaled(16))
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(DEEP, 0.72)
 	s.border_color = HAIRLINE
@@ -414,7 +478,7 @@ static func line_edit(text: String = "") -> LineEdit:
 static func color_picker_theme() -> Theme:
 	var th := Theme.new()
 	th.default_font = text_font()
-	th.default_font_size = 15
+	th.default_font_size = scaled(15)
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color(PANEL, 0.98)
 	panel.border_color = HAIRLINE

@@ -48,6 +48,7 @@ static func new_game(world: Dictionary, region_id: String, faction_ids: Array,
 		game["players"].append({
 			"faction_id": str(fid), "name": str(f.get("name", "")),
 			"flag_colors": f.get("flag_colors", []).duplicate(),
+			"flag_symbol": str(f.get("flag_symbol", "star")),
 			"owned_techs": f.get("owned_techs", []).duplicate(),
 			"templates": f.get("squads", []).duplicate(true),
 			"materials": int(Data.rules.get("starting_materials", 500)),
@@ -510,8 +511,8 @@ static func recruit_blockers(game: Dictionary, pi: int, idx: int, template: Dict
 	var player: Dictionary = game["players"][pi]
 	if int(hex["owner"]) != pi or str(hex["building"]) not in ["hq", "barracks"]:
 		blockers.append("Recruit at HQ or Barracks.")
-	if idx in player["recruited_hexes"]:
-		blockers.append("Already recruited here this turn.")
+	# No per-turn recruitment limit (Tyler M2.3 removed it);
+	# cost, occupancy and building gates still apply.
 	if not squad_at(game, idx).is_empty():
 		blockers.append("Hex already has a squad.")
 	var cats := _building_categories(game, pi)
@@ -542,7 +543,6 @@ static func recruit(game: Dictionary, pi: int, idx: int, template_id: String) ->
 		return {"ok": false, "error": blockers[0]}
 	var cost := recruit_cost(game, pi, template["units"], true)
 	player["materials"] = int(player["materials"]) - cost
-	player["recruited_hexes"].append(idx)
 	var units: Array = []
 	for entry in template["units"]:
 		var copy: Dictionary = entry.duplicate(true)
@@ -1447,6 +1447,32 @@ static func project_attack(game: Dictionary, attacker_id: String,
 		"att_force": att_force, "def_force": defender_force(game, defender),
 		"elapsed_ms": int(Time.get_ticks_msec() - started)}
 
+## Path the attacker travels to reach the attacked hex: origin,
+## intermediate hexes, staging hex adjacent to the target.
+## Tyler M2.3: intermediate hexes are captured on advance, like
+## a normal move path.
+static func attack_path(game: Dictionary, squad: Dictionary, target_idx: int) -> Array:
+	var origin := int(squad["hex"])
+	if target_idx in neighbors(game, origin):
+		return [origin]
+	var reach := reachable(game, squad)
+	var best_from := -1
+	var best := 999
+	for from in reach["dist"].keys():
+		if target_idx in neighbors(game, int(from)):
+			var total := int(reach["dist"][from]) + _enter_cost(game, squad, target_idx)
+			if total < best:
+				best = total
+				best_from = int(from)
+	if best_from < 0:
+		return [origin]
+	var path: Array = [best_from]
+	var cursor := best_from
+	while reach["prev"].has(cursor):
+		cursor = int(reach["prev"][cursor])
+		path.push_front(cursor)
+	return path
+
 static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: int,
 		selected_indices: Array = []) -> Dictionary:
 	## M2: one real run of the approved simulation. selected_indices:
@@ -1459,6 +1485,7 @@ static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: in
 	var api := int(attacker["owner"])
 	var dpi := int(defender["owner"])
 	var origin := int(attacker["hex"])
+	var path := attack_path(game, attacker, target_idx)
 	var held_back: Array = []
 	var chosen: Array = []
 	if selected_indices.is_empty():
@@ -1528,6 +1555,12 @@ static func resolve_attack(game: Dictionary, attacker_id: String, target_idx: in
 				defender["units"] = []
 				defender_gone = true
 		if (defender_gone or defender_retreated) and _squad_has_ground(attacker):
+			# Capture every hex travelled through (Tyler M2.3),
+			# skipping any still occupied by another squad.
+			for step in path:
+				var occ := squad_at(game, int(step))
+				if int(step) != origin and (occ.is_empty() or occ == attacker):
+					_capture_hex(game, api, int(step), attacker)
 			attacker["hex"] = target_idx
 			advanced = true
 			_capture_hex(game, api, target_idx, attacker)

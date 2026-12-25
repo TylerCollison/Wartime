@@ -7,6 +7,7 @@ extends Button
 
 var primary := false
 var warn := false
+var cancel := false  # red border (Tyler M2.3)
 var selected := false  # segmented / toggle-on state (brass fill)
 var node_state := ""
 var card_selected := false  # tech node: owned / available / locked
@@ -15,12 +16,12 @@ func _init(text_value: String = "", is_primary: bool = false) -> void:
 	text = text_value.to_upper()
 	primary = is_primary
 	var text_w := UI.display_bold_font().get_string_size(text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x if text != "" else 0.0
-	custom_minimum_size = Vector2(text_w + 34.0, 46)
+		HORIZONTAL_ALIGNMENT_LEFT, -1, UI.scaled(17)).x if text != "" else 0.0
+	custom_minimum_size = Vector2(text_w + 34.0, maxf(46.0, 46.0 * UI.text_scale))
 	clip_text = true
 	focus_mode = Control.FOCUS_ALL
 	add_theme_font_override("font", UI.display_bold_font())
-	add_theme_font_size_override("font_size", 17)
+	add_theme_font_size_override("font_size", UI.scaled(17))
 	# Transparent styleboxes: _draw paints the mockup treatment.
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := StyleBoxEmpty.new()
@@ -44,8 +45,8 @@ func _init(text_value: String = "", is_primary: bool = false) -> void:
 func _get_minimum_size() -> Vector2:
 	var f := get_theme_font("font")
 	var text_w := f.get_string_size(text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT,
-		-1, 17).x if text != "" else 0.0
-	return Vector2(text_w + 34.0, 46.0)
+		-1, UI.scaled(17)).x if text != "" else 0.0
+	return Vector2(text_w + 34.0, maxf(46.0, 46.0 * UI.text_scale))
 
 func _is_on() -> bool:
 	return primary or selected or (toggle_mode and button_pressed)
@@ -93,9 +94,11 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.55)), Color(top, alpha))
 		draw_rect(Rect2(Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color(bot, alpha))
 		var border := Color(0.2627, 0.3412, 0.4235) if hover else UI.HAIRLINE
-		draw_rect(r, Color(border, alpha), false, 1.0)
+		if cancel:
+			border = UI.RED
+		draw_rect(r, Color(border, alpha), false, 2.0 if cancel else 1.0)
 		draw_rect(Rect2(Vector2.ZERO, Vector2(3, r.size.y)),
-			Color(UI.BRASS if hover else UI.HAIRLINE, alpha))
+			Color(UI.RED if cancel else (UI.BRASS if hover else UI.HAIRLINE), alpha))
 	if selected and node_state != "":
 		draw_rect(r, UI.BRASS, false, 2.0)
 	# Script _draw paints over the base Button text, so draw it here.
@@ -105,15 +108,16 @@ func _draw() -> void:
 		col = Color(col, 0.55)
 	if text != "":
 		var f := UI.display_bold_font()
-		var text_w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var fs := UI.scaled(17)
+		var text_w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := 17.0
 		if alignment == HORIZONTAL_ALIGNMENT_CENTER:
 			x = maxf(17.0, (size.x - text_w) * 0.5)
 		elif alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 			x = size.x - text_w - 17.0
-		var baseline := size.y * 0.5 + f.get_ascent(17) * 0.5 - f.get_descent(17) * 0.5
+		var baseline := size.y * 0.5 + f.get_ascent(fs) * 0.5 - f.get_descent(fs) * 0.5
 		draw_string(f, Vector2(x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - x - 8.0, 17, col)
+			size.x - x - 8.0, fs, col)
 
 func _draw_chamfer(r: Rect2, top: Color, bot: Color, alpha: float) -> void:
 	var c := 13.0

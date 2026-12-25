@@ -321,7 +321,7 @@ func _refresh_add_panel() -> void:
 		h.offset_left = 14
 		h.offset_right = -14
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_child(UI.flag(f.get("flag_colors", []), Vector2(48, 33)))
+		h.add_child(UI.flag(f.get("flag_colors", []), Vector2(48, 33), str(f.get("flag_symbol", "star"))))
 		var info := UI.vbox(0)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER

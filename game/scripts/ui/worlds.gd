@@ -74,7 +74,7 @@ func _make_create_panel() -> PanelContainer:
 		var w := Store.create_world(name_text if name_text != "" else "Untitled World")
 		goto("world", {"world_id": w["id"]}))
 	row.add_child(create)
-	var cancel := UI.button("Cancel")
+	var cancel := UI.cancel_button("Cancel")
 	cancel.pressed.connect(func(): panel.visible = false)
 	row.add_child(cancel)
 	v.add_child(row)

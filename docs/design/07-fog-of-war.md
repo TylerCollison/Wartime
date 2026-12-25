@@ -59,5 +59,7 @@ Materials.
 
 ## Fog Off
 
-With fog off, the **full board is shown** to everyone and the pass-device
-screen is **skipped** — open-map play.
+With fog off, the **full board is shown** to everyone — open-map play.
+The pass-device screen still shows at every turn change (Tyler M2.3).
+
+M2.3: the next-player (pass-device) pop-up shows at every turn change whether fog of war is on or off.

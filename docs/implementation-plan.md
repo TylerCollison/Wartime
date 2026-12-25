@@ -53,6 +53,7 @@ parameter search chose ground-vs-air penalty −35%→−50% (cap 2) +
 Fighter HP 10→12 — Apache/Fighter vs rifles x4 24/9%→68/67% (1000
 runs), dedicated AA still hard-counters, other matchups unregressed.
 Matrix in [design/11](design/11-balance.md#m22-aircraft-vs-rifles-tuning-2026-12-24).
+ **M2.3 playtesting patch 2026-12-24** (release `m2.3-2026-12-24`): Tyler's 17-item batch — whole-card catalog taps, Android keyboard field shift, squad rename + scroll preservation + delete confirmation, five starting squads for new factions, Add to Squad at top of Unit Details, red-border Cancel buttons, changeable flag symbol, skill costs in Squad Editor totals (root cause: base-cost display), recruit confirmation + squad details, recruitment per-turn limit removed, next-player pop-up always, End Turn confirmation, Text Size setting, attack-path capture. 289 headless tests; audit passes (2 known upkeep warnings).
 
 This plan is grounded in the design docs and does not invent locked
 decisions — where the design is open

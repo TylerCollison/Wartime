@@ -753,11 +753,8 @@ static func run(main: Control) -> bool:
 	var add_unit_btn := main.find_child("AddToSquadButton", true, false) as Button
 	ok = _check("add to squad button present", add_unit_btn != null) and ok
 	if add_unit_btn != null:
-		var details_scroll := _find_scrollable(main)
-		if details_scroll != null:
-			details_scroll.scroll_vertical = int(details_scroll.get_v_scroll_bar().max_value)
-			for i in 4:
-				await main.get_tree().process_frame
+		ok = _check("M2.3 add to squad button at top",
+			add_unit_btn.get_global_rect().position.y < 260.0) and ok
 		await _touch_tap(main, add_unit_btn.get_global_rect().get_center())
 		# Stale-button double press during transition must not re-add.
 		if is_instance_valid(add_unit_btn):
@@ -776,11 +773,6 @@ static func run(main: Control) -> bool:
 		await main.get_tree().process_frame
 	add_unit_btn = main.find_child("AddToSquadButton", true, false) as Button
 	if add_unit_btn != null:
-		var blocked_scroll := _find_scrollable(main)
-		if blocked_scroll != null:
-			blocked_scroll.scroll_vertical = int(blocked_scroll.get_v_scroll_bar().max_value)
-			for i in 4:
-				await main.get_tree().process_frame
 		await _touch_tap(main, add_unit_btn.get_global_rect().get_center())
 		for i in 4:
 			await main.get_tree().process_frame
@@ -1683,6 +1675,271 @@ static func run(main: Control) -> bool:
 	Store.delete_world(proj_w["id"])
 	Store.delete_faction(proj_fa["id"])
 	Store.delete_faction(proj_fb["id"])
+
+
+	# ---------------- M2.3 playtesting batch ----------------
+	ok = _check("M2.3 keyboard shift clears field",
+		UI.keyboard_shift(650.0, 720.0, 300.0) == 242.0
+		and UI.keyboard_shift(300.0, 720.0, 300.0) == 0.0
+		and UI.keyboard_shift(650.0, 720.0, 0.0) == 0.0) and ok
+	var m23_f := Store.create_faction("M23 Faction", "")
+	ok = _check("M2.3 new faction starting squads",
+		m23_f["squads"].size() == 5) and ok
+	var m23_starting_ok := true
+	for start_squad in m23_f["squads"]:
+		var m23_scost := 0
+		for entry in start_squad["units"]:
+			m23_scost += int(Data.unit(str(entry["unit_id"])).get("squad_cost", 0))
+			if str(entry["unit_id"]) not in ["infantry", "recon", "antitank", "antiair"] \
+					or str(entry.get("skill_id", "")) != "" \
+					or not entry.get("attachments", {}).is_empty():
+				m23_starting_ok = false
+		if m23_scost > 20 or start_squad["units"].size() > 6:
+			m23_starting_ok = false
+	ok = _check("M2.3 starting squads starting-units only within cap", m23_starting_ok) and ok
+	ok = _check("M2.3 flag symbol defaults star",
+		str(m23_f.get("flag_symbol", "")) == "star") and ok
+	# Skill cost in unit value / upkeep / template cost.
+	var m23_skill_entry := {"unit_id": "infantry", "weapon_id": "m4",
+		"armour_id": "inf_light", "skill_id": "", "attachments": {}}
+	var m23_no_skill_cost := GameModel.unit_value(m23_skill_entry)
+	m23_skill_entry["skill_id"] = "marksman"
+	ok = _check("M2.3 skill cost applied to unit + template cost",
+		GameModel.unit_value(m23_skill_entry) == m23_no_skill_cost + 20
+		and GameModel.template_cost([m23_skill_entry]) == m23_no_skill_cost + 20) and ok
+	m23_skill_entry["skill_id"] = ""
+	ok = _check("M2.3 skill None removes cost",
+		GameModel.unit_value(m23_skill_entry) == m23_no_skill_cost) and ok
+	# Catalog: tap photo and chip areas of a card opens details.
+	main._show("main_menu", {}, true)
+	main.history.clear()
+	main.goto("factions")
+	main.goto("faction_editor", {"faction_id": m23_f["id"]})
+	main.goto("squads", {"faction_id": m23_f["id"]})
+	var m23_squad_id: String = m23_f["squads"][0]["id"]
+	main.goto("unit_catalog", {"faction_id": m23_f["id"], "squad_id": m23_squad_id})
+	for i in 5:
+		await main.get_tree().process_frame
+	var m23_card_btn := _biggest_button(main)
+	ok = _check("M2.3 catalog card present", m23_card_btn != null) and ok
+	if m23_card_btn != null:
+		var cr := m23_card_btn.get_global_rect()
+		await _touch_tap(main, cr.position + Vector2(24, 24))
+		ok = _check("M2.3 catalog card corner tap opens details",
+			main.current == "unit_details") and ok
+		main.go_back("unit_catalog", {"faction_id": m23_f["id"], "squad_id": m23_squad_id})
+		for i in 5:
+			await main.get_tree().process_frame
+		m23_card_btn = _biggest_button(main)
+		cr = m23_card_btn.get_global_rect()
+		await _touch_tap(main, Vector2(cr.get_center().x, cr.end.y - 18))
+		ok = _check("M2.3 catalog card bottom tap opens details",
+			main.current == "unit_details") and ok
+	# Squad rename + delete confirmation + scroll preservation.
+	main.return_to("squads", {"faction_id": m23_f["id"]})
+	for i in 5:
+		await main.get_tree().process_frame
+	var m23_name_edit := main.find_child("SquadNameEdit", true, false) as LineEdit
+	ok = _check("M2.3 squad name editable", m23_name_edit != null) and ok
+	if m23_name_edit != null:
+		m23_name_edit.text = "Renamed Squad"
+		m23_name_edit.text_submitted.emit("Renamed Squad")
+		ok = _check("M2.3 squad rename persists",
+			str(Store.squad_by_id(m23_f["id"], m23_squad_id)["name"]) == "Renamed Squad") and ok
+	var m23_squads_scroll := _find_scrollable(main)
+	if m23_squads_scroll != null:
+		m23_squads_scroll.scroll_vertical = 400
+		for i in 4:
+			await main.get_tree().process_frame
+	var m23_del_squad_btn := main.find_child("DeleteSquadButton", true, false) as Button
+	ok = _check("M2.3 delete squad button present", m23_del_squad_btn != null) and ok
+	if m23_del_squad_btn != null:
+		m23_del_squad_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		var m23_cancel_btn := _button_with_text(main, "CANCEL")
+		ok = _check("M2.3 delete squad asks + cancel red border",
+			m23_cancel_btn != null and bool(m23_cancel_btn.get("cancel"))) and ok
+		if m23_cancel_btn != null:
+			m23_cancel_btn.pressed.emit()
+			for i in 4:
+				await main.get_tree().process_frame
+		ok = _check("M2.3 delete squad cancel keeps squad",
+			not Store.squad_by_id(m23_f["id"], m23_squad_id).is_empty()) and ok
+		m23_del_squad_btn = main.find_child("DeleteSquadButton", true, false) as Button
+		m23_del_squad_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		var m23_yes_del := _last_button_with_text(main, "DELETE SQUAD")
+		if m23_yes_del != null:
+			m23_yes_del.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+		ok = _check("M2.3 delete squad confirm deletes",
+			Store.squad_by_id(m23_f["id"], m23_squad_id).is_empty()) and ok
+		var m23_after_scroll := _find_scrollable(main)
+		ok = _check("M2.3 squad editor scroll preserved after change",
+			m23_after_scroll == null or m23_after_scroll.scroll_vertical > 100) and ok
+	# Flag symbol picker + apply persists.
+	main._show("faction_editor", {"faction_id": m23_f["id"]}, true)
+	for i in 5:
+		await main.get_tree().process_frame
+	var m23_shield_btn := main.find_child("FlagSymbol_shield", true, false) as Button
+	ok = _check("M2.3 flag symbol picker present", m23_shield_btn != null) and ok
+	if m23_shield_btn != null:
+		m23_shield_btn.pressed.emit()
+		var m23_apply_btn := _button_with_text(main, "APPLY CHANGES")
+		if m23_apply_btn != null:
+			m23_apply_btn.pressed.emit()
+		ok = _check("M2.3 flag symbol change persists",
+			str(Store.faction_by_id(m23_f["id"]).get("flag_symbol", "")) == "shield") and ok
+	# Text size setting applies + persists.
+	main._show("settings", {}, true)
+	for i in 4:
+		await main.get_tree().process_frame
+	var m23_large_btn := main.find_child("TextSize_Large", true, false) as Button
+	ok = _check("M2.3 settings text size options", m23_large_btn != null) and ok
+	if m23_large_btn != null:
+		m23_large_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		ok = _check("M2.3 text size large applies", absf(UI.text_scale - 1.15) < 0.01
+			and UI.scaled(20) == 23) and ok
+		Store.load_state(false)
+		ok = _check("M2.3 text size persists after reload",
+			absf(UI.text_scale - 1.15) < 0.01) and ok
+		Store.set_text_scale(1.0)
+	# Recruitment limit removed + attack m23_path capture (model).
+	var m23_fb := Store.create_faction("M23 B", "")
+	var m23_w := Store.create_world("M23 World")
+	Store.add_faction_to_world(m23_w["id"], m23_f["id"])
+	Store.add_faction_to_world(m23_w["id"], m23_fb["id"])
+	var m23_game := Store.start_game(m23_w["id"], "midwest",
+		[m23_f["id"], m23_fb["id"]],
+		{"map_size": "small", "fog": false, "battle_mode": "auto", "seed": 7})
+	var m23_hq := -1
+	for idx in m23_game["hexes"].size():
+		if str(m23_game["hexes"][idx]["building"]) == "hq" \
+				and int(m23_game["hexes"][idx]["owner"]) == 0:
+			m23_hq = idx
+	m23_game["players"][0]["materials"] = 5000
+	var m23_tmpl_id: String = m23_game["players"][0]["templates"][0]["id"]
+	var m23_rec1 := GameModel.recruit(m23_game, 0, m23_hq, m23_tmpl_id)
+	GameModel.disband(m23_game, 0, str(m23_rec1.get("squad_id", "")))
+	var m23_rec2 := GameModel.recruit(m23_game, 0, m23_hq, m23_tmpl_id)
+	ok = _check("M2.3 no one-squad-per-turn recruitment limit",
+		bool(m23_rec1.get("ok", false)) and bool(m23_rec2.get("ok", false))) and ok
+	# Attack across intermediate hexes captures the m23_path.
+	for hex in m23_game["hexes"]:
+		hex["owner"] = -1
+		hex["building"] = ""
+		hex["special"] = ""
+		hex["terrain"] = "open"
+	m23_game["squads"] = []
+	var m23_tank_entry := {"unit_id": "tank", "weapon_id": "ap",
+		"armour_id": "veh_std", "skill_id": "", "attachments": {}}
+	var m23_att_units: Array = []
+	for i in 3:
+		var tu := m23_tank_entry.duplicate(true)
+		tu["hp"] = GameModel.unit_max_hp(tu)
+		tu["max_hp"] = tu["hp"]
+		m23_att_units.append(tu)
+	var m23_def_entry := {"unit_id": "infantry", "weapon_id": "m4",
+		"armour_id": "inf_light", "skill_id": "", "attachments": {},
+		"hp": 1, "max_hp": 8}
+	# Same row, three apart: origin 15, m23_path 16/17, target 18 (14 cols).
+	m23_game["squads"].append({"id": "m23-att", "owner": 0, "name": "Att",
+		"emblem": "anvil", "hex": 15, "units": m23_att_units,
+		"move_left": 6, "attacked": false})
+	m23_game["squads"].append({"id": "m23-def", "owner": 1, "name": "Def",
+		"emblem": "rat", "hex": 18, "units": [m23_def_entry],
+		"move_left": 3, "attacked": false})
+	var m23_path := GameModel.attack_path(m23_game, m23_game["squads"][0], 18)
+	var m23_atk := GameModel.resolve_attack(m23_game, "m23-att", 18)
+	ok = _check("M2.3 attack m23_path captures intermediate hexes",
+		m23_path.size() >= 3 and bool(m23_atk.get("advanced", false))
+		and int(m23_game["hexes"][16]["owner"]) == 0
+		and int(m23_game["hexes"][17]["owner"]) == 0
+		and int(m23_game["hexes"][18]["owner"]) == 0) and ok
+	m23_game["hexes"][m23_hq]["owner"] = 0
+	m23_game["hexes"][m23_hq]["building"] = "hq"
+	m23_game["players"][0]["materials"] = 5000
+	Store.save_game(m23_game)
+	# Strategic UI: recruit details/confirm, end-turn confirm,
+	# next-player pop-up with fog off.
+	main._show("strategic", {"world_id": m23_w["id"], "region_id": "midwest"}, true)
+	for i in 6:
+		await main.get_tree().process_frame
+	var m23_strat: Control = main._container.get_child(0)
+	m23_strat.set("_selected", m23_hq)
+	m23_strat.call("_refresh")
+	for i in 4:
+		await main.get_tree().process_frame
+	var m23_recruit_open := _button_with_text(main, "RECRUIT SQUAD")
+	if m23_recruit_open != null:
+		m23_recruit_open.pressed.emit()
+	for i in 4:
+		await main.get_tree().process_frame
+	var m23_details_btn := main.find_child("RecruitDetailsButton", true, false) as Button
+	ok = _check("M2.3 recruitment squad details button", m23_details_btn != null) and ok
+	if m23_details_btn != null:
+		m23_details_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		ok = _check("M2.3 recruitment details show units",
+			_button_with_text(main, "BACK") != null) and ok
+		_button_with_text(main, "BACK").pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+	var m23_squads_before: int = m23_strat.get("game")["squads"].size()
+	var m23_recruit_btn := main.find_child("RecruitSquadButton", true, false) as Button
+	if m23_recruit_btn != null and not m23_recruit_btn.disabled:
+		m23_recruit_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		var m23_rcancel := _button_with_text(main, "CANCEL")
+		ok = _check("M2.3 recruit confirmation appears", m23_rcancel != null) and ok
+		if m23_rcancel != null:
+			m23_rcancel.pressed.emit()
+			for i in 4:
+				await main.get_tree().process_frame
+		ok = _check("M2.3 recruit cancel recruits nothing",
+			m23_strat.get("game")["squads"].size() == m23_squads_before) and ok
+		# Close recruitment overlay.
+		var m23_close_btn := main.find_child("OverlayClose", true, false) as Button
+		if m23_close_btn != null:
+			m23_close_btn.pressed.emit()
+			for i in 4:
+				await main.get_tree().process_frame
+	var m23_end_btn := main.find_child("EndTurnButton", true, false) as Button
+	ok = _check("M2.3 end turn button present", m23_end_btn != null) and ok
+	if m23_end_btn != null:
+		var m23_current_before: int = m23_strat.get("game")["current"]
+		m23_end_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		var m23_ecancel := _button_with_text(main, "CANCEL")
+		ok = _check("M2.3 end turn confirmation appears", m23_ecancel != null
+			and int(m23_strat.get("game")["current"]) == m23_current_before) and ok
+		if m23_ecancel != null:
+			m23_ecancel.pressed.emit()
+			for i in 4:
+				await main.get_tree().process_frame
+		m23_end_btn = main.find_child("EndTurnButton", true, false) as Button
+		m23_end_btn.pressed.emit()
+		for i in 4:
+			await main.get_tree().process_frame
+		var m23_e_yes := _last_button_with_text(main, "END TURN")
+		if m23_e_yes != null:
+			m23_e_yes.pressed.emit()
+		for i in 6:
+			await main.get_tree().process_frame
+		ok = _check("M2.3 next-player pop-up with fog off",
+			_button_with_text(main, "SHOW MY TURN") != null
+			and int(m23_strat.get("game")["current"]) != m23_current_before) and ok
+	Store.delete_world(m23_w["id"])
+	Store.delete_faction(m23_f["id"])
+	Store.delete_faction(m23_fb["id"])
 
 
 	# Clean scratch save; restore default path.

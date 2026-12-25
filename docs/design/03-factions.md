@@ -57,3 +57,5 @@ prevents a hard deadlock is in
   Faction Editor.
 
 Full navigation rules: [12](12-screens-flow.md).
+
+M2.3 (Tyler 2026-12-24): new factions are created with five starting squads (Rifle, Recon, Anti-Armour, Air Defence, Combined Arms — starting units only, no attachments/skills); existing factions unchanged. Flag symbol is changeable in the Faction Editor (star default; chevrons, wings, shield, spearhead, anchor, gear, flame, falcon, compass, mountain, eye), persisted and rendered wherever the flag renders.

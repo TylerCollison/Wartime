@@ -44,3 +44,5 @@ text is functional-only.
 - **Receive buttons on list screens:** Receive Faction on Factions,
   receive-world on Worlds — not inside the editors/individual world.
 - Add Faction to a world requires a confirmation step.
+
+M2.3: Settings is functional (Text Size); confirmations before deleting a squad, recruiting, and ending a turn; next-player pop-up at every turn change.

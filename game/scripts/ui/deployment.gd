@@ -47,7 +47,7 @@ func _ready() -> void:
 			"pending_attack": {"squad_id": str(attack.get("squad_id", "")),
 				"target": int(attack.get("target", -1)), "selected": selected}}))
 	row.add_child(_start_btn)
-	var cancel := UI.button("Cancel")
+	var cancel := UI.cancel_button("Cancel")
 	cancel.name = "BackButton"
 	cancel.pressed.connect(func(): router.go_back("strategic", params))
 	row.add_child(cancel)

@@ -89,3 +89,5 @@ not re-add it). Known instances:
 Loadout skill cards), which must state each skill's **actual numeric effect**
 on the game ([04](04-squads-units-loadouts.md#skills)). Attachment options
 likewise state their actual numeric/conditional effect.
+
+M2.3: Cancel buttons carry a warn-red border everywhere; Settings offers Text Size (Small/Default/Large/Extra Large), persisted across restart and applied across the UI; Android virtual keyboard shifts the focused text field above the keyboard.

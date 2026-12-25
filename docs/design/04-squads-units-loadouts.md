@@ -151,3 +151,5 @@ ones. Concretely:
   category is starting; medium and heavy tiers each require their armour
   tech ([05](05-technology-economy.md#starting-state)). Locked tiers show
   disabled in Loadouts with the tech name and Gold cost.
+
+M2.3: squad names are editable after creation in the Squad Editor; deleting a squad asks for confirmation; Squad Editor scroll position is preserved across changes; Add to Squad sits at the top of Unit Details; whole catalog cards are tap targets; skill Materials/upkeep costs are included in every displayed squad/unit total (root cause was Squad Editor totals using base unit cost).

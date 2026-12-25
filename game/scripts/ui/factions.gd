@@ -93,7 +93,7 @@ func _make_create_panel() -> PanelContainer:
 		# Faction Editor from Factions, which is where we are.
 		goto("faction_editor", {"faction_id": f["id"]}))
 	row.add_child(create)
-	var cancel := UI.button("Cancel")
+	var cancel := UI.cancel_button("Cancel")
 	cancel.pressed.connect(func(): panel.visible = false)
 	row.add_child(cancel)
 	v.add_child(row)
@@ -115,7 +115,7 @@ func _faction_card(f: Dictionary, index: int) -> Control:
 	card.add_child(v)
 	v.add_child(UI.photo("res://assets/photos/" + CARD_PHOTOS[index % CARD_PHOTOS.size()],
 		Vector2(0, 104)))
-	v.add_child(UI.flag(f.get("flag_colors", []), Vector2(0, 34)))
+	v.add_child(UI.flag(f.get("flag_colors", []), Vector2(0, 34), str(f.get("flag_symbol", "star"))))
 	v.add_child(UI.title(str(f["name"]), 30))
 	v.add_child(UI.muted_label("“%s”" % str(f.get("motto", "")), 13))
 	return card

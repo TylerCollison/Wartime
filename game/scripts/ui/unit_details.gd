@@ -31,6 +31,8 @@ func _ready() -> void:
 	squads_btn.pressed.connect(func(): goto("squads", {"faction_id": f["id"]}))
 	head.add_child(squads_btn)
 	v.add_child(head)
+	# Add to Squad at the top (Tyler M2.3).
+	v.add_child(_add_box(f, squad, unit))
 	var mid := UI.hbox(14)
 	v.add_child(mid)
 	var left := UI.vbox(8)
@@ -75,7 +77,6 @@ func _ready() -> void:
 		info.add_child(UI.wrap_label(str(skill.get("effect_text", "")), 13, UI.MUTED))
 		row.add_child(info)
 		right.add_child(row)
-	v.add_child(_add_box(f, squad, unit))
 
 func _status_line(f: Dictionary, unit: Dictionary) -> String:
 	var category := str(unit.get("category", "")).capitalize()

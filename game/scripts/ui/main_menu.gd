@@ -232,8 +232,8 @@ func _side_column() -> Control:
 		"%d worlds" % Store.worlds.size(), true)
 	worlds_btn.pressed.connect(func(): goto("worlds"))
 	col.add_child(worlds_btn)
-	var settings_btn := _nav_button("Settings", "", false)
-	settings_btn.disabled = true
+	var settings_btn := _nav_button("Settings", "Text size", false)
+	settings_btn.pressed.connect(func(): goto("settings"))
 	col.add_child(settings_btn)
 	return col
 
@@ -258,8 +258,8 @@ func _nav_button(title_text: String, sub: String, primary: bool) -> Button:
 	row.add_child(info)
 	if title_text == "Factions":
 		for f in Store.factions.slice(0, 3):
-			row.add_child(UI.flag(f.get("flag_colors", []), Vector2(22, 15)))
-	row.add_child(UI.label("·" if title_text == "Settings" else "→", 21,
+			row.add_child(UI.flag(f.get("flag_colors", []), Vector2(22, 15), str(f.get("flag_symbol", "star"))))
+	row.add_child(UI.label("→", 21,
 		UI.SIGNAL_INK if primary else UI.MUTED, UI.mono_font()))
 	b.add_child(row)
 	return b

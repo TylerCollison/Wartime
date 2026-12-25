@@ -9,13 +9,16 @@ const EMBLEMS := ["wolf", "falcon", "rat", "scorpion", "anvil", "fist",
 	"radar", "drone", "satellite", "chevrons", "compass", "mountain",
 	"pine", "river", "storm", "flame", "wings"]
 
+var _scroll: ScrollContainer
+
 func _ready() -> void:
 	bg()
 	var f := faction()
 	var root := UI.screen_root()
 	add_child(root)
 	var v := UI.vbox(12)
-	root.add_child(UI.scroll(v))
+	_scroll = UI.scroll(v)
+	root.add_child(_scroll)
 	var header := UI.panel()
 	v.add_child(header)
 	var head := UI.hbox(12)
@@ -34,6 +37,23 @@ func _ready() -> void:
 	for squad in f.get("squads", []):
 		v.add_child(_squad_card(f, squad))
 	v.add_child(_create_card(f))
+	# Changes rebuild this screen; restore scroll so it never
+	# snaps to the top (Tyler M2.3, same fix as Loadout M1.2).
+	var restore := int(params.get("_scroll", 0))
+	if restore > 0:
+		_restore_scroll(restore)
+
+func _restore_scroll(target: int) -> void:
+	for i in 6:
+		await get_tree().process_frame
+		if not is_instance_valid(_scroll):
+			return
+		_scroll.scroll_vertical = target
+
+func _rebuild() -> void:
+	var p := params.duplicate()
+	p["_scroll"] = _scroll.scroll_vertical if _scroll != null else 0
+	goto("squads", p)
 
 func _squad_totals(squad: Dictionary) -> Dictionary:
 	var cost := 0
@@ -44,8 +64,11 @@ func _squad_totals(squad: Dictionary) -> Dictionary:
 	for entry in squad.get("units", []):
 		var unit := Data.unit(str(entry["unit_id"]))
 		cost += int(unit.get("squad_cost", 0))
-		materials += int(unit.get("materials_cost", 0))
-		upkeep += int(unit.get("upkeep", 0))
+		# Full loadout cost incl. skill/attachments/armour/weapon
+		# (Tyler M2.3: skill costs were missing here — base unit
+		# cost only — while recruitment already charged them).
+		materials += GameModel.unit_value(entry)
+		upkeep += GameModel.unit_upkeep(entry)
 		hex_move = mini(hex_move, int(unit.get("hex_move", 0)))
 		var building := str(Data.building(str(unit.get("required_building", ""))).get("name", ""))
 		if building != "" and building not in buildings:
@@ -64,9 +87,17 @@ func _squad_card(f: Dictionary, squad: Dictionary) -> Control:
 	var totals := _squad_totals(squad)
 	var head := UI.hbox(11)
 	head.add_child(_emblem_box(str(squad.get("emblem", "wolf")), Vector2(58, 44)))
-	var name_l := UI.title("Squad \"%s\"" % str(squad["name"]), 27)
-	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(name_l)
+	# Squad name editable after creation (Tyler M2.3).
+	var name_edit := UI.line_edit(str(squad["name"]))
+	name_edit.name = "SquadNameEdit"
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sid := str(squad["id"])
+	var apply_name := func():
+		Store.rename_squad(f["id"], sid, name_edit.text)
+		name_edit.text = str(Store.squad_by_id(f["id"], sid).get("name", ""))
+	name_edit.text_submitted.connect(func(_t): apply_name.call())
+	name_edit.focus_exited.connect(apply_name)
+	head.add_child(name_edit)
 	head.add_child(UI.chip_on("%d / 6 units" % squad.get("units", []).size()))
 	head.add_child(UI.chip("Squad cost %d / 20" % totals["cost"]))
 	head.add_child(UI.chip("Recruit in game: %d Materials · Upkeep %d/turn" % [
@@ -83,10 +114,13 @@ func _squad_card(f: Dictionary, squad: Dictionary) -> Control:
 	add.pressed.connect(func(): goto("unit_catalog",
 		{"faction_id": f["id"], "squad_id": squad["id"]}))
 	v.add_child(add)
-	var del := UI.button("Delete Squad")
+	var del := UI.warn_button("Delete Squad")
+	del.name = "DeleteSquadButton"
 	del.pressed.connect(func():
-		Store.delete_squad(f["id"], squad["id"])
-		goto("squads", params))
+		confirm_dialog("Delete squad \"%s\"?" % str(squad["name"]), "",
+			"Delete Squad", func():
+				Store.delete_squad(f["id"], squad["id"])
+				_rebuild(), true))
 	v.add_child(del)
 	return card
 
@@ -146,7 +180,7 @@ func _emblem_picker(f: Dictionary, squad: Dictionary) -> Control:
 		b.pressed.connect(func():
 			squad["emblem"] = chosen
 			Store.save_state()
-			goto("squads", params))
+			_rebuild())
 		grid.add_child(b)
 	return v
 
@@ -170,7 +204,7 @@ func _unit_row(f: Dictionary, squad: Dictionary, index: int) -> Control:
 	info.add_child(UI.label(str(unit["name"]).to_upper(), 19, UI.BONE, UI.display_font()))
 	var building := str(Data.building(str(unit.get("required_building", ""))).get("name", ""))
 	info.add_child(UI.wrap_label("Squad cost %d · %d Materials · Hex Move %d · Battle Move %d · Needs: %s · Loadout: %s" % [
-		int(unit.get("squad_cost", 0)), int(unit.get("materials_cost", 0)),
+		int(unit.get("squad_cost", 0)), GameModel.unit_value(entry),
 		int(unit.get("hex_move", 0)), int(unit.get("battle_move", 0)), building,
 		_loadout_text(entry)], 12, UI.MUTED))
 	row.add_child(info)
@@ -183,7 +217,7 @@ func _unit_row(f: Dictionary, squad: Dictionary, index: int) -> Control:
 	remove.custom_minimum_size = Vector2(remove.custom_minimum_size.x, 42)
 	remove.pressed.connect(func():
 		Store.remove_unit_from_squad(f["id"], squad["id"], index)
-		goto("squads", params))
+		_rebuild())
 	row.add_child(remove)
 	return panel
 
@@ -221,7 +255,7 @@ func _create_card(f: Dictionary) -> Control:
 		var emblem: String = EMBLEMS[f.get("squads", []).size() % EMBLEMS.size()]
 		Store.create_squad(f["id"],
 			name_text if name_text != "" else "Untitled Squad", emblem)
-		goto("squads", params))
+		_rebuild())
 	row.add_child(create)
 	v.add_child(row)
 	return card

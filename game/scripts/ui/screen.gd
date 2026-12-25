@@ -122,7 +122,7 @@ func confirm_dialog(title_text: String, body: String, yes_text: String, on_yes: 
 	yes.pressed.connect(func():
 		overlay.queue_free()
 		on_yes.call())
-	var no := UI.button("Cancel — Go Back")
+	var no := UI.cancel_button("Cancel — Go Back")
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func(): overlay.queue_free())
 	row.add_child(yes)
@@ -161,7 +161,7 @@ func text_dialog(title_text: String, fields: Array, submit_text: String, on_subm
 			values[k] = edits[k].text.strip_edges()
 		overlay.queue_free()
 		on_submit.call(values))
-	var no := UI.button("Cancel — Go Back")
+	var no := UI.cancel_button("Cancel — Go Back")
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func(): overlay.queue_free())
 	row.add_child(yes)

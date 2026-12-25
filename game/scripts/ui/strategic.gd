@@ -134,6 +134,28 @@ func _entry_flow(demo: bool) -> void:
 					_refresh()
 					_auto_resolve_overlay(att, int(def_squad["hex"]))
 				return
+			"recruit", "recruitdetails", "endturn", "pass":
+				for idx in game["hexes"].size():
+					if str(game["hexes"][idx]["building"]) == "hq" \
+							and int(game["hexes"][idx]["owner"]) == int(game["current"]):
+						_selected = idx
+				_refresh()
+				match _demo_arg("demo-overlay"):
+					"recruit":
+						_recruit_overlay()
+					"recruitdetails":
+						_recruit_overlay()
+						var tmpl: Dictionary = _player()["templates"][0]
+						_recruit_details_overlay(tmpl,
+							GameModel.recruit_cost(game, int(game["current"]),
+								tmpl.get("units", []), false),
+							tmpl.get("units", []).reduce(
+								func(acc, e): return acc + GameModel.unit_upkeep(e), 0))
+					"endturn":
+						_end_turn()
+					"pass":
+						_pass_overlay()
+				return
 			"elimination":
 				GameModel.concede(game, game["players"].size() - 1)
 				Store.save_game(game)
@@ -227,8 +249,8 @@ func _refresh() -> void:
 	var bar_spacer := Control.new()
 	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_actions.add_child(bar_spacer)
-	var end_turn := UI.button("End Turn → Pass Device" if bool(game["fog"])
-		else "End Turn", true)
+	var end_turn := UI.button("End Turn → Pass Device", true)
+	end_turn.name = "EndTurnButton"
 	end_turn.pressed.connect(_end_turn)
 	_actions.add_child(end_turn)
 	_board.game = game
@@ -369,7 +391,7 @@ func _auto_resolve_overlay(squad: Dictionary, target_idx: int) -> void:
 		_result_overlay(result, func():
 			_present_eliminations(func(): _refresh())))
 	row.add_child(attack)
-	var cancel := UI.button("Cancel")
+	var cancel := UI.cancel_button("Cancel")
 	cancel.name = "OverlayClose"
 	cancel.pressed.connect(func(): overlay.queue_free())
 	row.add_child(cancel)
@@ -461,6 +483,7 @@ func _elimination_overlay(event: Dictionary, on_done: Callable) -> void:
 ## was eliminated (concede, or a resumed save), advance the turn;
 ## otherwise just refresh. Pass-device when fog is on.
 func _continue_after_elimination() -> void:
+	# Next-player pop-up always shows, fog on or off (Tyler M2.3).
 	_selected = -1
 	_selected_squad_id = ""
 	_board.move_hexes = {}
@@ -468,9 +491,8 @@ func _continue_after_elimination() -> void:
 	if bool(game["players"][int(game["current"])]["eliminated"]):
 		GameModel.end_turn(game)
 		Store.save_game(game)
-		if bool(game["fog"]):
-			_pass_overlay()
-			return
+		_pass_overlay()
+		return
 	_refresh()
 
 func _end_turn() -> void:
@@ -479,16 +501,16 @@ func _end_turn() -> void:
 			or bool(game["players"][int(game["current"])]["eliminated"]):
 		_present_eliminations(_continue_after_elimination)
 		return
-	GameModel.end_turn(game)
-	_selected = -1
-	_selected_squad_id = ""
-	_board.move_hexes = {}
-	_board.attack_hexes = []
-	Store.save_game(game)
-	if bool(game["fog"]):
-		_pass_overlay()
-	else:
-		_refresh()
+	# Confirmation before ending the turn (Tyler M2.3).
+	confirm_dialog("End turn?", "", "End Turn", func():
+		GameModel.end_turn(game)
+		_selected = -1
+		_selected_squad_id = ""
+		_board.move_hexes = {}
+		_board.attack_hexes = []
+		Store.save_game(game)
+		# Next-player pop-up whether fog is on or off (Tyler M2.3).
+		_pass_overlay())
 
 func _pass_overlay() -> void:
 	_refresh()
@@ -508,7 +530,7 @@ func _pass_overlay() -> void:
 	center.add_child(panel)
 	var v := UI.vbox(12)
 	panel.add_child(v)
-	var eyebrow := UI.telemetry("PASS DEVICE · FOG OF WAR", 12, UI.MUTED)
+	var eyebrow := UI.telemetry("PASS DEVICE", 12, UI.MUTED)
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(eyebrow)
 	var title_l := UI.title("Hand to Player %d" % (int(game["current"]) + 1), 48)
@@ -709,6 +731,9 @@ func _recruit_overlay() -> void:
 	for template in templates:
 		var blockers := GameModel.recruit_blockers(game, pi, _selected, template)
 		var cost := GameModel.recruit_cost(game, pi, template.get("units", []), false)
+		var upkeep := 0
+		for entry in template.get("units", []):
+			upkeep += GameModel.unit_upkeep(entry)
 		var row := UI.hbox(12)
 		row.add_child(UI.emblem("res://assets/emblems/%s.svg" % str(template.get("emblem", "compass")),
 			Vector2(36, 36)))
@@ -716,26 +741,68 @@ func _recruit_overlay() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(UI.label("Squad \"%s\" — %d units" % [template["name"],
 			template.get("units", []).size()], 19, UI.BONE, UI.display_font()))
-		info.add_child(UI.muted_label("%d Materials%s" % [cost,
+		info.add_child(UI.muted_label("%d Materials · Upkeep %d/turn%s" % [cost, upkeep,
 			" · " + blockers[0] if not blockers.is_empty() else ""], 13))
 		row.add_child(info)
+		var tmpl: Dictionary = template
+		var details_btn := UI.button("Details")
+		details_btn.name = "RecruitDetailsButton"
+		details_btn.pressed.connect(func(): _recruit_details_overlay(tmpl, cost, upkeep))
+		row.add_child(details_btn)
 		var recruit_btn := UI.button("Recruit Squad", true)
+		recruit_btn.name = "RecruitSquadButton"
 		recruit_btn.disabled = not blockers.is_empty()
 		var tid := str(template["id"])
+		var tname := str(template["name"])
 		recruit_btn.pressed.connect(func():
-			var result := GameModel.recruit(game, pi, _selected, tid)
-			if bool(result.get("ok", false)):
-				parts[0].queue_free()
-				_selected_squad_id = str(result["squad_id"])
-				Store.save_game(game)
-				_update_highlights()
-				_refresh()
-			else:
-				msg.text = str(result.get("error", "")))
+			# Confirmation before recruiting (Tyler M2.3).
+			confirm_dialog("Recruit \"%s\"?" % tname,
+				"%d Materials · Upkeep %d/turn" % [cost, upkeep],
+				"Recruit Squad", func():
+					var result := GameModel.recruit(game, pi, _selected, tid)
+					if bool(result.get("ok", false)):
+						parts[0].queue_free()
+						_selected_squad_id = str(result["squad_id"])
+						Store.save_game(game)
+						_update_highlights()
+						_refresh()
+					else:
+						msg.text = str(result.get("error", ""))))
 		row.add_child(recruit_btn)
 		v.add_child(row)
 	v.add_child(msg)
 	v.add_child(_close_row(parts[0]))
+
+## Squad details from the recruitment screen (Tyler M2.3): units,
+## loadouts, cost and upkeep; Close returns to recruitment.
+func _recruit_details_overlay(template: Dictionary, cost: int, upkeep: int) -> void:
+	var parts := overlay_sheet(560)
+	var v: VBoxContainer = parts[1]
+	v.add_child(UI.title("Squad \"%s\"" % str(template.get("name", "")), 27))
+	v.add_child(UI.muted_label("%d Materials · Upkeep %d/turn" % [cost, upkeep], 13))
+	for entry in template.get("units", []):
+		var unit := Data.unit(str(entry["unit_id"]))
+		var row := UI.hbox(12)
+		row.add_child(UI.subject_photo("res://assets/photos/" + str(unit.get("image", "")),
+			Vector2(84, 56)))
+		var info := UI.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UI.label(str(unit["name"]).to_upper(), 17, UI.BONE, UI.display_font()))
+		var bits := []
+		if str(entry.get("weapon_id", "")) != "":
+			bits.append(str(Data.weapon(str(entry["weapon_id"])).get("name", "")))
+		for slot in entry.get("attachments", {}):
+			var att_id := str(entry["attachments"][slot])
+			if att_id != "" and att_id != "none":
+				bits.append(str(Data.attachment(att_id).get("name", att_id)))
+		if str(entry.get("skill_id", "")) != "":
+			bits.append(str(Data.skill(str(entry["skill_id"])).get("name", "")))
+		bits.append("%d Materials" % GameModel.unit_value(entry))
+		bits.append("Upkeep %d/turn" % GameModel.unit_upkeep(entry))
+		info.add_child(UI.wrap_label(" · ".join(bits), 12, UI.MUTED))
+		row.add_child(info)
+		v.add_child(row)
+	v.add_child(_close_row(parts[0], "Back"))
 
 func _destroy_overlay() -> void:
 	var pi := int(game["current"])
@@ -754,7 +821,7 @@ func _destroy_overlay() -> void:
 		Store.save_game(game)
 		_refresh())
 	row.add_child(yes)
-	var no := UI.button("Cancel — Keep It")
+	var no := UI.cancel_button("Cancel — Keep It")
 	no.name = "OverlayClose"
 	no.pressed.connect(func(): overlay.queue_free())
 	row.add_child(no)

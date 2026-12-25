@@ -25,6 +25,7 @@ const SCREENS := {
 	"technology": "res://scenes/technology.tscn",
 	"loadouts": "res://scenes/loadouts.tscn",
 	"game_results": "res://scenes/game_results.tscn",
+	"settings": "res://scenes/settings.tscn",
 }
 
 # screen -> allowed source screens (empty = anywhere)
@@ -62,6 +63,8 @@ func _ready() -> void:
 			start = arg.trim_prefix("--screen=")
 		elif arg.begins_with("--shot="):
 			shot = arg.trim_prefix("--shot=")
+		elif arg.begins_with("--text-scale="):
+			UI.text_scale = clampf(float(arg.trim_prefix("--text-scale=")), 0.8, 1.4)
 		elif arg == "--test":
 			_run_tests()
 			return
@@ -150,6 +153,26 @@ func return_to(screen: String, p: Dictionary = {}) -> bool:
 			return _show(screen, p, true)
 	history.clear()
 	return _show(screen, p, true)
+
+## Android on-screen keyboard must not cover the focused text
+## field (Tyler M2.3): shift the whole screen up by the overlap
+## while the keyboard is open, restore when it closes.
+func _process(_delta: float) -> void:
+	if _container == null:
+		return
+	var kb := float(DisplayServer.virtual_keyboard_get_height()) \
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0.0
+	var shift := 0.0
+	if kb > 0.0:
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is LineEdit:
+			var win_h := float(DisplayServer.window_get_size().y)
+			var vp_h := get_viewport_rect().size.y
+			var kb_vp := kb * vp_h / maxf(win_h, 1.0)
+			shift = UI.keyboard_shift(
+				(focus as LineEdit).get_global_rect().end.y
+				- _container.position.y, vp_h, kb_vp)
+	_container.position.y = -shift
 
 func _notification(what: int) -> void:
 	# Android system back button / Esc: close an open colour picker

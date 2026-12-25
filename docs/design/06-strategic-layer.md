@@ -129,8 +129,8 @@ those hexes hold no building.
 
 ## Recruitment
 
-- Squads recruit **only at HQ or Barracks hexes**, at most **one squad per
-  HQ/Barracks per turn**.
+- Squads recruit **only at HQ or Barracks hexes**, with **no per-turn
+  recruitment limit** (removed M2.3; cost/occupancy/gates still apply).
 - A squad can be recruited only if **all its units can be fielded** — the
   required buildings must exist (e.g. tank → Vehicle Factory, fighter →
   Airfield). Requirements are shown as bubbles on the recruitment overlay,
@@ -192,3 +192,5 @@ authored approximate map position; a draft **Concede** action in the
 Turn Economy overlay (concession/turn limit remain open); combat
 resolution is a draft force-value model pending M2/M3. Numbers live in
 `game/data/game_rules.json`.
+
+M2.3: recruiting and End Turn ask for confirmation; recruitment screen can view each squad's units/loadouts/cost/upkeep before recruiting; a winning attack captures every hex travelled through to the attacked hex, like normal movement (air-only squads still cannot capture).
